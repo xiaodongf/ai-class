@@ -38,7 +38,7 @@
   }
   .app { display: flex; flex-direction: column; height: 100vh; width: 100vw; }
   .progress-track { height: 4px; background: #cbd5e1; width: 100%; flex-shrink: 0; }
-  .progress-fill { height: 100%; background: linear-gradient(90deg, var(--teal), var(--indigo)); width: 6.25%; transition: width 0.3s ease; }
+  .progress-fill { height: 100%; background: linear-gradient(90deg, var(--teal), var(--indigo)); width: 5.88%; transition: width 0.3s ease; }
   .stage { flex: 1; display: flex; align-items: center; justify-content: center; padding: 14px 20px; overflow: hidden; }
   .deck {
     width: 100%; max-width: 1140px; height: 100%; max-height: 690px;
@@ -173,13 +173,15 @@
     font-weight: 700; border: 1.5px solid transparent; cursor: pointer; text-decoration: none;
     transition: all 0.14s ease;
   }
-  .btn-teal { background: var(--teal); color: #fff; } .btn-teal:hover { background: var(--teal-dark); }
-  .btn-blue { background: var(--blue); color: #fff; } .btn-blue:hover { background: #0369a1; }
+  .btn-teal { background: var(--teal); color: #fff; } .btn-teal:hover:not(:disabled) { background: var(--teal-dark); }
+  .btn-blue { background: var(--blue); color: #fff; } .btn-blue:hover:not(:disabled) { background: #0369a1; }
+  .btn-indigo { background: var(--indigo); color: #fff; } .btn-indigo:hover:not(:disabled) { background: #3730a3; }
   .btn-outline { background: #fff; color: var(--ink); border-color: #cbd5e1; }
-  .btn-outline:hover { background: #f1f5f9; }
+  .btn-outline:hover:not(:disabled) { background: #f1f5f9; }
   .btn-outline.active-choice { background: #0f172a; color: #fff; border-color: #0f172a; }
   .btn-hero { background: #14b8a6; color: #042f2e; font-size: 0.98rem; padding: 11px 20px; }
   .btn-hero:hover { background: #2dd4bf; }
+  .btn:disabled { opacity: 0.4; cursor: not-allowed; }
   .btn-row { display: flex; flex-wrap: wrap; gap: 7px; }
 
   canvas {
@@ -198,6 +200,43 @@
   .step-stage {
     background: #fff; border: 1.5px solid var(--border); border-radius: 14px;
     padding: 18px 22px; flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 12px;
+  }
+
+  /* Slide 11: Learning Rate 0.01 Step-by-Step */
+  .lr-header-row { display: flex; align-items: flex-end; justify-content: space-between; flex-wrap: wrap; gap: 10px; margin-bottom: 12px; }
+  .lr-badge {
+    background: #0f172a; color: #5eead4; font-size: 0.8rem; font-weight: 800;
+    padding: 6px 13px; border-radius: 999px; border: 1.5px solid #14b8a6;
+  }
+  .lr-eq-box {
+    background: #0f172a; color: #f8fafc; border-radius: 11px;
+    padding: 9px 12px; border: 1.5px solid #14b8a6; text-align: center;
+  }
+  .lr-eq-main { font-size: 0.94rem; font-weight: 800; color: #5eead4; margin-bottom: 2px; }
+  .lr-eq-sub { font-size: 0.74rem; color: #cbd5e1; }
+  table.lr-steps {
+    width: 100%; border-collapse: collapse; font-size: 0.78rem; background: #fff;
+    border: 1.5px solid var(--border); border-radius: 10px; overflow: hidden;
+  }
+  table.lr-steps th, table.lr-steps td { padding: 5px 8px; text-align: right; border-bottom: 1px solid var(--border); }
+  table.lr-steps th:first-child, table.lr-steps td:first-child { text-align: center; }
+  table.lr-steps th { background: #0f172a; color: #f8fafc; font-size: 0.73rem; font-weight: 700; }
+  table.lr-steps tr:last-child td { border-bottom: none; }
+  table.lr-steps tbody tr { cursor: pointer; transition: background 0.12s; }
+  table.lr-steps tbody tr:hover { background: #f8fafc; }
+  table.lr-steps tbody tr.active-row { background: #ccfbf1 !important; font-weight: 800; color: #115e59; }
+  table.lr-steps tbody tr.future-row { color: #94a3b8; }
+  .lr-insight {
+    background: #f0fdfa; border: 1.5px solid #99f6e4; border-radius: 10px;
+    padding: 9px 12px; font-size: 0.8rem; line-height: 1.42; color: #115e59;
+  }
+  .lr-insight strong { color: #0f172a; }
+  .lr-calc-banner {
+    background: var(--indigo-soft); border: 1.5px solid #c7d2fe; border-radius: 10px;
+    padding: 9px 12px; font-size: 0.82rem; font-weight: 700; color: #312e81; line-height: 1.42; margin-top: 8px;
+  }
+  .lr-calc-banner code {
+    background: #fff; padding: 1px 5px; border-radius: 4px; color: #0f172a; border: 1px solid #c7d2fe;
   }
 
   /* KPI & Bars */
@@ -269,7 +308,7 @@
         <div class="btn-row">
           <button class="btn btn-hero" type="button" onclick="goTo(1)">Start 10-Question Quiz &rarr;</button>
           <button class="btn btn-outline" style="background:rgba(255,255,255,0.1);color:#fff;border-color:rgba(255,255,255,0.3);padding:11px 18px;" type="button" onclick="goTo(6)">Jump to Math Underneath</button>
-          <button class="btn btn-outline" style="background:rgba(255,255,255,0.1);color:#fff;border-color:rgba(255,255,255,0.3);padding:11px 18px;" type="button" onclick="goTo(10)">Jump to 2-Feature Code</button>
+          <button class="btn btn-outline" style="background:rgba(255,255,255,0.1);color:#fff;border-color:rgba(255,255,255,0.3);padding:11px 18px;" type="button" onclick="goTo(11)">Jump to 2-Feature Code</button>
         </div>
       </section>
 
@@ -486,7 +525,57 @@
         </div>
       </section>
 
-      <!-- SLIDE 11: PART 3 — WHY ADD A 2ND FEATURE? -->
+      <!-- SLIDE 11: PART 2 MATH — LEARNING RATE 0.01 STEP-BY-STEP -->
+      <section class="slide" data-title="Math: Learning Rate α = 0.01 Step-by-Step">
+        <div class="lr-header-row">
+          <div>
+            <div class="kicker" style="margin-bottom:2px;">PART 02 &bull; GRADIENT DESCENT STEP-BY-STEP</div>
+            <h2 style="margin-bottom:0;">How Learning Rate <code>&alpha; = 0.01</code> Rolls to the Vertex</h2>
+          </div>
+          <div class="lr-badge">Learning Rate &alpha; = 0.01 &nbsp;|&nbsp; ~75% Closer Each Step</div>
+        </div>
+        <div class="split-45-55">
+          <div style="display:flex;flex-direction:column;gap:9px;">
+            <div class="lr-eq-box">
+              <div class="lr-eq-main">m<sub>new</sub> = m &minus; 0.01 &times; (Wall Steepness)</div>
+              <div class="lr-eq-sub">MSE(m) = 37.56m&sup2; &minus; 515.25m + 1781.75 &nbsp;|&nbsp; Steepness = 75.13m &minus; 515.25</div>
+            </div>
+            <div class="ctrl-panel" style="padding:9px 12px;gap:7px;">
+              <div style="display:flex;justify-content:space-between;align-items:center;font-size:0.82rem;font-weight:800;">
+                <span id="lr001StepBadge">Step 0 of 6 (Start at m = 2.00)</span>
+                <span id="lr001GapBadge" style="color:var(--indigo);">Gap to vertex: 4.86</span>
+              </div>
+              <div class="btn-row">
+                <button class="btn btn-outline" id="lr001PrevBtn" type="button" onclick="setLr001Step(lr001StepIdx - 1)">&larr; Prev</button>
+                <button class="btn btn-teal" id="lr001NextBtn" type="button" onclick="setLr001Step(lr001StepIdx + 1)">Next Step &rarr;</button>
+                <button class="btn btn-indigo" id="lr001PlayBtn" type="button" onclick="toggleLr001Play()">Auto-Play</button>
+                <button class="btn btn-outline" type="button" onclick="resetLr001()">Reset</button>
+              </div>
+            </div>
+            <table class="lr-steps">
+              <thead>
+                <tr>
+                  <th>Step</th>
+                  <th>Slope (m)</th>
+                  <th>MSE Loss</th>
+                  <th>Steepness</th>
+                  <th>Next Jump</th>
+                </tr>
+              </thead>
+              <tbody id="lr001TableBody"></tbody>
+            </table>
+            <div class="lr-insight">
+              <strong>Why do jumps shrink automatically?</strong> Even with constant <code>&alpha; = 0.01</code>, the parabola wall flattens near the bottom, cutting the remaining gap to <code>m* = 6.86</code> by <strong>75%</strong> every step!
+            </div>
+          </div>
+          <div>
+            <canvas id="canvasLr001" width="590" height="345"></canvas>
+            <div class="lr-calc-banner" id="lr001CalcBanner"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 12: PART 3 — WHY ADD A 2ND FEATURE? -->
       <section class="slide" data-title="Adding a 2nd Feature: Sleep Hours">
         <div class="kicker">PART 03 &bull; MULTIPLE LINEAR REGRESSION</div>
         <h2>Why 1 Feature Isn&rsquo;t Enough: Enter <code>sleep_hours</code>!</h2>
@@ -515,7 +604,7 @@
         </div>
       </section>
 
-      <!-- SLIDE 12: PART 3 — FROM A LINE TO A 3D PLANE -->
+      <!-- SLIDE 13: PART 3 — FROM A LINE TO A 3D PLANE -->
       <section class="slide" data-title="From a 2D Line to a 3D Plane">
         <div class="kicker">PART 03 &bull; GEOMETRY UPGRADE</div>
         <h2>From a 2D Line to a 3D Tilted Plane</h2>
@@ -551,7 +640,7 @@
         </div>
       </section>
 
-      <!-- SLIDE 13: PART 3 — EXPANDING THE SCIKIT-LEARN CODE -->
+      <!-- SLIDE 14: PART 3 — EXPANDING THE SCIKIT-LEARN CODE -->
       <section class="slide" data-title="Expanding the scikit-learn Code">
         <div class="kicker">PART 03 &bull; CODE EXPANSION</div>
         <h2>Only 3 Lines Change in <code>scikit-learn</code>!</h2>
@@ -622,7 +711,7 @@ b = model.intercept_       <span class="cm"># 5.14</span>
         </table>
       </section>
 
-      <!-- SLIDE 14: PART 3 — INTERACTIVE 2-FEATURE PREDICTOR & HEATMAP -->
+      <!-- SLIDE 15: PART 3 — INTERACTIVE 2-FEATURE PREDICTOR & HEATMAP -->
       <section class="slide" data-title="Interactive 2-Feature Predictor">
         <div class="kicker">PART 03 &bull; LIVE PLAYGROUND</div>
         <h2>Live 2-Feature Predictor: <code>model.predict([[study, sleep]])</code></h2>
@@ -661,7 +750,7 @@ b = model.intercept_       <span class="cm"># 5.14</span>
         </div>
       </section>
 
-      <!-- SLIDE 15: PART 3 — WATCH OUT! TWO TRAPS WITH MORE FEATURES -->
+      <!-- SLIDE 16: PART 3 — WATCH OUT! TWO TRAPS WITH MORE FEATURES -->
       <section class="slide" data-title="Two Traps When Adding Features">
         <div class="kicker">PART 03 &bull; THINK LIKE A DATA SCIENTIST</div>
         <h2>Two Traps When Adding More Features</h2>
@@ -695,7 +784,7 @@ b = model.intercept_       <span class="cm"># 5.14</span>
         </div>
       </section>
 
-      <!-- SLIDE 16: WRAP-UP & CODING CHALLENGES -->
+      <!-- SLIDE 17: WRAP-UP & CODING CHALLENGES -->
       <section class="slide slide-end" data-title="Summary & Coding Challenges">
         <div class="kicker">SUMMARY &amp; YOUR NEXT CODING LAB</div>
         <h1>You Just Leveled Up Linear Regression!</h1>
@@ -733,7 +822,7 @@ b = model.intercept_       <span class="cm"># 5.14</span>
     <div class="dots" id="navDots"></div>
     <div class="nav-controls">
       <button class="nav-btn" id="prevBtn" type="button" onclick="step(-1)">&larr; Prev</button>
-      <span class="slide-counter" id="slideCounter">1 / 16</span>
+      <span class="slide-counter" id="slideCounter">1 / 17</span>
       <button class="nav-btn" id="nextBtn" type="button" onclick="step(1)">Next &rarr;</button>
       <button class="nav-btn" type="button" onclick="toggleFullscreen()" title="Fullscreen">&#x26F6;</button>
     </div>
@@ -784,13 +873,17 @@ function goTo(idx) {
   document.getElementById('nextBtn').disabled = current === slides.length - 1;
   document.getElementById('progressFill').style.width = ((current + 1) / slides.length * 100) + '%';
 
-  // Redraw active canvas slides (indices shifted for 5 quiz slides)
+  // Stop Slide 11 auto-play timer if user navigates away
+  if (current !== 10 && typeof stopLr001Play === 'function') stopLr001Play();
+
+  // Redraw active canvas slides (17-slide layout)
   if (current === 7) drawVertexSlide();
   if (current === 8) drawOlsSlide();
   if (current === 9) drawGdCanvas();
-  if (current === 10) drawSleepReveal();
-  if (current === 11) draw3DPlane();
-  if (current === 13) drawHeatmapSlide();
+  if (current === 10) renderLr001();
+  if (current === 11) drawSleepReveal();
+  if (current === 12) draw3DPlane();
+  if (current === 14) drawHeatmapSlide();
 }
 
 function step(d) { goTo(current + d); }
@@ -1254,7 +1347,184 @@ function drawGdCanvas() {
 }
 runGdDemo(0.010, 'lrGoodBtn');
 
-// === SLIDE 11: SLEEP HOURS REVEAL ===
+// === SLIDE 11: LEARNING RATE 0.01 STEP-BY-STEP ===
+const LR001_RATE = 0.01;
+const LR001_MAX_STEPS = 6;
+const LR001_HISTORY = [];
+(function buildLr001History() {
+  let m = 2.0;
+  for (let k = 0; k <= LR001_MAX_STEPS; k++) {
+    const grad = 2 * QUAD_A * m + QUAD_B;
+    const jump = -LR001_RATE * grad;
+    LR001_HISTORY.push({
+      step: k,
+      m: m,
+      loss: quadMse(m),
+      grad: grad,
+      jump: jump,
+      gap: Math.abs(OPT_M1 - m)
+    });
+    m = m + jump;
+  }
+})();
+
+let lr001StepIdx = 0;
+let lr001Timer = null;
+
+function stopLr001Play() {
+  if (lr001Timer) {
+    clearInterval(lr001Timer);
+    lr001Timer = null;
+    const btn = document.getElementById('lr001PlayBtn');
+    if (btn) btn.textContent = 'Auto-Play';
+  }
+}
+
+function toggleLr001Play() {
+  if (lr001Timer) { stopLr001Play(); return; }
+  if (lr001StepIdx >= LR001_MAX_STEPS) lr001StepIdx = 0;
+  document.getElementById('lr001PlayBtn').textContent = 'Pause';
+  renderLr001();
+  lr001Timer = setInterval(() => {
+    if (lr001StepIdx < LR001_MAX_STEPS) {
+      lr001StepIdx++;
+      renderLr001();
+    } else {
+      stopLr001Play();
+    }
+  }, 950);
+}
+
+function setLr001Step(idx) {
+  stopLr001Play();
+  lr001StepIdx = Math.max(0, Math.min(LR001_MAX_STEPS, idx));
+  renderLr001();
+}
+
+function resetLr001() {
+  stopLr001Play();
+  lr001StepIdx = 0;
+  renderLr001();
+}
+
+function renderLr001() {
+  const cur = LR001_HISTORY[lr001StepIdx];
+  document.getElementById('lr001StepBadge').textContent =
+    lr001StepIdx === 0 ? 'Step 0 of 6 (Start at m = 2.00)' :
+    lr001StepIdx === LR001_MAX_STEPS ? 'Step 6 of 6 (Converged!)' :
+    `Step ${lr001StepIdx} of 6`;
+  document.getElementById('lr001GapBadge').textContent = `Gap to vertex: ${cur.gap.toFixed(2)}`;
+  document.getElementById('lr001PrevBtn').disabled = lr001StepIdx === 0;
+  document.getElementById('lr001NextBtn').disabled = lr001StepIdx === LR001_MAX_STEPS;
+
+  const tbody = document.getElementById('lr001TableBody');
+  tbody.innerHTML = '';
+  LR001_HISTORY.forEach((h, i) => {
+    const tr = document.createElement('tr');
+    if (i === lr001StepIdx) tr.className = 'active-row';
+    else if (i > lr001StepIdx) tr.className = 'future-row';
+    tr.onclick = () => setLr001Step(i);
+    const jumpStr = i === LR001_MAX_STEPS ? 'Converged!' : `+${h.jump.toFixed(2)}`;
+    tr.innerHTML = `<td>${h.step}</td><td>${h.m.toFixed(2)}</td><td>${h.loss.toFixed(1)}</td><td>${h.grad.toFixed(1)}</td><td>${jumpStr}</td>`;
+    tbody.appendChild(tr);
+  });
+
+  const banner = document.getElementById('lr001CalcBanner');
+  if (lr001StepIdx < LR001_MAX_STEPS) {
+    const next = LR001_HISTORY[lr001StepIdx + 1];
+    banner.innerHTML =
+      `Step ${cur.step} &rarr; Step ${cur.step + 1}: &nbsp;` +
+      `<code>${cur.m.toFixed(2)} &minus; 0.01 &times; (${cur.grad.toFixed(1)}) = ${next.m.toFixed(2)}</code> ` +
+      `(jumped <strong>+${cur.jump.toFixed(2)}</strong>; MSE ${cur.loss.toFixed(1)} &rarr; ${next.loss.toFixed(1)})`;
+  } else {
+    banner.innerHTML =
+      `Reached the bottom! At <code>m = ${cur.m.toFixed(2)}</code>, wall steepness is nearly <code>0</code> (${cur.grad.toFixed(1)}), locking MSE at the minimum <strong>14.8</strong>.`;
+  }
+
+  const c = document.getElementById('canvasLr001');
+  const ctx = c.getContext('2d');
+  const pad = { l: 58, r: 22, t: 30, b: 44 };
+  const { sx, sy } = drawAxes(ctx, c.width, c.height, pad, 1.0, 11.5, 0, 1100, 'Slope (m)', 'MSE Loss', 1, 200);
+
+  ctx.save();
+  ctx.setLineDash([5, 5]);
+  ctx.strokeStyle = '#94a3b8';
+  ctx.lineWidth = 1.5;
+  ctx.beginPath();
+  ctx.moveTo(sx(OPT_M1), pad.t);
+  ctx.lineTo(sx(OPT_M1), c.height - pad.b);
+  ctx.stroke();
+  ctx.restore();
+
+  ctx.strokeStyle = '#0f172a';
+  ctx.lineWidth = 2.8;
+  ctx.beginPath();
+  let started = false;
+  for (let m = 1.0; m <= 11.5; m += 0.06) {
+    const yVal = quadMse(m);
+    if (yVal > 1180) { started = false; continue; }
+    const px = sx(m), py = sy(Math.min(1100, yVal));
+    if (!started) { ctx.moveTo(px, py); started = true; }
+    else ctx.lineTo(px, py);
+  }
+  ctx.stroke();
+
+  const vx = sx(OPT_M1), vy = sy(quadMse(OPT_M1));
+  ctx.beginPath();
+  ctx.arc(vx, vy, 8, 0, Math.PI * 2);
+  ctx.fillStyle = '#facc15';
+  ctx.fill();
+  ctx.strokeStyle = '#0f172a';
+  ctx.lineWidth = 2;
+  ctx.stroke();
+  ctx.fillStyle = '#0f172a';
+  ctx.font = 'bold 12px -apple-system, sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText('Vertex m* = 6.86 (MSE = 14.8)', vx + 36, pad.t + 12);
+
+  const dm = 1.05;
+  const x1 = cur.m - dm, y1 = cur.loss + cur.grad * (-dm);
+  const x2 = cur.m + dm, y2 = cur.loss + cur.grad * (dm);
+  ctx.strokeStyle = '#d97706';
+  ctx.lineWidth = 2.6;
+  ctx.beginPath();
+  ctx.moveTo(sx(x1), sy(y1));
+  ctx.lineTo(sx(x2), sy(y2));
+  ctx.stroke();
+
+  if (lr001StepIdx > 0) {
+    ctx.strokeStyle = '#4f46e5';
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    for (let i = 0; i <= lr001StepIdx; i++) {
+      const p = LR001_HISTORY[i];
+      if (i === 0) ctx.moveTo(sx(p.m), sy(p.loss));
+      else ctx.lineTo(sx(p.m), sy(p.loss));
+    }
+    ctx.stroke();
+  }
+
+  for (let i = 0; i <= lr001StepIdx; i++) {
+    const p = LR001_HISTORY[i];
+    const isCurrent = i === lr001StepIdx;
+    ctx.beginPath();
+    ctx.arc(sx(p.m), sy(p.loss), isCurrent ? 7.8 : 4.8, 0, Math.PI * 2);
+    ctx.fillStyle = isCurrent ? '#0d9488' : (i === 0 ? '#ffffff' : '#4f46e5');
+    ctx.fill();
+    ctx.strokeStyle = isCurrent ? '#ffffff' : '#0f172a';
+    ctx.lineWidth = isCurrent ? 2.3 : 1.5;
+    ctx.stroke();
+  }
+
+  ctx.font = 'bold 12px -apple-system, sans-serif';
+  ctx.textAlign = 'left';
+  ctx.fillStyle = '#0d9488';
+  ctx.fillText(`● Current Marble (Step ${cur.step}: m = ${cur.m.toFixed(2)})`, pad.l + 10, pad.t + 12);
+  ctx.fillStyle = '#d97706';
+  ctx.fillText(`— Orange bar = Wall Steepness (${cur.grad.toFixed(1)})`, pad.l + 10, pad.t + 30);
+}
+
+// === SLIDE 12: SLEEP HOURS REVEAL ===
 let showSleepColors = false;
 function setSleepColor(on) {
   showSleepColors = on;
@@ -1313,7 +1583,7 @@ function drawSleepReveal() {
   }
 }
 
-// === SLIDE 12: INTERACTIVE ROTATABLE 3D PLANE ===
+// === SLIDE 13: INTERACTIVE ROTATABLE 3D PLANE ===
 function draw3DPlane() {
   const deg = parseFloat(document.getElementById('rotSlider').value);
   const showRes = document.getElementById('show3dRes').checked;
@@ -1410,7 +1680,7 @@ function draw3DPlane() {
   ctx.fillText('Teal mesh = 3D Regression Plane  |  Red bars = Vertical residuals', 16, 22);
 }
 
-// === SLIDE 14: INTERACTIVE 2-FEATURE PREDICTOR + HEATMAP ===
+// === SLIDE 15: INTERACTIVE 2-FEATURE PREDICTOR + HEATMAP ===
 function setStudentPreset(st, sl) {
   document.getElementById('p2StudySlider').value = st;
   document.getElementById('p2SleepSlider').value = sl;

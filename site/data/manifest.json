@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "synced_at": "2026-12-20T19:28:27Z",
+  "synced_at": "2026-12-20T21:27:38Z",
   "site": {
     "title": "Chat-GP-Teen · AI/ML Class",
     "tagline": "Hands-on AI & Machine Learning with Xiaodong & William",
@@ -283,28 +283,28 @@
       "date": null,
       "decks": [
         {
-          "id": "week-9-linear-regression-level2-8th-grade-v2",
+          "id": "week-9-linear-regression-level2-8th-grade-v3",
           "title": "Linear Regression Level 2: Quiz, Math Underneath & Multiple Features",
           "summary": "Test your foundations with a 10-question quiz, peek inside the math behind best-fit lines, and train multi-feature Linear Regression models.",
-          "filename": "week 9 linear_regression_level2_8th_grade-v2.html",
-          "url": "/content/decks/week%209%20linear_regression_level2_8th_grade-v2.html",
+          "filename": "week 9 linear_regression_level2_8th_grade-v3.html",
+          "url": "/content/decks/week%209%20linear_regression_level2_8th_grade-v3.html",
           "multi_file": false,
-          "modified_time": "2026-12-20T19:19:05.648Z",
-          "size": 76583
+          "modified_time": "2026-12-20T21:25:50.663Z",
+          "size": 87666
         }
       ],
       "notebooks": [
         {
-          "id": "week-9-linear-regression-level2-8th-grade",
-          "title": "Week 9 Lab: Linear Regression Math & Multiple Features",
-          "summary": "Explore how loss minimization works under the hood and train multi-feature Linear Regression models interactively in Colab.",
-          "filename": "week 9 linear_regression_level2_8th_grade.ipynb",
+          "id": "week-9-linear-regression-level2-8th-grade-v2",
+          "title": "Week 9 Lab: Linear Regression Math & Multiple Features (v2)",
+          "summary": "Hands-on Colab playground pairing with the 17-slide Level 2 deck to explore loss minimization and multi-feature Linear Regression.",
+          "filename": "week 9 linear_regression_level2_8th_grade-v2.ipynb",
           "preview_url": null,
           "download_url": null,
-          "colab_url": "https://colab.research.google.com/drive/1YfKn-A_qBJpBG6eMcocCwclxJ0fPUAbk",
+          "colab_url": "https://colab.research.google.com/drive/1eCn_Q4rhKTcB_o4UiI5aXg034asg1KHL",
           "github_url": null,
-          "modified_time": "2026-12-20T19:19:17.950Z",
-          "size": 40063
+          "modified_time": "2026-12-20T21:25:44.648Z",
+          "size": 45420
         }
       ]
     }

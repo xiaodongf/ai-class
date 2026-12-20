@@ -78,12 +78,12 @@ file_overrides:
   "week 8 ml_linear_regression_8th_grade-v2.html":
     title: "Machine Learning & Linear Regression"
     summary: "Discover how machines learn from data rather than hand-coded rules and build your first scikit-learn Linear Regression model using y = mx + b."
-  "week 9 linear_regression_level2_8th_grade-v2.html":
+  "week 9 linear_regression_level2_8th_grade-v3.html":
     title: "Linear Regression Level 2: Quiz, Math Underneath & Multiple Features"
     summary: "Test your foundations with a 10-question quiz, peek inside the math behind best-fit lines, and train multi-feature Linear Regression models."
-  "week 9 linear_regression_level2_8th_grade.ipynb":
-    title: "Week 9 Lab: Linear Regression Math & Multiple Features"
-    summary: "Explore how loss minimization works under the hood and train multi-feature Linear Regression models interactively in Colab."
+  "week 9 linear_regression_level2_8th_grade-v2.ipynb":
+    title: "Week 9 Lab: Linear Regression Math & Multiple Features (v2)"
+    summary: "Hands-on Colab playground pairing with the 17-slide Level 2 deck to explore loss minimization and multi-feature Linear Regression."
   ml_fundamentals_8th_grade.ipynb:
     title: "Machine Learning Foundations & scikit-learn Lab"
     summary: "Compare traditional rule-based coding with ML, train a scikit-learn model on real data, and make interactive predictions."

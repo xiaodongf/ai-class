@@ -43,7 +43,7 @@ UNLOCK_RATE_LIMIT_WINDOW_SECONDS = 60.0
 
 DEFAULT_SITE_META = {
     "title": "Chat-GP-Teen · AI/ML Class",
-    "tagline": "Hands-on AI & Machine Learning with Xiaodong & William",
+    "tagline": "Hands-on AI & Machine Learning",
     "default_theme": "light",
 }
 

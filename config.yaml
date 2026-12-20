@@ -20,7 +20,7 @@ github:
 
 site:
   title: "Chat-GP-Teen · AI/ML Class"
-  tagline: "Hands-on AI & Machine Learning with Xiaodong & William"
+  tagline: "Hands-on AI & Machine Learning"
   default_theme: "light"
 
 # Optional filename -> lesson_id grouping overrides when filenames don't match the lesson number.

@@ -29,7 +29,7 @@ class GitHubConfig:
 @dataclass(frozen=True)
 class SiteConfig:
     title: str = "Chat-GP-Teen · AI/ML Class"
-    tagline: str = "Hands-on AI & Machine Learning with Xiaodong & William"
+    tagline: str = "Hands-on AI & Machine Learning"
     default_theme: str = "light"
 
 
@@ -115,7 +115,7 @@ def load_config(path: Path) -> SyncConfig:
     site = SiteConfig(
         title=str(site_raw.get("title", "Chat-GP-Teen · AI/ML Class")).strip(),
         tagline=str(
-            site_raw.get("tagline", "Hands-on AI & Machine Learning with Xiaodong & William")
+            site_raw.get("tagline", "Hands-on AI & Machine Learning")
         ).strip(),
         default_theme=str(site_raw.get("default_theme", "light")).strip().lower() or "light",
     )

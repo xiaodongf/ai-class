@@ -228,15 +228,40 @@
   table.lr-steps tbody tr.future-row { color: #94a3b8; }
   .lr-insight {
     background: #f0fdfa; border: 1.5px solid #99f6e4; border-radius: 10px;
-    padding: 9px 12px; font-size: 0.8rem; line-height: 1.42; color: #115e59;
+    padding: 8px 11px; font-size: 0.78rem; line-height: 1.42; color: #115e59;
   }
   .lr-insight strong { color: #0f172a; }
+  .lr-steps-list { margin: 4px 0 0; padding-left: 16px; display: flex; flex-direction: column; gap: 2px; }
+  .lr-legend {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 12px;
+    font-size: 0.76rem; font-weight: 700; color: #334155;
+    background: #f8fafc; border: 1.5px solid var(--border); border-radius: 9px;
+    padding: 5px 10px; margin-bottom: 6px;
+  }
+  .lr-legend-item { display: inline-flex; align-items: center; gap: 5px; }
+  .lr-swatch { display: inline-block; width: 10px; height: 10px; border-radius: 999px; }
+  .lr-swatch-line { display: inline-block; width: 16px; height: 3px; border-radius: 2px; }
   .lr-calc-banner {
     background: var(--indigo-soft); border: 1.5px solid #c7d2fe; border-radius: 10px;
-    padding: 9px 12px; font-size: 0.82rem; font-weight: 700; color: #312e81; line-height: 1.42; margin-top: 8px;
+    padding: 8px 12px; font-size: 0.79rem; font-weight: 600; color: #1e293b; line-height: 1.44; margin-top: 6px;
   }
+  .lr-calc-banner .lr-calc-title { font-weight: 800; color: #312e81; margin-bottom: 2px; font-size: 0.82rem; }
+  .lr-calc-banner .lr-calc-math { margin-top: 2px; }
   .lr-calc-banner code {
-    background: #fff; padding: 1px 5px; border-radius: 4px; color: #0f172a; border: 1px solid #c7d2fe;
+    background: #fff; padding: 1px 5px; border-radius: 4px; color: #0f172a; border: 1px solid #c7d2fe; font-weight: 700;
+  }
+  .lr-two-slopes {
+    background: #fffbeb; border: 1.5px solid #fcd34d; border-radius: 10px;
+    padding: 7px 11px; font-size: 0.76rem; line-height: 1.38; color: #451a03; margin-top: 6px;
+  }
+  .lr-two-slopes-title {
+    font-weight: 800; color: #92400e; font-size: 0.78rem; margin-bottom: 4px;
+  }
+  .lr-two-slopes-grid {
+    display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px;
+  }
+  .lr-two-slopes code {
+    background: #fff; padding: 0 4px; border-radius: 4px; color: #0f172a; border: 1px solid #fde68a; font-weight: 700;
   }
 
   /* KPI & Bars */
@@ -535,12 +560,12 @@
           <div class="lr-badge">Learning Rate &alpha; = 0.01 &nbsp;|&nbsp; ~75% Closer Each Step</div>
         </div>
         <div class="split-45-55">
-          <div style="display:flex;flex-direction:column;gap:9px;">
+          <div style="display:flex;flex-direction:column;gap:8px;">
             <div class="lr-eq-box">
-              <div class="lr-eq-main">m<sub>new</sub> = m &minus; 0.01 &times; (Wall Steepness)</div>
-              <div class="lr-eq-sub">MSE(m) = 37.56m&sup2; &minus; 515.25m + 1781.75 &nbsp;|&nbsp; Steepness = 75.13m &minus; 515.25</div>
+              <div class="lr-eq-main">new m = old m &minus; 0.01 &times; (Wall Slope)</div>
+              <div class="lr-eq-sub">Think: <strong>take 1% of the wall&rsquo;s steepness</strong> and step downhill toward the bottom</div>
             </div>
-            <div class="ctrl-panel" style="padding:9px 12px;gap:7px;">
+            <div class="ctrl-panel" style="padding:8px 12px;gap:6px;">
               <div style="display:flex;justify-content:space-between;align-items:center;font-size:0.82rem;font-weight:800;">
                 <span id="lr001StepBadge">Step 0 of 6 (Start at m = 2.00)</span>
                 <span id="lr001GapBadge" style="color:var(--indigo);">Gap to vertex: 4.86</span>
@@ -549,28 +574,46 @@
                 <button class="btn btn-outline" id="lr001PrevBtn" type="button" onclick="setLr001Step(lr001StepIdx - 1)">&larr; Prev</button>
                 <button class="btn btn-teal" id="lr001NextBtn" type="button" onclick="setLr001Step(lr001StepIdx + 1)">Next Step &rarr;</button>
                 <button class="btn btn-indigo" id="lr001PlayBtn" type="button" onclick="toggleLr001Play()">Auto-Play</button>
-                <button class="btn btn-outline" type="button" onclick="resetLr001()">Reset</button>
+                <button class="btn btn-outline" id="lr001ResetBtn" type="button" onclick="resetLr001()">Reset</button>
               </div>
             </div>
             <table class="lr-steps">
               <thead>
                 <tr>
                   <th>Step</th>
-                  <th>Slope (m)</th>
+                  <th>m (Now)</th>
                   <th>MSE Loss</th>
-                  <th>Steepness</th>
+                  <th>Wall Slope</th>
                   <th>Next Jump</th>
                 </tr>
               </thead>
               <tbody id="lr001TableBody"></tbody>
             </table>
             <div class="lr-insight">
-              <strong>Why do jumps shrink automatically?</strong> Even with constant <code>&alpha; = 0.01</code>, the parabola wall flattens near the bottom, cutting the remaining gap to <code>m* = 6.86</code> by <strong>75%</strong> every step!
+              <strong>3 Simple Ideas That Explain Every Step:</strong>
+              <ul class="lr-steps-list">
+                <li><strong>Direction:</strong> On the left wall, slope is <em>negative</em> (&minus;) &mdash; subtracting a negative moves the marble <strong>right (&rarr;)</strong> toward the bottom.</li>
+                <li><strong>Step size:</strong> Multiply wall slope by <code>&alpha; = 0.01</code> (1%) so you don&rsquo;t jump too far past the vertex.</li>
+                <li><strong>Auto-braking:</strong> As the wall flattens near <code>m* = 6.86</code>, jumps shrink automatically: <strong>75% closer</strong> each step!</li>
+              </ul>
             </div>
           </div>
           <div>
-            <canvas id="canvasLr001" width="590" height="345"></canvas>
+            <div class="lr-legend" aria-label="Chart legend">
+              <span class="lr-legend-item"><span class="lr-swatch" style="background:#0d9488;border:2px solid #0f172a;"></span>Current Marble</span>
+              <span class="lr-legend-item"><span class="lr-swatch-line" style="background:#d97706;"></span>Wall Slope (rise / run)</span>
+              <span class="lr-legend-item"><span class="lr-swatch" style="background:#facc15;border:2px solid #0f172a;"></span>Vertex (m* = 6.86)</span>
+              <span class="lr-legend-item"><span class="lr-swatch-line" style="background:#4f46e5;"></span>Jump Path</span>
+            </div>
+            <canvas id="canvasLr001" width="590" height="265"></canvas>
             <div class="lr-calc-banner" id="lr001CalcBanner"></div>
+            <div class="lr-two-slopes">
+              <div class="lr-two-slopes-title">Wait &mdash; Two Different &ldquo;Slopes&rdquo;?</div>
+              <div class="lr-two-slopes-grid">
+                <div><strong>1. Line Slope (<code>m</code>, x-axis):</strong> steepness of our prediction line (<code>&ycirc; = m&middot;x + b</code>) that we&rsquo;re tuning.</div>
+                <div><strong>2. <span style="color:#b45309;">Wall Slope (orange bar)</span>:</strong> <code>rise / run</code> of this MSE bowl under the marble (<code>0</code> at the flat bottom).</div>
+              </div>
+            </div>
           </div>
         </div>
       </section>
@@ -1432,19 +1475,39 @@ function renderLr001() {
   const banner = document.getElementById('lr001CalcBanner');
   if (lr001StepIdx < LR001_MAX_STEPS) {
     const next = LR001_HISTORY[lr001StepIdx + 1];
+    const dirWord = cur.grad < 0 ? 'down to the right' : 'down to the left';
+    const moveWord = cur.jump >= 0 ? 'RIGHT' : 'LEFT';
+    const signStr = cur.jump >= 0 ? '+' : '−';
+    const absJump = Math.abs(cur.jump).toFixed(2);
+    const pctCloser = cur.gap > 0.01 ? Math.round((1 - next.gap / cur.gap) * 100) : 0;
+    const feel =
+      Math.abs(cur.grad) > 150 ? 'very steep' :
+      Math.abs(cur.grad) > 40 ? 'moderately steep' :
+      'nearly flat';
     banner.innerHTML =
-      `Step ${cur.step} &rarr; Step ${cur.step + 1}: &nbsp;` +
-      `<code>${cur.m.toFixed(2)} &minus; 0.01 &times; (${cur.grad.toFixed(1)}) = ${next.m.toFixed(2)}</code> ` +
-      `(jumped <strong>+${cur.jump.toFixed(2)}</strong>; MSE ${cur.loss.toFixed(1)} &rarr; ${next.loss.toFixed(1)})`;
+      `<div class="lr-calc-title">Step ${cur.step} &rarr; Step ${cur.step + 1}: Move ${moveWord} by ${absJump}</div>` +
+      `<div>1. At Line Slope <code>m = ${cur.m.toFixed(2)}</code>, the orange wall is <strong>${feel}</strong> (${dirWord}, rise/run = <code>${cur.grad.toFixed(1)}</code>).</div>` +
+      `<div class="lr-calc-math">2. Update: <code>${cur.m.toFixed(2)} &minus; 0.01 &times; (${cur.grad.toFixed(1)})</code> = <code>${cur.m.toFixed(2)} ${signStr} ${absJump}</code> = <strong><code>${next.m.toFixed(2)}</code></strong></div>` +
+      `<div class="lr-calc-math">3. Gap to vertex shrinks <code>${cur.gap.toFixed(2)} &rarr; ${next.gap.toFixed(2)}</code> (<strong>${pctCloser}% closer!</strong>) &middot; MSE <code>${cur.loss.toFixed(1)} &rarr; ${next.loss.toFixed(1)}</code></div>`;
   } else {
     banner.innerHTML =
-      `Reached the bottom! At <code>m = ${cur.m.toFixed(2)}</code>, wall steepness is nearly <code>0</code> (${cur.grad.toFixed(1)}), locking MSE at the minimum <strong>14.8</strong>.`;
+      `<div class="lr-calc-title">Done! Marble Settled at the Vertex (m* = 6.86)</div>` +
+      `<div>At Line Slope <code>m = ${cur.m.toFixed(2)}</code>, the orange wall is <strong>flat</strong> (rise/run = <code>${cur.grad.toFixed(1)}</code> &approx; 0), so 1% of nearly zero stops the marble!</div>` +
+      `<div class="lr-calc-math">MSE Loss is locked at its lowest possible value: <strong><code>${cur.loss.toFixed(1)}</code></strong> (exact best-fit line).</div>`;
   }
 
   const c = document.getElementById('canvasLr001');
   const ctx = c.getContext('2d');
-  const pad = { l: 58, r: 22, t: 30, b: 44 };
-  const { sx, sy } = drawAxes(ctx, c.width, c.height, pad, 1.0, 11.5, 0, 1100, 'Slope (m)', 'MSE Loss', 1, 200);
+  const pad = { l: 58, r: 22, t: 18, b: 40 };
+  const plotW = c.width - pad.l - pad.r;
+  const plotH = c.height - pad.t - pad.b;
+  const { sx, sy } = drawAxes(ctx, c.width, c.height, pad, 1.0, 11.5, 0, 1100, 'Line Slope (m)', 'MSE Loss', 1, 200);
+
+  // Clip curve, dashed guide, and orange tangent bar strictly inside the plot area.
+  ctx.save();
+  ctx.beginPath();
+  ctx.rect(pad.l, pad.t, plotW, plotH);
+  ctx.clip();
 
   ctx.save();
   ctx.setLineDash([5, 5]);
@@ -1460,38 +1523,51 @@ function renderLr001() {
   ctx.lineWidth = 2.8;
   ctx.beginPath();
   let started = false;
-  for (let m = 1.0; m <= 11.5; m += 0.06) {
+  for (let m = 1.0; m <= 11.5; m += 0.05) {
     const yVal = quadMse(m);
-    if (yVal > 1180) { started = false; continue; }
-    const px = sx(m), py = sy(Math.min(1100, yVal));
+    const px = sx(m), py = sy(yVal);
     if (!started) { ctx.moveTo(px, py); started = true; }
     else ctx.lineTo(px, py);
   }
   ctx.stroke();
 
-  const vx = sx(OPT_M1), vy = sy(quadMse(OPT_M1));
-  ctx.beginPath();
-  ctx.arc(vx, vy, 8, 0, Math.PI * 2);
-  ctx.fillStyle = '#facc15';
-  ctx.fill();
-  ctx.strokeStyle = '#0f172a';
-  ctx.lineWidth = 2;
-  ctx.stroke();
-  ctx.fillStyle = '#0f172a';
-  ctx.font = 'bold 12px -apple-system, sans-serif';
-  ctx.textAlign = 'center';
-  ctx.fillText('Vertex m* = 6.86 (MSE = 14.8)', vx + 36, pad.t + 12);
-
-  const dm = 1.05;
+  // Tangent line showing wall steepness at the current marble.
+  const dm = 1.1;
   const x1 = cur.m - dm, y1 = cur.loss + cur.grad * (-dm);
   const x2 = cur.m + dm, y2 = cur.loss + cur.grad * (dm);
   ctx.strokeStyle = '#d97706';
-  ctx.lineWidth = 2.6;
+  ctx.lineWidth = 3;
   ctx.beginPath();
   ctx.moveTo(sx(x1), sy(y1));
   ctx.lineTo(sx(x2), sy(y2));
   ctx.stroke();
 
+  // Visual rise / run right-triangle on the orange tangent bar when tall enough to read clearly.
+  const runM = 1.0;
+  const triX0 = sx(cur.m), triY0 = sy(cur.loss);
+  const triX1 = sx(cur.m + runM), triY1 = sy(cur.loss + cur.grad * runM);
+  const risePx = Math.abs(triY1 - triY0);
+  if (risePx >= 34 && triX1 <= pad.l + plotW - 70 && triY1 <= pad.t + plotH - 6 && triY0 >= pad.t + 16) {
+    ctx.save();
+    ctx.setLineDash([3, 3]);
+    ctx.strokeStyle = '#b45309';
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.moveTo(triX0, triY0);
+    ctx.lineTo(triX1, triY0);
+    ctx.lineTo(triX1, triY1);
+    ctx.stroke();
+    ctx.restore();
+
+    ctx.fillStyle = '#92400e';
+    ctx.font = 'bold 10.5px -apple-system, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('run +1', (triX0 + triX1) / 2, triY0 - 5);
+    ctx.textAlign = 'left';
+    ctx.fillText(`rise ${cur.grad.toFixed(0)}`, triX1 + 6, triY0 + risePx * 0.34);
+  }
+
+  // Completed step path.
   if (lr001StepIdx > 0) {
     ctx.strokeStyle = '#4f46e5';
     ctx.lineWidth = 2.5;
@@ -1504,6 +1580,53 @@ function renderLr001() {
     ctx.stroke();
   }
 
+  // Subtle dashed preview line showing the next jump before clicking "Next Step".
+  if (lr001StepIdx < LR001_MAX_STEPS) {
+    const next = LR001_HISTORY[lr001StepIdx + 1];
+    ctx.save();
+    ctx.setLineDash([4, 4]);
+    ctx.strokeStyle = 'rgba(79, 70, 229, 0.55)';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(sx(cur.m), sy(cur.loss));
+    ctx.lineTo(sx(next.m), sy(next.loss));
+    ctx.stroke();
+    ctx.restore();
+    // Next target ring
+    ctx.beginPath();
+    ctx.arc(sx(next.m), sy(next.loss), 5, 0, Math.PI * 2);
+    ctx.fillStyle = 'rgba(79, 70, 229, 0.18)';
+    ctx.fill();
+    ctx.strokeStyle = '#4f46e5';
+    ctx.lineWidth = 1.6;
+    ctx.stroke();
+  }
+
+  ctx.restore(); // End plot-area clip
+
+  // Gold vertex dot (always visible; gets a gold outer halo when marble lands on it).
+  const vx = sx(OPT_M1), vy = sy(quadMse(OPT_M1));
+  if (cur.gap < 0.25) {
+    ctx.beginPath();
+    ctx.arc(vx, vy, 12.5, 0, Math.PI * 2);
+    ctx.fillStyle = 'rgba(250, 204, 21, 0.45)';
+    ctx.fill();
+  }
+  ctx.beginPath();
+  ctx.arc(vx, vy, 8, 0, Math.PI * 2);
+  ctx.fillStyle = '#facc15';
+  ctx.fill();
+  ctx.strokeStyle = '#0f172a';
+  ctx.lineWidth = 2;
+  ctx.stroke();
+
+  // Small label near bottom-right of vertex dashed line (clear of curve & tangent).
+  ctx.fillStyle = '#475569';
+  ctx.font = 'bold 11px -apple-system, sans-serif';
+  ctx.textAlign = 'left';
+  ctx.fillText('m* = 6.86', vx + 8, pad.t + 14);
+
+  // Previous and current marble dots.
   for (let i = 0; i <= lr001StepIdx; i++) {
     const p = LR001_HISTORY[i];
     const isCurrent = i === lr001StepIdx;
@@ -1511,17 +1634,10 @@ function renderLr001() {
     ctx.arc(sx(p.m), sy(p.loss), isCurrent ? 7.8 : 4.8, 0, Math.PI * 2);
     ctx.fillStyle = isCurrent ? '#0d9488' : (i === 0 ? '#ffffff' : '#4f46e5');
     ctx.fill();
-    ctx.strokeStyle = isCurrent ? '#ffffff' : '#0f172a';
-    ctx.lineWidth = isCurrent ? 2.3 : 1.5;
+    ctx.strokeStyle = isCurrent ? '#0f172a' : '#0f172a';
+    ctx.lineWidth = isCurrent ? 2.4 : 1.5;
     ctx.stroke();
   }
-
-  ctx.font = 'bold 12px -apple-system, sans-serif';
-  ctx.textAlign = 'left';
-  ctx.fillStyle = '#0d9488';
-  ctx.fillText(`● Current Marble (Step ${cur.step}: m = ${cur.m.toFixed(2)})`, pad.l + 10, pad.t + 12);
-  ctx.fillStyle = '#d97706';
-  ctx.fillText(`— Orange bar = Wall Steepness (${cur.grad.toFixed(1)})`, pad.l + 10, pad.t + 30);
 }
 
 // === SLIDE 12: SLEEP HOURS REVEAL ===

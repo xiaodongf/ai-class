@@ -4,7 +4,7 @@ import html
 import json
 import re
 from pathlib import Path
-from typing import Optional, Tuple
+from typing import List, Optional, Tuple
 
 TAG_RE = re.compile(r"<[^>]+>")
 WS_RE = re.compile(r"\s+")
@@ -17,6 +17,19 @@ WELCOME_PREFIX_RE = re.compile(
     r"^welcome(?:\s+back)?(?:\s+[A-Z][a-z]+(?:\s*(?:&|and)\s*[A-Z][a-z]+)*)?!\s*",
     re.IGNORECASE,
 )
+EMBEDDED_WEEK_RE = re.compile(
+    r"\b(?:week|lesson|lecture|class|session|module|day|unit|chapter)\s*#?\s*(\d{1,3})\b(?!\s*[-–—]\s*\d)",
+    re.IGNORECASE,
+)
+COLAB_DRIVE_ID_RE = re.compile(
+    r"https?://colab\.research\.google\.com/drive/([A-Za-z0-9_-]{10,})",
+    re.IGNORECASE,
+)
+PROTECTED_HTML_BLOCKS_RE = re.compile(
+    r"(<(?:pre|code|script|style)\b[^>]*>[\s\S]*?</(?:pre|code|script|style)>)",
+    re.IGNORECASE,
+)
+CITATION_ARTIFACT_RE = re.compile(r"\s*\[cite:\s*[^\]]+\]", re.IGNORECASE)
 
 
 def _clean_text(raw: str) -> str:
@@ -173,3 +186,47 @@ def extract_pdf_first_slide_summary(pdf_path: Path, deck_title: str = "") -> str
         if len(after) >= 25:
             body = after
     return _first_sentence(body)
+
+
+def extract_embedded_week_number(text: str) -> Optional[int]:
+    """Extract a single lesson/week number from title or opening text, ignoring ranges."""
+    if not text:
+        return None
+    # Skip multi-week review/homework ranges such as "Weeks 1-5" or "3-Week".
+    if re.search(r"\bweeks\s+\d+\s*[-–—to]+\s*\d+", text, re.IGNORECASE):
+        return None
+    if re.search(r"\b\d+\s*[-–—]\s*week\b", text, re.IGNORECASE):
+        return None
+    match = EMBEDDED_WEEK_RE.search(text)
+    if not match:
+        return None
+    num = int(match.group(1))
+    return num if 1 <= num <= 99 else None
+
+
+def extract_colab_drive_ids(html_text: str) -> List[str]:
+    """Extract unique Google Drive file IDs referenced by Colab URLs inside an HTML deck."""
+    if not html_text:
+        return []
+    seen = set()
+    ids: List[str] = []
+    for match in COLAB_DRIVE_ID_RE.finditer(html_text):
+        fid = match.group(1)
+        if fid not in seen:
+            seen.add(fid)
+            ids.append(fid)
+    return ids
+
+
+def strip_citation_artifacts(html_text: str) -> Tuple[str, int]:
+    """Strip leftover `[cite: N]` markers outside `<pre>`, `<code>`, `<script>`, and `<style>`."""
+    if not html_text or "[cite:" not in html_text.lower():
+        return html_text, 0
+    parts = PROTECTED_HTML_BLOCKS_RE.split(html_text)
+    total = 0
+    for idx in range(0, len(parts), 2):
+        cleaned, count = CITATION_ARTIFACT_RE.subn("", parts[idx])
+        if count:
+            parts[idx] = cleaned
+            total += count
+    return "".join(parts), total

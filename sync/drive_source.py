@@ -36,6 +36,7 @@ class SourceFile:
     modified_time: str
     md5_checksum: Optional[str] = None
     mime_type: str = "application/octet-stream"
+    created_time: Optional[str] = None
 
 
 def is_draft_or_ignored(name: str, draft_prefixes: Sequence[str]) -> bool:
@@ -145,6 +146,11 @@ def _walk_drive_tree(
                     modified_time=str(entry.get("modifiedTime") or ""),
                     md5_checksum=entry.get("md5Checksum"),
                     mime_type=mime,
+                    created_time=(
+                        str(entry.get("createdTime"))
+                        if entry.get("createdTime")
+                        else None
+                    ),
                 )
             )
 
@@ -286,7 +292,7 @@ class GoogleDriveSource(ContentSource):
                     spaces="drive",
                     fields=(
                         "nextPageToken, "
-                        "files(id, name, mimeType, md5Checksum, modifiedTime, size)"
+                        "files(id, name, mimeType, md5Checksum, modifiedTime, createdTime, size)"
                     ),
                     pageSize=200,
                     pageToken=page_token,

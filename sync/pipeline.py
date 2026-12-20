@@ -9,9 +9,15 @@ from typing import Dict, List, Optional, Set
 
 from sync.config import SyncConfig
 from sync.drive_source import ContentSource, SourceFile
+from sync.content_metadata import (
+    extract_colab_drive_ids,
+    extract_embedded_week_number,
+    strip_citation_artifacts,
+)
 from sync.grouping import (
     LessonGroup,
     PlannedCopy,
+    auto_organize_lessons,
     enrich_lessons_from_content,
     extract_readme_summary,
     notebook_preview_slug,
@@ -290,6 +296,14 @@ def run_sync(
 
         if not dry_run and needs_dl:
             source.download_file(copy_item.source, dest_path)
+            if copy_item.kind == "deck" and dest_path.suffix.lower() in {".html", ".htm"}:
+                raw_html = dest_path.read_text(encoding="utf-8", errors="ignore")
+                cleaned_html, removed_cites = strip_citation_artifacts(raw_html)
+                if removed_cites:
+                    dest_path.write_text(cleaned_html, encoding="utf-8")
+                    report.source_warnings.append(
+                        f"Cleaned {removed_cites} leftover citation marker(s) from '{copy_item.content_rel_path}'."
+                    )
 
         new_state[copy_item.content_rel_path] = {
             "md5": copy_item.source.md5_checksum,
@@ -399,6 +413,85 @@ def run_sync(
                         "title": nb.title,
                         "summary": nb.summary,
                     }
+
+        # Smart hybrid auto-organization for unnumbered decks & notebooks.
+        explicit_keys = set()
+        file_groups_lower = {k.lower() for k in config.file_groups.keys()}
+        notebook_source_ids: Dict[str, str] = {}
+        item_dates: Dict[tuple, str] = {}
+        deck_colab_ids: Dict[str, List[str]] = {}
+        embedded_weeks: Dict[tuple, int] = {}
+
+        for copy_item in planned_copies:
+            src = copy_item.source
+            date_val = src.created_time or src.modified_time or ""
+            stem_lower = Path(src.rel_path).stem.lower()
+            name_lower = Path(src.rel_path).name.lower()
+            is_explicit = (
+                src.rel_path.lower() in file_groups_lower
+                or name_lower in file_groups_lower
+                or stem_lower in file_groups_lower
+                or copy_item.is_folder_deck
+            )
+            if copy_item.kind in {"deck", "slides_pdf"}:
+                deck_rel = copy_item.content_rel_path.removeprefix("decks/")
+                if is_explicit:
+                    explicit_keys.add(("deck", deck_rel))
+                if date_val:
+                    item_dates[("deck", deck_rel)] = date_val
+                deck_file = content_dir / copy_item.content_rel_path
+                if deck_file.is_file():
+                    state_entry = new_state.get(copy_item.content_rel_path)
+                    prev_entry = prev_state.get(copy_item.content_rel_path)
+                    cached_ok = (
+                        isinstance(state_entry, dict)
+                        and isinstance(prev_entry, dict)
+                        and state_entry.get("md5") == prev_entry.get("md5")
+                        and state_entry.get("modified_time") == prev_entry.get("modified_time")
+                        and "colab_ids" in prev_entry
+                    )
+                    if cached_ok:
+                        deck_colab_ids[deck_rel] = list(prev_entry.get("colab_ids") or [])
+                    else:
+                        deck_html = deck_file.read_text(encoding="utf-8", errors="ignore")
+                        found_ids = extract_colab_drive_ids(deck_html)
+                        deck_colab_ids[deck_rel] = found_ids
+                        if isinstance(state_entry, dict):
+                            state_entry["colab_ids"] = found_ids
+            elif copy_item.kind in {"notebook", "notebook_link"}:
+                nb_rel = (
+                    copy_item.content_rel_path.removeprefix("notebooks/")
+                    if copy_item.content_rel_path
+                    else src.rel_path
+                )
+                if is_explicit:
+                    explicit_keys.add(("notebook", nb_rel))
+                if date_val:
+                    item_dates[("notebook", nb_rel)] = date_val
+                notebook_source_ids[nb_rel] = src.source_id
+
+        for lesson in lessons:
+            for deck in lesson.decks:
+                week_num = extract_embedded_week_number(deck.title)
+                if week_num is not None:
+                    embedded_weeks[("deck", deck.filename)] = week_num
+            for nb in lesson.notebooks:
+                week_num = extract_embedded_week_number(nb.title)
+                if week_num is not None:
+                    embedded_weeks[("notebook", nb.content_rel_path)] = week_num
+
+        lessons = auto_organize_lessons(
+            lessons=lessons,
+            lesson_overrides=config.lessons,
+            explicit_keys=explicit_keys,
+            deck_colab_ids=deck_colab_ids,
+            notebook_source_ids=notebook_source_ids,
+            embedded_weeks=embedded_weeks,
+            item_dates=item_dates,
+        )
+        report.lesson_count = len(lessons)
+        report.deck_count = sum(len(lesson.decks) for lesson in lessons)
+        report.notebook_count = sum(len(lesson.notebooks) for lesson in lessons)
 
         synced_at = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
         manifest_data = _serialize_manifest(config, lessons, synced_at=synced_at)

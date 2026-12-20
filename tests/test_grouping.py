@@ -138,3 +138,96 @@ def test_google_slides_embedded_week_and_github_notebook_links():
         == "https://github.com/xiaodongf/ai-class/blob/main/site/content/notebooks/chap1.ipynb"
     )
     assert any(c.kind == "slides_pdf" for c in copies)
+
+
+def test_auto_organize_lessons_smart_hybrid_tiers():
+    from sync.grouping import auto_organize_lessons
+
+    gh = GitHubConfig(owner="xiaodongf", repo="ai-class", branch="main", colab_links=True)
+    files = [
+        SourceFile(
+            source_id="deck-embedded",
+            rel_path="decision_trees_deck.html",
+            size=100,
+            modified_time="2026-12-13T18:00:00Z",
+        ),
+        SourceFile(
+            source_id="deck-ml",
+            rel_path="ml_intro.html",
+            size=100,
+            modified_time="2026-12-06T20:00:00Z",
+        ),
+        SourceFile(
+            source_id="nb-ml-id-123456",
+            rel_path="regression_playground.ipynb",
+            size=200,
+            modified_time="2026-12-06T21:00:00Z",
+        ),
+        SourceFile(
+            source_id="deck-bonus-a",
+            rel_path="alpha_topic.html",
+            size=100,
+            modified_time="2026-12-20T18:00:00Z",
+        ),
+        SourceFile(
+            source_id="nb-bonus-b",
+            rel_path="beta_exercise.ipynb",
+            size=100,
+            modified_time="2026-12-20T19:00:00Z",
+        ),
+    ]
+    _, lessons = plan_sync_layout(files, gh, overrides={}, notebooks_mode="colab_drive_link")
+    organized = auto_organize_lessons(
+        lessons=lessons,
+        lesson_overrides={},
+        explicit_keys=set(),
+        deck_colab_ids={"ml_intro.html": ["nb-ml-id-123456"]},
+        notebook_source_ids={"regression_playground.ipynb": "nb-ml-id-123456"},
+        embedded_weeks={("deck", "decision_trees_deck.html"): 6},
+        item_dates={
+            ("deck", "decision_trees_deck.html"): "2026-12-13T18:00:00Z",
+            ("deck", "ml_intro.html"): "2026-12-06T20:00:00Z",
+            ("notebook", "regression_playground.ipynb"): "2026-12-06T21:00:00Z",
+            ("deck", "alpha_topic.html"): "2026-12-20T18:00:00Z",
+            ("notebook", "beta_exercise.ipynb"): "2026-12-20T19:00:00Z",
+        },
+    )
+
+    by_id = {l.id: l for l in organized}
+    # Tier 3: embedded Week 6 attaches to lesson 06 and sorts first
+    assert organized[0].id == "06"
+    assert [d.filename for d in by_id["06"].decks] == ["decision_trees_deck.html"]
+
+    # Tier 4: Colab cross-link pairs unrelated filenames together
+    assert "ml-intro" in by_id
+    assert [d.filename for d in by_id["ml-intro"].decks] == ["ml_intro.html"]
+    assert [n.filename for n in by_id["ml-intro"].notebooks] == ["regression_playground.ipynb"]
+
+    # Tier 5: Two unnumbered files from same ISO week merge into one session group
+    assert "session-2026-w51" in by_id
+    assert [d.filename for d in by_id["session-2026-w51"].decks] == ["alpha_topic.html"]
+    assert [n.filename for n in by_id["session-2026-w51"].notebooks] == ["beta_exercise.ipynb"]
+    assert by_id["session-2026-w51"].date == "2026-12-20"
+
+
+def test_auto_organize_preserves_standalone_unnumbered_slug_id():
+    from sync.grouping import auto_organize_lessons
+
+    gh = GitHubConfig(owner="xiaodongf", repo="ai-class", branch="main", colab_links=True)
+    files = [
+        SourceFile(
+            source_id="solo-deck",
+            rel_path="bonus_workshop.html",
+            size=100,
+            modified_time="2026-12-27T18:00:00Z",
+        )
+    ]
+    _, lessons = plan_sync_layout(files, gh, overrides={}, notebooks_mode="colab_drive_link")
+    organized = auto_organize_lessons(
+        lessons=lessons,
+        lesson_overrides={},
+        item_dates={("deck", "bonus_workshop.html"): "2026-12-27T18:00:00Z"},
+    )
+    assert len(organized) == 1
+    assert organized[0].id == "bonus-workshop"
+    assert organized[0].date == "2026-12-27"

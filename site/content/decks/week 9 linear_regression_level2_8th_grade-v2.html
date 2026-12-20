@@ -1,0 +1,1531 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Linear Regression Level 2: 10-Question Quiz, Math Underneath &amp; Multiple Features (8th Grade)</title>
+<style>
+  :root {
+    --bg: #f8fafc;
+    --surface: #ffffff;
+    --ink: #0f172a;
+    --muted: #475569;
+    --subtle: #64748b;
+    --border: #e2e8f0;
+    --teal: #0d9488;
+    --teal-soft: #ccfbf1;
+    --teal-dark: #115e59;
+    --blue: #0284c7;
+    --blue-soft: #e0f2fe;
+    --indigo: #4f46e5;
+    --indigo-soft: #eef2ff;
+    --amber: #d97706;
+    --amber-soft: #fef3c7;
+    --rose: #e11d48;
+    --rose-soft: #ffe4e6;
+    --green: #059669;
+    --green-soft: #dcfce7;
+    --code-bg: #0f172a;
+    --shadow: 0 12px 32px rgba(15, 23, 42, 0.08);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    height: 100%;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    background: #e2e8f0;
+    color: var(--ink);
+    overflow: hidden;
+  }
+  .app { display: flex; flex-direction: column; height: 100vh; width: 100vw; }
+  .progress-track { height: 4px; background: #cbd5e1; width: 100%; flex-shrink: 0; }
+  .progress-fill { height: 100%; background: linear-gradient(90deg, var(--teal), var(--indigo)); width: 6.25%; transition: width 0.3s ease; }
+  .stage { flex: 1; display: flex; align-items: center; justify-content: center; padding: 14px 20px; overflow: hidden; }
+  .deck {
+    width: 100%; max-width: 1140px; height: 100%; max-height: 690px;
+    background: var(--surface); border-radius: 18px; box-shadow: var(--shadow);
+    border: 1px solid #cbd5e1; position: relative; overflow: hidden;
+  }
+  .slide {
+    position: absolute; inset: 0; padding: 30px 44px 26px;
+    display: none; flex-direction: column; overflow-y: auto;
+    animation: fadeIn 0.22s ease;
+  }
+  .slide.active { display: flex; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+
+  .slide-hero {
+    background: linear-gradient(135deg, #0f172a 0%, #1e293b 48%, #0f766e 100%);
+    color: #fff; justify-content: center;
+  }
+  .slide-end {
+    background: linear-gradient(135deg, #0f172a 0%, #312e81 55%, #0d9488 100%);
+    color: #fff; justify-content: center;
+  }
+  .kicker {
+    font-size: 0.76rem; font-weight: 800; letter-spacing: 0.1em;
+    text-transform: uppercase; color: var(--teal); margin-bottom: 6px;
+  }
+  .slide-hero .kicker, .slide-end .kicker { color: #5eead4; }
+  h1 { font-size: clamp(2rem, 3.6vw, 3rem); font-weight: 850; line-height: 1.12; letter-spacing: -0.02em; margin-bottom: 14px; }
+  h2 { font-size: clamp(1.42rem, 2.3vw, 2rem); font-weight: 800; line-height: 1.18; letter-spacing: -0.015em; margin-bottom: 14px; color: var(--ink); }
+  .slide-hero h2, .slide-end h2 { color: #fff; }
+  .subtitle { font-size: clamp(0.98rem, 1.45vw, 1.2rem); color: #cbd5e1; max-width: 750px; line-height: 1.5; margin-bottom: 24px; }
+  .lead { font-size: 0.94rem; color: var(--muted); margin-top: -8px; margin-bottom: 14px; }
+
+  /* Layouts */
+  .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; flex: 1; align-items: stretch; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+  .split-45-55 { display: grid; grid-template-columns: 0.95fr 1.25fr; gap: 20px; flex: 1; align-items: start; }
+  .split-50-50 { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; flex: 1; align-items: start; }
+
+  .card {
+    background: var(--bg); border: 1.5px solid var(--border); border-radius: 14px;
+    padding: 16px 18px; display: flex; flex-direction: column; gap: 8px;
+  }
+  .card.teal { background: #f0fdfa; border-color: #99f6e4; }
+  .card.blue { background: #f0f9ff; border-color: #bae6fd; }
+  .card.indigo { background: #eef2ff; border-color: #c7d2fe; }
+  .card.amber { background: #fffbeb; border-color: #fde68a; }
+  .card.rose { background: #fff1f2; border-color: #fecdd3; }
+  .card h3 { font-size: 1.05rem; font-weight: 800; color: var(--ink); }
+  .card p { font-size: 0.9rem; color: var(--muted); line-height: 1.45; }
+
+  .pill {
+    display: inline-block; width: fit-content; font-size: 0.7rem; font-weight: 800;
+    text-transform: uppercase; letter-spacing: 0.06em; padding: 3px 10px;
+    border-radius: 999px; background: var(--teal-soft); color: var(--teal-dark);
+  }
+  .pill.blue { background: var(--blue-soft); color: #0369a1; }
+  .pill.indigo { background: var(--indigo-soft); color: #3730a3; }
+  .pill.amber { background: var(--amber-soft); color: #92400e; }
+  .pill.rose { background: var(--rose-soft); color: #9f1239; }
+
+  .hero-pills { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 24px; }
+  .hero-pill {
+    background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.22);
+    color: #f1f5f9; padding: 7px 14px; border-radius: 999px; font-size: 0.85rem; font-weight: 600;
+  }
+
+  /* Quiz styles */
+  .quiz-header {
+    display: flex; align-items: center; justify-content: space-between;
+    flex-wrap: wrap; gap: 10px; margin-bottom: 12px;
+  }
+  .score-badge {
+    background: #0f172a; color: #5eead4; font-weight: 800; font-size: 0.84rem;
+    padding: 6px 14px; border-radius: 999px; display: inline-flex; align-items: center; gap: 8px;
+  }
+  .q-card {
+    background: #fff; border: 1.5px solid var(--border); border-radius: 14px;
+    padding: 15px 17px; display: flex; flex-direction: column; gap: 8px;
+  }
+  .q-prompt { font-size: 0.94rem; font-weight: 800; color: var(--ink); line-height: 1.38; }
+  .q-opts { display: flex; flex-direction: column; gap: 6px; }
+  .q-opt {
+    text-align: left; background: var(--bg); border: 1.5px solid var(--border);
+    padding: 7px 11px; border-radius: 9px; font-family: inherit; font-size: 0.85rem;
+    color: var(--ink); cursor: pointer; display: flex; align-items: flex-start; gap: 8px;
+    transition: all 0.14s ease;
+  }
+  .q-opt:hover:not(:disabled) { border-color: var(--blue); background: #f0f9ff; }
+  .q-opt.correct { background: var(--green-soft) !important; border-color: var(--green) !important; color: #065f46 !important; font-weight: 700; }
+  .q-opt.wrong { background: var(--rose-soft) !important; border-color: var(--rose) !important; color: #9f1239 !important; }
+  .q-fb {
+    font-size: 0.82rem; line-height: 1.42; padding: 8px 11px; border-radius: 8px; display: none;
+  }
+  .q-fb.show { display: block; }
+  .q-fb.ok { background: #ecfdf5; border: 1px solid #a7f3d0; color: #065f46; }
+  .q-fb.no { background: #fff1f2; border: 1px solid #fecdd3; color: #9f1239; }
+
+  /* Equations & Math */
+  .eq-box {
+    background: #ffffff; border: 2px dashed var(--teal); border-radius: 12px;
+    padding: 11px 15px; font-size: 1.02rem; font-weight: 800; color: var(--ink);
+    text-align: center;
+  }
+  .eq-box.dark { background: #0f172a; color: #5eead4; border-style: solid; border-color: #14b8a6; }
+  .frac-row { display: flex; align-items: center; justify-content: center; gap: 10px; font-size: 1.04rem; font-weight: 800; flex-wrap: wrap; }
+  .frac { display: inline-flex; flex-direction: column; align-items: center; font-size: 0.9rem; line-height: 1.28; }
+  .frac .num-p { border-bottom: 2px solid currentColor; padding: 0 7px 2px; }
+  .frac .den-p { padding: 2px 7px 0; }
+
+  /* Code blocks */
+  pre.code {
+    background: var(--code-bg); color: #e2e8f0; border-radius: 11px;
+    padding: 12px 14px; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.79rem; line-height: 1.56; overflow-x: auto; border: 1px solid #1e293b;
+  }
+  .kw { color: #7dd3fc; } .fn { color: #fde047; } .num { color: #6ee7b7; }
+  .cm { color: #94a3b8; font-style: italic; }
+  .hl { display: block; background: rgba(20, 184, 166, 0.22); margin: 0 -14px; padding: 0 14px; border-left: 3px solid #2dd4bf; }
+
+  /* Controls & Buttons */
+  .ctrl-panel {
+    background: var(--bg); border: 1.5px solid var(--border); border-radius: 12px;
+    padding: 12px 14px; display: flex; flex-direction: column; gap: 9px;
+  }
+  .slider-row { display: flex; flex-direction: column; gap: 3px; }
+  .slider-head { display: flex; justify-content: space-between; font-size: 0.85rem; font-weight: 700; color: var(--ink); }
+  input[type="range"] { width: 100%; accent-color: var(--teal); cursor: pointer; }
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    padding: 7px 13px; border-radius: 8px; font-family: inherit; font-size: 0.83rem;
+    font-weight: 700; border: 1.5px solid transparent; cursor: pointer; text-decoration: none;
+    transition: all 0.14s ease;
+  }
+  .btn-teal { background: var(--teal); color: #fff; } .btn-teal:hover { background: var(--teal-dark); }
+  .btn-blue { background: var(--blue); color: #fff; } .btn-blue:hover { background: #0369a1; }
+  .btn-outline { background: #fff; color: var(--ink); border-color: #cbd5e1; }
+  .btn-outline:hover { background: #f1f5f9; }
+  .btn-outline.active-choice { background: #0f172a; color: #fff; border-color: #0f172a; }
+  .btn-hero { background: #14b8a6; color: #042f2e; font-size: 0.98rem; padding: 11px 20px; }
+  .btn-hero:hover { background: #2dd4bf; }
+  .btn-row { display: flex; flex-wrap: wrap; gap: 7px; }
+
+  canvas {
+    width: 100%; height: auto; display: block; background: #fff;
+    border: 1.5px solid var(--border); border-radius: 12px;
+  }
+
+  /* Algebra stepper */
+  .step-tabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
+  .step-tab {
+    flex: 1; min-width: 120px; padding: 8px 10px; border-radius: 9px;
+    border: 1.5px solid var(--border); background: var(--bg); font-family: inherit;
+    font-size: 0.82rem; font-weight: 700; color: var(--muted); cursor: pointer; text-align: center;
+  }
+  .step-tab.active { background: #0f172a; border-color: #0f172a; color: #5eead4; }
+  .step-stage {
+    background: #fff; border: 1.5px solid var(--border); border-radius: 14px;
+    padding: 18px 22px; flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 12px;
+  }
+
+  /* KPI & Bars */
+  .kpi-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+  .kpi {
+    background: var(--bg); border: 1.5px solid var(--border); border-radius: 11px;
+    padding: 10px 12px; text-align: center;
+  }
+  .kpi .val { font-size: 1.45rem; font-weight: 850; color: var(--teal); line-height: 1.15; }
+  .kpi.rose .val { color: var(--rose); }
+  .kpi .lbl { font-size: 0.77rem; color: var(--muted); font-weight: 600; margin-top: 3px; }
+
+  .contrib-bar {
+    height: 28px; border-radius: 8px; overflow: hidden; display: flex;
+    background: #e2e8f0; border: 1px solid #cbd5e1; font-size: 0.75rem; font-weight: 800; color: #fff;
+  }
+  .cb-seg { display: flex; align-items: center; justify-content: center; white-space: nowrap; overflow: hidden; transition: width 0.2s; }
+
+  /* Table */
+  table.cmp { width: 100%; border-collapse: collapse; font-size: 0.86rem; background: #fff; border-radius: 10px; overflow: hidden; border: 1.5px solid var(--border); }
+  table.cmp th, table.cmp td { padding: 8px 11px; text-align: left; border-bottom: 1px solid var(--border); }
+  table.cmp th { background: #0f172a; color: #f8fafc; font-weight: 700; font-size: 0.8rem; }
+  table.cmp tr:last-child td { border-bottom: none; }
+  .win { color: var(--teal-dark); font-weight: 800; }
+
+  /* Footer nav */
+  .nav-bar {
+    height: 56px; background: #0f172a; color: #e2e8f0;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 22px; flex-shrink: 0;
+  }
+  .nav-title { font-size: 0.85rem; font-weight: 700; color: #cbd5e1; display: flex; align-items: center; gap: 10px; }
+  .nav-controls { display: flex; align-items: center; gap: 9px; }
+  .nav-btn {
+    background: rgba(255,255,255,0.1); color: #fff; border: 1px solid rgba(255,255,255,0.18);
+    padding: 6px 13px; border-radius: 8px; font-family: inherit; font-size: 0.83rem; font-weight: 700; cursor: pointer;
+  }
+  .nav-btn:hover:not(:disabled) { background: rgba(255,255,255,0.2); }
+  .nav-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+  .slide-counter { font-size: 0.84rem; font-weight: 700; color: #94a3b8; min-width: 62px; text-align: center; }
+  .dots { display: flex; gap: 5px; align-items: center; }
+  .nav-dot { width: 8px; height: 8px; border-radius: 50%; background: #475569; border: none; cursor: pointer; padding: 0; transition: all 0.2s; }
+  .nav-dot.active { background: #2dd4bf; transform: scale(1.3); }
+
+  @media (max-width: 860px) {
+    .slide { padding: 20px 18px; }
+    .grid-2, .grid-3, .split-45-55, .split-50-50, .kpi-row { grid-template-columns: 1fr; }
+    .dots { display: none; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+
+  <div class="stage">
+    <div class="deck" id="deck">
+
+      <!-- SLIDE 1: HERO TITLE -->
+      <section class="slide slide-hero active" data-title="Linear Regression: Level 2">
+        <div class="kicker">PYTHON &amp; AI MASTERCLASS &bull; WEEK 7 EXPANSION (8TH GRADE)</div>
+        <h1>Linear Regression: Level 2<br><span style="color:#5eead4;">The Math Underneath &amp; Multiple Features</span></h1>
+        <p class="subtitle">Last week we trained our first <code>scikit-learn</code> model with 1 feature (<strong>Study Hours</strong>). Today we start with a <strong>10-question warm-up quiz</strong>, crack open the <strong>Algebra</strong> behind <code>.fit()</code>, and level up to <strong>Multiple Linear Regression</strong> with 2 features!</p>
+        <div class="hero-pills">
+          <span class="hero-pill">Part 1: 10-Question Warm-Up Quiz</span>
+          <span class="hero-pill">Part 2: The Math Underneath (Algebra Only!)</span>
+          <span class="hero-pill">Part 3: Adding a 2nd Feature (Study + Sleep)</span>
+        </div>
+        <div class="btn-row">
+          <button class="btn btn-hero" type="button" onclick="goTo(1)">Start 10-Question Quiz &rarr;</button>
+          <button class="btn btn-outline" style="background:rgba(255,255,255,0.1);color:#fff;border-color:rgba(255,255,255,0.3);padding:11px 18px;" type="button" onclick="goTo(6)">Jump to Math Underneath</button>
+          <button class="btn btn-outline" style="background:rgba(255,255,255,0.1);color:#fff;border-color:rgba(255,255,255,0.3);padding:11px 18px;" type="button" onclick="goTo(10)">Jump to 2-Feature Code</button>
+        </div>
+      </section>
+
+      <!-- SLIDE 2: QUIZ PAGE 1 (Q1 & Q2) -->
+      <section class="slide" data-title="Warm-Up Quiz (Q1–Q2)">
+        <div class="quiz-header">
+          <div>
+            <div class="kicker" style="margin-bottom:2px;">PART 01 &bull; 10-QUESTION RECAP QUIZ</div>
+            <h2 style="margin-bottom:0;">Quick Check: Slope &amp; Intercept (1&ndash;2 of 10)</h2>
+          </div>
+          <div class="score-badge">
+            <span>Quiz Score:</span>
+            <span class="quizScoreDisplay" style="color:#fff;">0 / 10 (0 answered)</span>
+            <button class="btn btn-outline" style="padding:3px 9px;font-size:0.74rem;" type="button" onclick="resetQuiz()">Reset</button>
+          </div>
+        </div>
+        <div class="grid-2" id="quizPage1"></div>
+      </section>
+
+      <!-- SLIDE 3: QUIZ PAGE 2 (Q3 & Q4) -->
+      <section class="slide" data-title="Warm-Up Quiz (Q3–Q4)">
+        <div class="quiz-header">
+          <div>
+            <div class="kicker" style="margin-bottom:2px;">PART 01 &bull; 10-QUESTION RECAP QUIZ</div>
+            <h2 style="margin-bottom:0;">Quick Check: Residuals &amp; MSE (3&ndash;4 of 10)</h2>
+          </div>
+          <div class="score-badge">
+            <span>Quiz Score:</span>
+            <span class="quizScoreDisplay" style="color:#fff;">0 / 10 (0 answered)</span>
+            <button class="btn btn-outline" style="padding:3px 9px;font-size:0.74rem;" type="button" onclick="resetQuiz()">Reset</button>
+          </div>
+        </div>
+        <div class="grid-2" id="quizPage2"></div>
+      </section>
+
+      <!-- SLIDE 4: QUIZ PAGE 3 (Q5 & Q6) -->
+      <section class="slide" data-title="Warm-Up Quiz (Q5–Q6)">
+        <div class="quiz-header">
+          <div>
+            <div class="kicker" style="margin-bottom:2px;">PART 01 &bull; 10-QUESTION RECAP QUIZ</div>
+            <h2 style="margin-bottom:0;">Quick Check: RMSE &amp; Parabola Vertex (5&ndash;6 of 10)</h2>
+          </div>
+          <div class="score-badge">
+            <span>Quiz Score:</span>
+            <span class="quizScoreDisplay" style="color:#fff;">0 / 10 (0 answered)</span>
+            <button class="btn btn-outline" style="padding:3px 9px;font-size:0.74rem;" type="button" onclick="resetQuiz()">Reset</button>
+          </div>
+        </div>
+        <div class="grid-2" id="quizPage3"></div>
+      </section>
+
+      <!-- SLIDE 5: QUIZ PAGE 4 (Q7 & Q8) -->
+      <section class="slide" data-title="Warm-Up Quiz (Q7–Q8)">
+        <div class="quiz-header">
+          <div>
+            <div class="kicker" style="margin-bottom:2px;">PART 01 &bull; 10-QUESTION RECAP QUIZ</div>
+            <h2 style="margin-bottom:0;">Quick Check: R&sup2; &amp; scikit-learn Code (7&ndash;8 of 10)</h2>
+          </div>
+          <div class="score-badge">
+            <span>Quiz Score:</span>
+            <span class="quizScoreDisplay" style="color:#fff;">0 / 10 (0 answered)</span>
+            <button class="btn btn-outline" style="padding:3px 9px;font-size:0.74rem;" type="button" onclick="resetQuiz()">Reset</button>
+          </div>
+        </div>
+        <div class="grid-2" id="quizPage4"></div>
+      </section>
+
+      <!-- SLIDE 6: QUIZ PAGE 5 (Q9 & Q10) -->
+      <section class="slide" data-title="Warm-Up Quiz (Q9–Q10)">
+        <div class="quiz-header">
+          <div>
+            <div class="kicker" style="margin-bottom:2px;">PART 01 &bull; 10-QUESTION RECAP QUIZ</div>
+            <h2 style="margin-bottom:0;">Quick Check: Outliers &amp; Extrapolation (9&ndash;10 of 10)</h2>
+          </div>
+          <div class="score-badge">
+            <span>Quiz Score:</span>
+            <span class="quizScoreDisplay" style="color:#fff;">0 / 10 (0 answered)</span>
+            <button class="btn btn-outline" style="padding:3px 9px;font-size:0.74rem;" type="button" onclick="resetQuiz()">Reset</button>
+          </div>
+        </div>
+        <div class="grid-2" id="quizPage5"></div>
+      </section>
+
+      <!-- SLIDE 7: PART 2 MATH — WHY MSE IS A PARABOLA -->
+      <section class="slide" data-title="Math: MSE Expands to a Parabola">
+        <div class="kicker">PART 02 &bull; THE MATH UNDERNEATH (ZERO CALCULUS!)</div>
+        <h2>Why Does MSE Always Form a Parabola?</h2>
+        <p class="lead">Click through the 4 algebra steps to see how <code>MSE(m)</code> turns into a standard Algebra 1 quadratic <code>A&middot;m&sup2; + B&middot;m + C</code>.</p>
+        <div class="step-tabs">
+          <button class="step-tab active" onclick="setAlgStep(0, this)">Step 1: One Residual</button>
+          <button class="step-tab" onclick="setAlgStep(1, this)">Step 2: Square &amp; FOIL</button>
+          <button class="step-tab" onclick="setAlgStep(2, this)">Step 3: Average All 25</button>
+          <button class="step-tab" onclick="setAlgStep(3, this)">Step 4: Vertex Formula!</button>
+        </div>
+        <div class="step-stage" id="algStepBox"></div>
+      </section>
+
+      <!-- SLIDE 8: PART 2 MATH — INTERACTIVE VERTEX FORMULA -->
+      <section class="slide" data-title="Math: Solving With -B / (2A)">
+        <div class="kicker">PART 02 &bull; ALGEBRA VERTEX FORMULA IN ACTION</div>
+        <h2>Solving the Exact Minimum With <code>m = &minus;B / (2A)</code></h2>
+        <div class="split-45-55">
+          <div style="display:flex;flex-direction:column;gap:11px;">
+            <div class="card teal">
+              <span class="pill">Our 25-Student Parabola</span>
+              <div class="eq-box" style="font-size:0.96rem;margin-top:4px;">
+                MSE(m) = 37.56m&sup2; &minus; 515.25m + 1781.75
+              </div>
+              <p>Because <code>A = 37.56 &gt; 0</code>, the parabola opens <strong>upward</strong>, guaranteeing a single lowest point!</p>
+            </div>
+            <div class="eq-box dark" style="padding:12px;">
+              <div class="frac-row" style="color:#5eead4;">
+                <span>m* =</span>
+                <span class="frac">
+                  <span class="num-p">&minus;(&minus;515.25)</span>
+                  <span class="den-p">2 &times; 37.56</span>
+                </span>
+                <span>= 6.86</span>
+              </div>
+            </div>
+            <div class="ctrl-panel">
+              <div class="slider-row">
+                <div class="slider-head">
+                  <span>Test Any Slope (<code>m</code>)</span>
+                  <span id="vtxMVal" style="color:var(--teal);">4.00</span>
+                </div>
+                <input type="range" id="vtxMSlider" min="1.8" max="12.0" step="0.02" value="4.0" oninput="drawVertexSlide()">
+              </div>
+              <div class="btn-row">
+                <button class="btn btn-teal" type="button" onclick="snapVertex()">Jump to Vertex (&minus;B/2A = 6.86)</button>
+                <button class="btn btn-outline" type="button" onclick="setVertexM(3.0)">Try m = 3.0</button>
+              </div>
+              <div id="vtxCalcOut" style="font-size:0.84rem;font-weight:700;color:var(--ink);"></div>
+            </div>
+          </div>
+          <div>
+            <canvas id="canvasVertex" width="590" height="390"></canvas>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 9: PART 2 MATH — EXACT OLS FORMULA & CENTER OF MASS -->
+      <section class="slide" data-title="Math: The Exact Best-Fit Formula">
+        <div class="kicker">PART 02 &bull; THE CLOSED-FORM SOLUTION (OLS)</div>
+        <h2>The Exact Best-Fit Formulas &amp; &ldquo;Balance Point&rdquo;</h2>
+        <div class="split-45-55">
+          <div style="display:flex;flex-direction:column;gap:10px;">
+            <div class="card blue" style="padding:13px 15px;">
+              <span class="pill blue">Rule 1: Always Hits the Center of Mass</span>
+              <p>The best-fit line <strong>always</strong> passes through the average point <code>(x&#772;, y&#772;) = (5.50, 62.51)</code>, which gives the intercept instantly:</p>
+              <div class="eq-box" style="font-size:0.95rem;border-color:var(--blue);">
+                b = y&#772; &minus; m&middot;x&#772; = 62.51 &minus; 6.86(5.50) = 24.79
+              </div>
+            </div>
+            <div class="card teal" style="padding:13px 15px;">
+              <span class="pill">Rule 2: How Much Do x &amp; y Move Together?</span>
+              <div class="eq-box" style="font-size:0.92rem;">
+                <div class="frac-row">
+                  <span>m =</span>
+                  <span class="frac">
+                    <span class="num-p">&Sigma; (x<sub>i</sub> &minus; x&#772;)(y<sub>i</sub> &minus; y&#772;)</span>
+                    <span class="den-p">&Sigma; (x<sub>i</sub> &minus; x&#772;)&sup2;</span>
+                  </span>
+                  <span>=</span>
+                  <span class="frac">
+                    <span class="num-p">1253.84</span>
+                    <span class="den-p">182.81</span>
+                  </span>
+                  <span>= 6.86</span>
+                </div>
+              </div>
+              <p style="font-size:0.84rem;"><strong>Top (Covariance):</strong> <span style="color:var(--teal-dark);font-weight:700;">Green</span> points (both high or both low) add positive area; <span style="color:var(--rose);font-weight:700;">Red</span> points subtract. <strong>Bottom:</strong> spread of <code>x</code>.</p>
+            </div>
+            <div class="ctrl-panel" style="padding:10px 12px;">
+              <label style="font-size:0.85rem;font-weight:700;display:flex;align-items:center;gap:8px;cursor:pointer;">
+                <input type="checkbox" id="showBoxesToggle" checked onchange="drawOlsSlide()" style="width:16px;height:16px;accent-color:var(--teal);">
+                Show (x<sub>i</sub> &minus; x&#772;)(y<sub>i</sub> &minus; y&#772;) quadrant rectangles
+              </label>
+            </div>
+          </div>
+          <div>
+            <canvas id="canvasOls" width="590" height="390"></canvas>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 10: PART 2 MATH — EXACT ALGEBRA VS GRADIENT DESCENT -->
+      <section class="slide" data-title="Math: Exact Formula vs. Gradient Descent">
+        <div class="kicker">PART 02 &bull; BRIDGING ALGEBRA TO MODERN AI</div>
+        <h2>Two Ways Computers Solve It: Formula vs. Stepping</h2>
+        <div class="split-45-55">
+          <div style="display:flex;flex-direction:column;gap:10px;">
+            <div class="card" style="padding:12px 14px;">
+              <h3 style="font-size:0.98rem;">1. Exact Algebra (<code>scikit-learn</code>)</h3>
+              <p style="font-size:0.85rem;">Solves the equation directly in one shot! Instant for dozens or hundreds of features.</p>
+            </div>
+            <div class="card indigo" style="padding:12px 14px;">
+              <h3 style="font-size:0.98rem;">2. Downhill Steps (Gradient Descent)</h3>
+              <p style="font-size:0.85rem;">For neural networks with <strong>billions</strong> of weights, we can't solve one giant formula &mdash; instead, we measure the wall's steepness and take steps scaled by a <strong>learning rate (&alpha;)</strong>!</p>
+            </div>
+            <div class="ctrl-panel">
+              <strong style="font-size:0.84rem;">Test Learning Rate (&alpha;) on Our Parabola:</strong>
+              <div class="btn-row">
+                <button class="btn btn-outline" id="lrSmallBtn" type="button" onclick="runGdDemo(0.0012, 'lrSmallBtn')">Too Small (0.001)</button>
+                <button class="btn btn-outline active-choice" id="lrGoodBtn" type="button" onclick="runGdDemo(0.010, 'lrGoodBtn')">Just Right (0.010)</button>
+                <button class="btn btn-outline" id="lrBigBtn" type="button" onclick="runGdDemo(0.0278, 'lrBigBtn')">Too Big (0.028)</button>
+              </div>
+              <div id="gdStatusText" style="font-size:0.83rem;font-weight:700;color:var(--teal-dark);line-height:1.4;"></div>
+            </div>
+          </div>
+          <div>
+            <canvas id="canvasGd" width="590" height="390"></canvas>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 11: PART 3 — WHY ADD A 2ND FEATURE? -->
+      <section class="slide" data-title="Adding a 2nd Feature: Sleep Hours">
+        <div class="kicker">PART 03 &bull; MULTIPLE LINEAR REGRESSION</div>
+        <h2>Why 1 Feature Isn&rsquo;t Enough: Enter <code>sleep_hours</code>!</h2>
+        <div class="split-45-55">
+          <div style="display:flex;flex-direction:column;gap:12px;">
+            <div class="card amber">
+              <span class="pill amber">The Mystery in Our New Data</span>
+              <h3>Same Study Hours, Different Scores!</h3>
+              <p>In a new survey of 25 students, two students both studied <strong>~6.5 hours</strong> &mdash; yet one scored <strong>82</strong> and another scored <strong>67</strong>!</p>
+              <p>With only <code>study_hours</code>, our 1-feature line misses by <strong>&plusmn;7.3 pts</strong> (<code>R&sup2; = 0.818</code>).</p>
+            </div>
+            <div class="ctrl-panel">
+              <strong style="font-size:0.88rem;">Reveal the Hidden 2nd Feature:</strong>
+              <div class="btn-row">
+                <button class="btn btn-outline active-choice" id="colorOffBtn" type="button" onclick="setSleepColor(false)">Hide Sleep Hours</button>
+                <button class="btn btn-teal" id="colorOnBtn" type="button" onclick="setSleepColor(true)">Color by Sleep Hours</button>
+              </div>
+              <div id="sleepRevealNote" style="font-size:0.84rem;color:var(--muted);line-height:1.45;">
+                Right now the scatter around the line looks like random noise. Click <strong>Color by Sleep Hours</strong> to see the hidden pattern!
+              </div>
+            </div>
+          </div>
+          <div>
+            <canvas id="canvasSleepReveal" width="590" height="385"></canvas>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 12: PART 3 — FROM A LINE TO A 3D PLANE -->
+      <section class="slide" data-title="From a 2D Line to a 3D Plane">
+        <div class="kicker">PART 03 &bull; GEOMETRY UPGRADE</div>
+        <h2>From a 2D Line to a 3D Tilted Plane</h2>
+        <div class="split-45-55">
+          <div style="display:flex;flex-direction:column;gap:11px;">
+            <div class="card" style="padding:12px 15px;">
+              <span class="pill blue">1 Feature (Last Week) &rarr; 2D Line</span>
+              <div class="eq-box" style="font-size:0.96rem;border-color:var(--blue);margin-top:4px;">
+                y&#770; = w<sub>1</sub>&middot;x<sub>1</sub> + b
+              </div>
+            </div>
+            <div class="card teal" style="padding:12px 15px;">
+              <span class="pill">2 Features (Today) &rarr; 3D Plane</span>
+              <div class="eq-box dark" style="font-size:0.96rem;margin-top:4px;">
+                y&#770; = 5.82&middot;Study + 4.84&middot;Sleep + 5.14
+              </div>
+              <p style="font-size:0.84rem;">Now the model learns <strong>two slopes (weights)</strong>: <code>+5.82 pts</code> per extra hour of study, and <code>+4.84 pts</code> per extra hour of sleep!</p>
+            </div>
+            <div class="ctrl-panel">
+              <div class="slider-row">
+                <div class="slider-head"><span>Rotate 3D View Angle</span><span id="angleVal" style="color:var(--teal);">35&deg;</span></div>
+                <input type="range" id="rotSlider" min="-70" max="75" step="1" value="35" oninput="draw3DPlane()">
+              </div>
+              <label style="font-size:0.84rem;font-weight:700;display:flex;align-items:center;gap:8px;cursor:pointer;">
+                <input type="checkbox" id="show3dRes" checked onchange="draw3DPlane()" style="width:15px;height:15px;accent-color:var(--rose);">
+                Show vertical residual error bars to plane
+              </label>
+            </div>
+          </div>
+          <div>
+            <canvas id="canvas3D" width="590" height="390"></canvas>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 13: PART 3 — EXPANDING THE SCIKIT-LEARN CODE -->
+      <section class="slide" data-title="Expanding the scikit-learn Code">
+        <div class="kicker">PART 03 &bull; CODE EXPANSION</div>
+        <h2>Only 3 Lines Change in <code>scikit-learn</code>!</h2>
+        <div class="split-50-50" style="flex:0 0 auto;margin-bottom:14px;">
+          <div>
+            <div style="font-size:0.8rem;font-weight:800;color:var(--muted);text-transform:uppercase;margin-bottom:6px;">Last Week: 1 Feature (Study Only)</div>
+            <pre class="code"><span class="kw">from</span> sklearn.linear_model <span class="kw">import</span> LinearRegression
+<span class="kw">import</span> numpy <span class="kw">as</span> np
+
+<span class="cm"># 1 column: shape (25, 1)</span>
+X = study_hours.<span class="fn">reshape</span>(-<span class="num">1</span>, <span class="num">1</span>)
+
+model = <span class="fn">LinearRegression</span>()
+model.<span class="fn">fit</span>(X, exam_scores)
+
+<span class="cm"># 1 learned slope</span>
+m = model.coef_[<span class="num">0</span>]
+b = model.intercept_
+
+<span class="cm"># Predict with 1 input</span>
+pred = model.<span class="fn">predict</span>([[<span class="num">6.5</span>]])</pre>
+          </div>
+          <div>
+            <div style="font-size:0.8rem;font-weight:800;color:var(--teal-dark);text-transform:uppercase;margin-bottom:6px;">This Week: 2 Features (Study + Sleep)</div>
+            <pre class="code"><span class="kw">from</span> sklearn.linear_model <span class="kw">import</span> LinearRegression
+<span class="kw">import</span> numpy <span class="kw">as</span> np
+
+<span class="cm"># 2 columns stacked side-by-side: shape (25, 2)</span>
+<span class="hl">X = np.<span class="fn">column_stack</span>([study_hours, sleep_hours])</span>
+
+model = <span class="fn">LinearRegression</span>()
+model.<span class="fn">fit</span>(X, exam_scores)  <span class="cm"># Exact same .fit()!</span>
+
+<span class="cm"># Unpack 2 learned weights (w1, w2)</span>
+<span class="hl">w1, w2 = model.coef_       <span class="cm"># 5.82, 4.84</span></span>
+b = model.intercept_       <span class="cm"># 5.14</span>
+
+<span class="cm"># Predict with [study, sleep]</span>
+<span class="hl">pred = model.<span class="fn">predict</span>([[<span class="num">6.5</span>, <span class="num">8.0</span>]]) <span class="cm"># 81.7 pts</span></span></pre>
+          </div>
+        </div>
+        <table class="cmp">
+          <thead>
+            <tr>
+              <th>Model Version</th>
+              <th>Input Shape</th>
+              <th>Learned Equation</th>
+              <th>Typical Miss (RMSE)</th>
+              <th>R&sup2; Score</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>1 Feature</strong> (Study Only)</td>
+              <td><code>(25, 1)</code></td>
+              <td><code>6.05&middot;Study + 36.90</code></td>
+              <td>&plusmn;7.29 pts</td>
+              <td>0.818</td>
+            </tr>
+            <tr style="background:#f0fdfa;">
+              <td><strong class="win">2 Features (Study + Sleep)</strong></td>
+              <td><code>(25, 2)</code></td>
+              <td><code>5.82&middot;Study + 4.84&middot;Sleep + 5.14</code></td>
+              <td class="win">&plusmn;3.18 pts (56% less error!)</td>
+              <td class="win">0.965</td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+
+      <!-- SLIDE 14: PART 3 — INTERACTIVE 2-FEATURE PREDICTOR & HEATMAP -->
+      <section class="slide" data-title="Interactive 2-Feature Predictor">
+        <div class="kicker">PART 03 &bull; LIVE PLAYGROUND</div>
+        <h2>Live 2-Feature Predictor: <code>model.predict([[study, sleep]])</code></h2>
+        <div class="split-45-55">
+          <div style="display:flex;flex-direction:column;gap:11px;">
+            <div class="ctrl-panel">
+              <div class="slider-row">
+                <div class="slider-head"><span>Feature 1: Study Hours (<code>x<sub>1</sub></code>)</span><span id="p2StudyVal" style="color:var(--teal);">6.5 hrs</span></div>
+                <input type="range" id="p2StudySlider" min="1.0" max="9.5" step="0.5" value="6.5" oninput="drawHeatmapSlide()">
+              </div>
+              <div class="slider-row">
+                <div class="slider-head"><span>Feature 2: Sleep Hours (<code>x<sub>2</sub></code>)</span><span id="p2SleepVal" style="color:var(--indigo);">8.0 hrs</span></div>
+                <input type="range" id="p2SleepSlider" min="4.5" max="9.0" step="0.5" value="8.0" oninput="drawHeatmapSlide()">
+              </div>
+              <div class="btn-row">
+                <button class="btn btn-outline" type="button" onclick="setStudentPreset(6.5, 8.0)">Well-Rested (6.5h, 8h)</button>
+                <button class="btn btn-outline" type="button" onclick="setStudentPreset(6.5, 5.0)">All-Nighter (6.5h, 5h)</button>
+              </div>
+            </div>
+            <div class="eq-box dark" id="p2PredBox" style="font-size:1.15rem;">
+              Predicted Score: 81.7 pts
+            </div>
+            <div class="card" style="padding:12px 14px;gap:7px;">
+              <strong style="font-size:0.84rem;">Score Breakdown (Where Each Point Comes From):</strong>
+              <div class="contrib-bar" id="contribBar">
+                <div class="cb-seg" id="cbBase" style="background:#64748b;"></div>
+                <div class="cb-seg" id="cbStudy" style="background:#0d9488;"></div>
+                <div class="cb-seg" id="cbSleep" style="background:#4f46e5;"></div>
+              </div>
+              <div id="contribLegend" style="font-size:0.8rem;color:var(--muted);line-height:1.4;"></div>
+            </div>
+          </div>
+          <div>
+            <canvas id="canvasHeatmap" width="590" height="385"></canvas>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 15: PART 3 — WATCH OUT! TWO TRAPS WITH MORE FEATURES -->
+      <section class="slide" data-title="Two Traps When Adding Features">
+        <div class="kicker">PART 03 &bull; THINK LIKE A DATA SCIENTIST</div>
+        <h2>Two Traps When Adding More Features</h2>
+        <div class="grid-2">
+          <div class="card amber">
+            <span class="pill amber">Trap 1: Feature Units</span>
+            <h3>Does a Bigger Weight Mean More Important?</h3>
+            <p><strong>No!</strong> Watch what happens if we record study time in <strong>minutes</strong> instead of <strong>hours</strong>:</p>
+            <div class="eq-box" style="border-color:var(--amber);font-size:0.9rem;text-align:left;padding:11px 14px;">
+              <div>In <strong>hours</strong>: &nbsp;<code>5.82 &times; study_hrs + 4.84 &times; sleep_hrs</code></div>
+              <div style="margin-top:6px;">In <strong>minutes</strong>: <code>0.097 &times; study_min + 4.84 &times; sleep_hrs</code></div>
+            </div>
+            <p>The predictions are <strong>100% identical</strong>, yet <code>study_min</code>'s weight shrank by <code>60&times;</code>! Always check units (or standardize features) before comparing weights.</p>
+          </div>
+          <div class="card rose">
+            <span class="pill rose">Trap 2: Useless Features (Overfitting)</span>
+            <h3>More Features Can Trick Training R&sup2;!</h3>
+            <p>What if we add a totally random 3rd column like each student's <strong>favorite number (1&ndash;50)</strong>?</p>
+            <div class="kpi-row" style="grid-template-columns:1fr 1fr;margin:4px 0;">
+              <div class="kpi">
+                <div class="val" style="font-size:1.35rem;">0.9655</div>
+                <div class="lbl">2 Real Features</div>
+              </div>
+              <div class="kpi rose">
+                <div class="val" style="font-size:1.35rem;">0.9662</div>
+                <div class="lbl">+ Random Favorite #</div>
+              </div>
+            </div>
+            <p>Training <code>R&sup2;</code> <strong>never goes down</strong> when you add random columns &mdash; the model memorizes noise! Next week: <strong>Train / Test Splits</strong> to catch fake improvements.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 16: WRAP-UP & CODING CHALLENGES -->
+      <section class="slide slide-end" data-title="Summary & Coding Challenges">
+        <div class="kicker">SUMMARY &amp; YOUR NEXT CODING LAB</div>
+        <h1>You Just Leveled Up Linear Regression!</h1>
+        <p class="subtitle">Now you know the exact <strong>Algebra</strong> behind <code>.fit()</code> and how to scale <code>scikit-learn</code> from 1 feature to 2, 3, or 100 features using <code>np.column_stack()</code>.</p>
+        <div class="grid-3" style="margin-bottom:22px;">
+          <div class="card" style="background:rgba(255,255,255,0.1);border-color:rgba(255,255,255,0.2);color:#fff;">
+            <h3 style="color:#5eead4;">Challenge 1: Verify OLS</h3>
+            <p style="color:#e2e8f0;">Compute <code>m = sum((x-x&#772;)(y-y&#772;)) / sum((x-x&#772;)&sup2;)</code> in NumPy and confirm it matches <code>model.coef_[0]</code> to 6 decimals!</p>
+          </div>
+          <div class="card" style="background:rgba(255,255,255,0.1);border-color:rgba(255,255,255,0.2);color:#fff;">
+            <h3 style="color:#7dd3fc;">Challenge 2: Add Feature #3</h3>
+            <p style="color:#e2e8f0;">Add a 3rd column (<code>practice_quizzes</code>) to <code>np.column_stack([...])</code> and check how much RMSE drops.</p>
+          </div>
+          <div class="card" style="background:rgba(255,255,255,0.1);border-color:rgba(255,255,255,0.2);color:#fff;">
+            <h3 style="color:#fde68a;">Challenge 3: Lemonade 2.0</h3>
+            <p style="color:#e2e8f0;">Upgrade last week's Lemonade Stand with 2 features: <code>temperature</code> AND <code>weekend (0 or 1)</code>!</p>
+          </div>
+        </div>
+        <div class="btn-row">
+          <button class="btn btn-hero" type="button" onclick="goTo(0)">Restart Deck</button>
+          <button class="btn btn-outline" style="background:rgba(255,255,255,0.1);color:#fff;border-color:rgba(255,255,255,0.3);padding:11px 18px;" type="button" onclick="goTo(1)">Retake 10-Question Quiz</button>
+        </div>
+      </section>
+
+    </div>
+  </div>
+
+  <!-- Bottom Navigation Bar -->
+  <footer class="nav-bar">
+    <div class="nav-title">
+      <span>Linear Regression Level 2 (8th Grade)</span>
+      <span style="color:#475569;">|</span>
+      <span id="navSlideName" style="color:#5eead4;font-weight:600;">Linear Regression: Level 2</span>
+    </div>
+    <div class="dots" id="navDots"></div>
+    <div class="nav-controls">
+      <button class="nav-btn" id="prevBtn" type="button" onclick="step(-1)">&larr; Prev</button>
+      <span class="slide-counter" id="slideCounter">1 / 16</span>
+      <button class="nav-btn" id="nextBtn" type="button" onclick="step(1)">Next &rarr;</button>
+      <button class="nav-btn" type="button" onclick="toggleFullscreen()" title="Fullscreen">&#x26F6;</button>
+    </div>
+  </footer>
+</div>
+
+<script>
+// === EXACT VERIFIED DATASETS ===
+const DATA1 = [[1.0, 31.7352], [1.375, 31.6903], [1.75, 38.0396], [2.125, 44.7911], [2.5, 39.6963], [2.875, 42.5089], [3.25, 53.4815], [3.625, 52.641], [4.0, 49.8874], [4.375, 57.254], [4.75, 55.5396], [5.125, 58.3417], [5.5, 64.3388], [5.875, 57.4527], [6.25, 61.1129], [6.625, 69.1572], [7.0, 69.9423], [7.375, 78.7266], [7.75, 76.0389], [8.125, 76.5821], [8.5, 92.3454], [8.875, 87.5465], [9.25, 91.6789], [9.625, 87.7761], [10.0, 94.5503]];
+const OPT_M1 = 6.858628;
+const OPT_B1 = 24.791760;
+const QUAD_A = 37.562500;
+const QUAD_B = -515.254424;
+const QUAD_C = 1781.748618;
+const X_BAR = 5.500000;
+const Y_BAR = 62.514214;
+
+const DATA2 = [[1.0, 4.8, 36.1], [1.35, 8.0, 49.5], [1.71, 6.5, 50.0], [2.06, 7.8, 59.1], [2.42, 8.9, 59.0], [2.77, 6.9, 55.4], [3.12, 6.8, 50.9], [3.48, 4.8, 49.8], [3.83, 5.7, 50.1], [4.19, 6.7, 62.1], [4.54, 7.6, 70.6], [4.9, 8.1, 75.4], [5.25, 6.2, 68.9], [5.6, 4.8, 57.6], [5.96, 5.8, 68.2], [6.31, 8.6, 79.3], [6.67, 5.5, 75.7], [7.02, 6.5, 75.1], [7.38, 8.7, 88.9], [7.73, 4.6, 67.9], [8.08, 7.2, 86.2], [8.44, 8.8, 100.0], [8.79, 5.5, 82.9], [9.15, 7.0, 97.7], [9.5, 8.6, 100.0]]; // [study_hours, sleep_hours, exam_score]
+const M_1F = 6.048594;
+const B_1F = 36.900881;
+const W1 = 5.819212;
+const W2 = 4.836407;
+const B_2F = 5.140185;
+
+// === SLIDE NAVIGATION ===
+const slides = Array.from(document.querySelectorAll('.slide'));
+let current = 0;
+const dotsWrap = document.getElementById('navDots');
+
+slides.forEach((s, i) => {
+  const b = document.createElement('button');
+  b.className = 'nav-dot' + (i === 0 ? ' active' : '');
+  b.title = (i + 1) + '. ' + s.dataset.title;
+  b.onclick = () => goTo(i);
+  dotsWrap.appendChild(b);
+});
+
+function goTo(idx) {
+  if (idx < 0 || idx >= slides.length) return;
+  slides[current].classList.remove('active');
+  dotsWrap.children[current].classList.remove('active');
+  current = idx;
+  slides[current].classList.add('active');
+  dotsWrap.children[current].classList.add('active');
+  document.getElementById('slideCounter').textContent = (current + 1) + ' / ' + slides.length;
+  document.getElementById('navSlideName').textContent = slides[current].dataset.title;
+  document.getElementById('prevBtn').disabled = current === 0;
+  document.getElementById('nextBtn').disabled = current === slides.length - 1;
+  document.getElementById('progressFill').style.width = ((current + 1) / slides.length * 100) + '%';
+
+  // Redraw active canvas slides (indices shifted for 5 quiz slides)
+  if (current === 7) drawVertexSlide();
+  if (current === 8) drawOlsSlide();
+  if (current === 9) drawGdCanvas();
+  if (current === 10) drawSleepReveal();
+  if (current === 11) draw3DPlane();
+  if (current === 13) drawHeatmapSlide();
+}
+
+function step(d) { goTo(current + d); }
+
+document.addEventListener('keydown', (e) => {
+  if (e.target.tagName === 'INPUT') return;
+  if (e.key === 'ArrowRight' || e.key === 'PageDown' || e.key === ' ') { e.preventDefault(); step(1); }
+  if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); step(-1); }
+});
+
+function toggleFullscreen() {
+  if (!document.fullscreenElement) document.documentElement.requestFullscreen().catch(() => {});
+  else document.exitFullscreen().catch(() => {});
+}
+
+// === PART 1: INTERACTIVE 10-QUESTION WARM-UP QUIZ ===
+const QUIZ = [
+  {
+    id: 0, page: 1, tag: 'Q1 • Slope (m)',
+    q: 'Last week our model learned Score = 6.86 × Hours + 24.79. What does 6.86 mean?',
+    opts: [
+      'A student who studies 0 hours gets 6.86 points.',
+      'Each extra hour of studying predicts about +6.86 more exam points.',
+      'The average student studied 6.86 hours.',
+      'The model misses by 6.86 points on every student.'
+    ],
+    ans: 1,
+    exp: '6.86 is the slope (weight): the predicted increase in exam score for every +1 extra hour of study.'
+  },
+  {
+    id: 1, page: 1, tag: 'Q2 • Y-Intercept (b)',
+    q: 'In Score = 6.86 × Hours + 24.79, what does 24.79 represent?',
+    opts: [
+      'The model’s predicted baseline score when a student studies 0 hours.',
+      'The maximum score any student can get on the test.',
+      'The number of students in our dataset.',
+      'The average error of the regression line.'
+    ],
+    ans: 0,
+    exp: 'When Hours = 0, Score = 6.86(0) + 24.79 = 24.79. That is the y-intercept (bias).'
+  },
+  {
+    id: 2, page: 2, tag: 'Q3 • Residuals (Error Bars)',
+    q: 'A student studied 5 hours and actually scored 64, while our line predicted 59. How far off was our prediction?',
+    opts: [
+      'The line over-predicted by 5 points.',
+      'The residual is 0 because 5 hours is in the dataset.',
+      'The line under-predicted by 5 points (vertical miss of 5 pts).',
+      'The slope needs to be multiplied by 5.'
+    ],
+    ans: 2,
+    exp: 'A residual is the vertical gap between the line and the actual dot. Predicting 59 when the real score is 64 means the line under-predicted by 5 points.'
+  },
+  {
+    id: 3, page: 2, tag: 'Q4 • Mean Squared Error (MSE)',
+    q: 'Why does MSE square every residual error instead of just averaging the raw errors?',
+    opts: [
+      'To make the numbers bigger so computers work harder.',
+      'Because Python cannot average negative numbers.',
+      'So + and − misses do not cancel out, big misses hurt 4× harder, and MSE forms a smooth parabola.',
+      'To guarantee R² is always equal to 1.0.'
+    ],
+    ans: 2,
+    exp: 'Squaring prevents +10 and −10 from canceling to 0, penalizes large errors 4× harder, and creates a smooth U-shaped parabola with one lowest point.'
+  },
+  {
+    id: 4, page: 3, tag: 'Q5 • RMSE vs. MSE',
+    q: 'If a model’s Mean Squared Error (MSE) on exam scores is 16, what is its RMSE?',
+    opts: [
+      '256 exam points (16²).',
+      '4 exam points (√16) — roughly the model’s typical miss in regular exam points.',
+      '8 exam points (16 ÷ 2).',
+      '0.16 (16%).'
+    ],
+    ans: 1,
+    exp: 'RMSE takes the square root of MSE (√16 = 4) to bring the error back into original exam-point units.'
+  },
+  {
+    id: 5, page: 3, tag: 'Q6 • The MSE Parabola',
+    q: 'When we plot MSE against slope m, it forms an upward-opening parabola. Where is the best-fit slope?',
+    opts: [
+      'At the highest point on the left edge.',
+      'Always at m = 0.',
+      'Where the curve crosses the y-axis.',
+      'At the vertex — the single lowest point at the bottom of the bowl.'
+    ],
+    ans: 3,
+    exp: 'We want the smallest possible error, which sits right at the vertex (the bottom) of the upward-opening MSE parabola.'
+  },
+  {
+    id: 6, page: 4, tag: 'Q7 • Interpreting R²',
+    q: 'Suppose a model gets R² = 0.0 on our class dataset. What does that tell us?',
+    opts: [
+      'The model made zero errors and predicted every student perfectly!',
+      'The model is no better than ignoring study hours and always guessing the class average.',
+      'The slope must be negative.',
+      'We forgot to import NumPy.'
+    ],
+    ans: 1,
+    exp: 'R² = 1 − (SS_res / SS_tot). When R² = 0, your model’s error equals the lazy average baseline! Perfect predictions give R² = 1.0.'
+  },
+  {
+    id: 7, page: 4, tag: 'Q8 • scikit-learn Code',
+    q: 'Which two lines correctly train a scikit-learn model and predict a score for 6.5 study hours?',
+    opts: [
+      'model.fit(X, y)  followed by  model.predict([[6.5]])',
+      'model.predict([[6.5]])  followed by  model.fit(X, y)',
+      'model.train(X, y)  followed by  model.guess(6.5)',
+      'model.fit(y, X)  followed by  model.score(6.5)'
+    ],
+    ans: 0,
+    exp: 'In scikit-learn you always train with model.fit(X, y) first, then pass a 2D input like [[6.5]] into model.predict().'
+  },
+  {
+    id: 8, page: 5, tag: 'Q9 • Outlier Sensitivity',
+    q: 'Adding ONE outlier (10 hrs studied, 15 pts) dropped R² from 0.959 to 0.488. Why did one student pull the line so strongly?',
+    opts: [
+      'scikit-learn always ignores the other 25 students when a new point is added.',
+      'Because 10 hours is an even number.',
+      'Because MSE squares every error, one huge miss creates a massive squared penalty that tilts the line.',
+      'Because Linear Regression only works on fewer than 25 points.'
+    ],
+    ans: 2,
+    exp: 'Squaring turns an 80-point miss into a 6,400 squared-error penalty, giving extreme outliers strong leverage over the fitted line.'
+  },
+  {
+    id: 9, page: 5, tag: 'Q10 • Extrapolation Trap',
+    q: 'Our training data covers 1 to 10 study hours. What happens if we ask model.predict([[15]])?',
+    opts: [
+      'scikit-learn automatically caps the answer at 100 points.',
+      'Python raises a ValueError because 15 > 10.',
+      'It extends the straight line to ~127.7 points — unrealistic because exams cap at 100!',
+      'It switches to a parabola automatically.'
+    ],
+    ans: 2,
+    exp: 'Linear regression blindly extends its straight line forever. Extrapolating far outside the training range (1–10 hrs) can produce impossible predictions!'
+  }
+];
+let quizChoice = new Array(QUIZ.length).fill(null);
+
+function renderQuiz() {
+  const pages = {
+    1: document.getElementById('quizPage1'),
+    2: document.getElementById('quizPage2'),
+    3: document.getElementById('quizPage3'),
+    4: document.getElementById('quizPage4'),
+    5: document.getElementById('quizPage5')
+  };
+  Object.values(pages).forEach(el => { el.innerHTML = ''; });
+
+  let correctCount = 0;
+  let answeredCount = 0;
+  QUIZ.forEach((item, qi) => {
+    if (quizChoice[qi] !== null) {
+      answeredCount++;
+      if (quizChoice[qi] === item.ans) correctCount++;
+    }
+    const card = document.createElement('div');
+    card.className = 'q-card';
+    card.innerHTML = `<span class="pill blue">${item.tag}</span><div class="q-prompt">${item.q}</div>`;
+    const optsWrap = document.createElement('div');
+    optsWrap.className = 'q-opts';
+    item.opts.forEach((txt, oi) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'q-opt';
+      btn.innerHTML = `<strong>${String.fromCharCode(65 + oi)}.</strong> <span>${txt}</span>`;
+      if (quizChoice[qi] !== null) {
+        btn.disabled = true;
+        if (oi === item.ans) btn.classList.add('correct');
+        else if (oi === quizChoice[qi]) btn.classList.add('wrong');
+      } else {
+        btn.onclick = () => { quizChoice[qi] = oi; renderQuiz(); };
+      }
+      optsWrap.appendChild(btn);
+    });
+    card.appendChild(optsWrap);
+    const fb = document.createElement('div');
+    const isOk = quizChoice[qi] === item.ans;
+    fb.className = 'q-fb' + (quizChoice[qi] !== null ? (' show ' + (isOk ? 'ok' : 'no')) : '');
+    fb.innerHTML = `<strong>${isOk ? 'Correct! ' : 'Not quite — '}</strong>${item.exp}`;
+    card.appendChild(fb);
+    pages[item.page].appendChild(card);
+  });
+
+  document.querySelectorAll('.quizScoreDisplay').forEach(el => {
+    el.textContent = `${correctCount} / 10 (${answeredCount} answered)`;
+  });
+}
+function resetQuiz() { quizChoice = new Array(QUIZ.length).fill(null); renderQuiz(); }
+renderQuiz();
+
+// === SLIDE 7: ALGEBRA STEPPER ===
+const ALG_STEPS = [
+  {
+    title: 'Step 1: Write One Student’s Squared Error',
+    eq: 'Error<sub>i</sub>&sup2; = ( m&middot;x<sub>i</sub> + b &minus; y<sub>i</sub> )&sup2;',
+    body: 'Pick student #1 (studied <code>x<sub>1</sub> = 1.0 hr</code>, scored <code>y<sub>1</sub> = 31.7</code>). Let’s hold <code>b = 24.79</code> fixed and treat the slope <strong><code>m</code></strong> as our unknown variable, just like <code>x</code> in Algebra 1!',
+    note: 'Let <code>c<sub>i</sub> = b &minus; y<sub>i</sub></code> (just a regular number for each student!). Then each student’s squared error is simply <strong><code>(x<sub>i</sub>&middot;m + c<sub>i</sub>)&sup2;</code></strong>.'
+  },
+  {
+    title: 'Step 2: Expand With FOIL — It’s a Quadratic in m!',
+    eq: '( x<sub>i</sub>&middot;m + c<sub>i</sub> )&sup2; &nbsp;=&nbsp; x<sub>i</sub>&sup2;&middot;m&sup2; &nbsp;+&nbsp; 2x<sub>i</sub>c<sub>i</sub>&middot;m &nbsp;+&nbsp; c<sub>i</sub>&sup2;',
+    body: 'Remember <code>(p + q)&sup2; = p&sup2; + 2pq + q&sup2;</code> from Algebra! Every single student’s squared error is a tiny upward-opening parabola in <code>m</code>.',
+    note: 'Because <code>x<sub>i</sub>&sup2;</code> is always positive, every student’s parabola bends <strong>upward like a U</strong>.'
+  },
+  {
+    title: 'Step 3: Average All 25 Students Together',
+    eq: 'MSE(m) &nbsp;=&nbsp; <span style="color:#0d9488;">A</span>&middot;m&sup2; &nbsp;+&nbsp; <span style="color:#0284c7;">B</span>&middot;m &nbsp;+&nbsp; <span style="color:#4f46e5;">C</span>',
+    body: 'When you average 25 quadratics together, you just average their <code>m&sup2;</code> terms (<strong>A = 37.56</strong>), their <code>m</code> terms (<strong>B = &minus;515.25</strong>), and their constants (<strong>C = 1781.75</strong>)!',
+    note: 'That’s why MSE is <em>literally</em> an Algebra 1 parabola: <strong><code>MSE(m) = 37.56m&sup2; &minus; 515.25m + 1781.75</code></strong>.'
+  },
+  {
+    title: 'Step 4: Find the Exact Minimum Using the Vertex Formula!',
+    eq: 'm* &nbsp;=&nbsp; &minus;B / (2A) &nbsp;=&nbsp; &minus;(&minus;515.25) / (2 &times; 37.56) &nbsp;=&nbsp; 6.86',
+    body: 'In Intermediate Algebra, the lowest point (vertex) of <code>Ax&sup2; + Bx + C</code> is always at <strong><code>x = &minus;B / (2A)</code></strong>. Plug in our numbers and out pops <strong><code>6.86</code></strong> — the exact same number <code>scikit-learn</code> found!',
+    note: 'Zero calculus required! Let’s test this live on the parabola on the next slide &rarr;'
+  }
+];
+function setAlgStep(idx, btn) {
+  document.querySelectorAll('.step-tab').forEach(b => b.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+  const s = ALG_STEPS[idx];
+  document.getElementById('algStepBox').innerHTML = `
+    <span class="pill">${s.title}</span>
+    <div class="eq-box dark" style="font-size:1.22rem;padding:18px;">${s.eq}</div>
+    <p style="font-size:0.98rem;color:var(--ink);line-height:1.55;">${s.body}</p>
+    <div class="card teal" style="padding:12px 16px;"><p style="color:var(--teal-dark);font-weight:600;margin:0;">${s.note}</p></div>
+  `;
+}
+setAlgStep(0, document.querySelector('.step-tab'));
+
+// === SHARED CANVAS HELPER ===
+function drawAxes(ctx, W, H, pad, xMin, xMax, yMin, yMax, xLabel, yLabel, xStepOpt, yStepOpt) {
+  const sx = x => pad.l + (x - xMin) / (xMax - xMin) * (W - pad.l - pad.r);
+  const sy = y => H - pad.b - (y - yMin) / (yMax - yMin) * (H - pad.t - pad.b);
+  ctx.clearRect(0, 0, W, H);
+  ctx.fillStyle = '#ffffff';
+  ctx.fillRect(0, 0, W, H);
+
+  ctx.strokeStyle = '#e2e8f0';
+  ctx.lineWidth = 1;
+  ctx.font = '12px -apple-system, sans-serif';
+  ctx.fillStyle = '#64748b';
+
+  const xStep = xStepOpt || ((xMax - xMin) <= 12 ? 2 : Math.ceil((xMax - xMin) / 6));
+  for (let x = Math.ceil(xMin); x <= xMax + 1e-6; x += xStep) {
+    const px = sx(x);
+    ctx.beginPath(); ctx.moveTo(px, pad.t); ctx.lineTo(px, H - pad.b); ctx.stroke();
+    ctx.textAlign = 'center';
+    ctx.fillText(Number.isInteger(x) ? x : x.toFixed(1), px, H - pad.b + 17);
+  }
+  const yStep = yStepOpt || (yMax > 200 ? 200 : 20);
+  for (let y = yMin; y <= yMax + 1e-6; y += yStep) {
+    const py = sy(y);
+    ctx.beginPath(); ctx.moveTo(pad.l, py); ctx.lineTo(W - pad.r, py); ctx.stroke();
+    ctx.textAlign = 'right';
+    ctx.fillText(y, pad.l - 8, py + 4);
+  }
+
+  ctx.strokeStyle = '#334155'; ctx.lineWidth = 1.6;
+  ctx.beginPath();
+  ctx.moveTo(pad.l, pad.t); ctx.lineTo(pad.l, H - pad.b); ctx.lineTo(W - pad.r, H - pad.b);
+  ctx.stroke();
+
+  ctx.fillStyle = '#0f172a'; ctx.font = 'bold 13px -apple-system, sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText(xLabel, pad.l + (W - pad.l - pad.r) / 2, H - 8);
+  ctx.save();
+  ctx.translate(15, pad.t + (H - pad.t - pad.b) / 2);
+  ctx.rotate(-Math.PI / 2);
+  ctx.fillText(yLabel, 0, 0);
+  ctx.restore();
+  return { sx, sy };
+}
+
+function quadMse(m) { return QUAD_A * m * m + QUAD_B * m + QUAD_C; }
+
+// === SLIDE 8: VERTEX FORMULA INTERACTIVE ===
+function drawVertexSlide() {
+  const m = parseFloat(document.getElementById('vtxMSlider').value);
+  document.getElementById('vtxMVal').textContent = m.toFixed(2);
+  const mse = quadMse(m);
+  const minMse = quadMse(OPT_M1);
+  const diff = mse - minMse;
+  document.getElementById('vtxCalcOut').innerHTML =
+    `At <code>m = ${m.toFixed(2)}</code>: MSE = <span style="color:${diff < 1 ? 'var(--teal)' : 'var(--rose)'};">${mse.toFixed(1)}</span>` +
+    (diff < 1 ? ' &mdash; Right at the vertex!' : ` (+${diff.toFixed(1)} above vertex minimum)`);
+
+  const c = document.getElementById('canvasVertex');
+  const ctx = c.getContext('2d');
+  const pad = { l: 58, r: 22, t: 28, b: 44 };
+  const { sx, sy } = drawAxes(ctx, c.width, c.height, pad, 1.5, 12.2, 0, 1100, 'Slope (m)', 'MSE(m) = 37.56m² − 515.25m + 1781.75', 2, 200);
+
+  ctx.save();
+  ctx.setLineDash([6, 5]);
+  ctx.strokeStyle = '#0d9488';
+  ctx.lineWidth = 1.8;
+  ctx.beginPath();
+  ctx.moveTo(sx(OPT_M1), pad.t);
+  ctx.lineTo(sx(OPT_M1), c.height - pad.b);
+  ctx.stroke();
+  ctx.restore();
+
+  ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 2.8;
+  ctx.beginPath();
+  for (let x = 1.5; x <= 12.2; x += 0.08) {
+    const px = sx(x), py = sy(Math.min(1100, quadMse(x)));
+    if (x === 1.5) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+  }
+  ctx.stroke();
+
+  const vx = sx(OPT_M1), vy = sy(minMse);
+  ctx.beginPath(); ctx.arc(vx, vy, 8, 0, Math.PI * 2);
+  ctx.fillStyle = '#facc15'; ctx.fill();
+  ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 2; ctx.stroke();
+
+  const ux = sx(m), uy = sy(Math.min(1100, mse));
+  ctx.beginPath(); ctx.arc(ux, uy, 7.5, 0, Math.PI * 2);
+  ctx.fillStyle = '#0d9488'; ctx.fill();
+  ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2; ctx.stroke();
+
+  ctx.fillStyle = '#0f766e'; ctx.font = 'bold 12px -apple-system, sans-serif'; ctx.textAlign = 'center';
+  ctx.fillText('Axis of symmetry: m = -B / (2A) = 6.86', vx, pad.t + 14);
+  ctx.fillStyle = '#0f172a';
+  ctx.fillText(`Vertex (6.86, ${minMse.toFixed(1)})`, vx, vy - 14);
+}
+function snapVertex() { document.getElementById('vtxMSlider').value = OPT_M1.toFixed(2); drawVertexSlide(); }
+function setVertexM(v) { document.getElementById('vtxMSlider').value = v; drawVertexSlide(); }
+
+// === SLIDE 9: OLS CENTER OF MASS & COVARIANCE BOXES ===
+function drawOlsSlide() {
+  const showBoxes = document.getElementById('showBoxesToggle').checked;
+  const c = document.getElementById('canvasOls');
+  const ctx = c.getContext('2d');
+  const pad = { l: 54, r: 20, t: 26, b: 44 };
+  const { sx, sy } = drawAxes(ctx, c.width, c.height, pad, 0, 11, 0, 108, 'Study Hours (x)', 'Exam Score (y)', 2, 20);
+
+  const cx = sx(X_BAR), cy = sy(Y_BAR);
+
+  if (showBoxes) {
+    DATA1.forEach(([x, y]) => {
+      const prod = (x - X_BAR) * (y - Y_BAR);
+      ctx.fillStyle = prod >= 0 ? 'rgba(13, 148, 136, 0.10)' : 'rgba(225, 29, 72, 0.14)';
+      ctx.strokeStyle = prod >= 0 ? 'rgba(13, 148, 136, 0.35)' : 'rgba(225, 29, 72, 0.45)';
+      ctx.lineWidth = 1;
+      const rx = Math.min(cx, sx(x)), ry = Math.min(cy, sy(y));
+      const rw = Math.abs(sx(x) - cx), rh = Math.abs(sy(y) - cy);
+      ctx.fillRect(rx, ry, rw, rh);
+      ctx.strokeRect(rx, ry, rw, rh);
+    });
+  }
+
+  ctx.save();
+  ctx.setLineDash([5, 5]);
+  ctx.strokeStyle = '#64748b'; ctx.lineWidth = 1.6;
+  ctx.beginPath();
+  ctx.moveTo(cx, pad.t); ctx.lineTo(cx, c.height - pad.b);
+  ctx.moveTo(pad.l, cy); ctx.lineTo(c.width - pad.r, cy);
+  ctx.stroke();
+  ctx.restore();
+
+  ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 2.8;
+  ctx.beginPath();
+  ctx.moveTo(sx(0), sy(OPT_B1));
+  ctx.lineTo(sx(11), sy(OPT_M1 * 11 + OPT_B1));
+  ctx.stroke();
+
+  DATA1.forEach(([x, y]) => {
+    const pos = (x - X_BAR) * (y - Y_BAR) >= 0;
+    ctx.beginPath(); ctx.arc(sx(x), sy(y), 5, 0, Math.PI * 2);
+    ctx.fillStyle = pos ? '#0d9488' : '#e11d48';
+    ctx.fill();
+    ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.3; ctx.stroke();
+  });
+
+  ctx.fillStyle = '#facc15'; ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(cx, cy - 9); ctx.lineTo(cx + 9, cy); ctx.lineTo(cx, cy + 9); ctx.lineTo(cx - 9, cy); ctx.closePath();
+  ctx.fill(); ctx.stroke();
+
+  ctx.fillStyle = '#0f172a'; ctx.font = 'bold 12px -apple-system, sans-serif'; ctx.textAlign = 'left';
+  ctx.fillText('Balance Point (5.50, 62.51)', cx + 12, cy + 16);
+  ctx.fillStyle = '#0f766e';
+  ctx.fillText('Green: (x-x̄)(y-ȳ) > 0', pad.l + 10, pad.t + 14);
+  ctx.fillStyle = '#e11d48';
+  ctx.fillText('Red: (x-x̄)(y-ȳ) < 0', pad.l + 10, pad.t + 30);
+}
+
+// === SLIDE 10: GRADIENT DESCENT VS LEARNING RATE ===
+let gdLr = 0.010, gdPath = [];
+function computeGdPath(lr) {
+  let m = 2.0;
+  const pts = [m];
+  for (let i = 0; i < 12; i++) {
+    const slope = 2 * QUAD_A * m + QUAD_B;
+    m = m - lr * slope;
+    pts.push(m);
+    if (Math.abs(m) > 25) break;
+  }
+  return pts;
+}
+function runGdDemo(lr, btnId) {
+  gdLr = lr;
+  ['lrSmallBtn', 'lrGoodBtn', 'lrBigBtn'].forEach(id => document.getElementById(id).classList.remove('active-choice'));
+  document.getElementById(btnId).classList.add('active-choice');
+  gdPath = computeGdPath(lr);
+  const lastM = gdPath[gdPath.length - 1];
+  const st = document.getElementById('gdStatusText');
+  if (lr < 0.003) {
+    st.style.color = '#92400e';
+    st.textContent = `After 12 tiny steps (α=${lr}): only reached m = ${lastM.toFixed(2)} (still far from 6.86!).`;
+  } else if (lr < 0.025) {
+    st.style.color = 'var(--teal-dark)';
+    st.textContent = `After 12 smooth steps (α=${lr}): converged cleanly to m = ${lastM.toFixed(2)} (MSE = ${quadMse(lastM).toFixed(1)})!`;
+  } else {
+    st.style.color = 'var(--rose)';
+    st.textContent = `Overshot! With α=${lr}, each step jumps higher up the opposite wall until MSE explodes!`;
+  }
+  drawGdCanvas();
+}
+function drawGdCanvas() {
+  if (!gdPath.length) gdPath = computeGdPath(gdLr);
+  const c = document.getElementById('canvasGd');
+  const ctx = c.getContext('2d');
+  const pad = { l: 58, r: 22, t: 28, b: 44 };
+  const { sx, sy } = drawAxes(ctx, c.width, c.height, pad, 0.5, 13.5, 0, 1400, 'Slope (m)', 'MSE Loss', 2, 200);
+
+  ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 2.6;
+  ctx.beginPath();
+  for (let x = 0.5; x <= 13.5; x += 0.1) {
+    const px = sx(x), py = sy(Math.min(1400, quadMse(x)));
+    if (x === 0.5) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+  }
+  ctx.stroke();
+
+  ctx.beginPath(); ctx.arc(sx(OPT_M1), sy(quadMse(OPT_M1)), 8, 0, Math.PI * 2);
+  ctx.fillStyle = '#facc15'; ctx.fill(); ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 2; ctx.stroke();
+
+  ctx.strokeStyle = gdLr > 0.025 ? '#e11d48' : '#4f46e5';
+  ctx.lineWidth = 2.2;
+  ctx.beginPath();
+  gdPath.forEach((m, i) => {
+    const cm = Math.max(0.5, Math.min(13.5, m));
+    const py = sy(Math.min(1400, quadMse(cm)));
+    if (i === 0) ctx.moveTo(sx(cm), py); else ctx.lineTo(sx(cm), py);
+  });
+  ctx.stroke();
+
+  gdPath.forEach((m, i) => {
+    if (m < 0.5 || m > 13.5) return;
+    const py = sy(Math.min(1400, quadMse(m)));
+    ctx.beginPath(); ctx.arc(sx(m), py, i === gdPath.length - 1 ? 6.5 : 4.2, 0, Math.PI * 2);
+    ctx.fillStyle = i === 0 ? '#ffffff' : (gdLr > 0.025 ? '#e11d48' : '#4f46e5');
+    ctx.fill();
+    ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 1.4; ctx.stroke();
+  });
+
+  ctx.fillStyle = '#0f172a'; ctx.font = 'bold 12px -apple-system, sans-serif'; ctx.textAlign = 'left';
+  ctx.fillText('White dot = Start (m = 2.0)   |   Gold dot = Vertex (m = 6.86)', pad.l + 10, pad.t + 14);
+}
+runGdDemo(0.010, 'lrGoodBtn');
+
+// === SLIDE 11: SLEEP HOURS REVEAL ===
+let showSleepColors = false;
+function setSleepColor(on) {
+  showSleepColors = on;
+  document.getElementById('colorOffBtn').classList.toggle('active-choice', !on);
+  document.getElementById('colorOnBtn').classList.toggle('active-choice', on);
+  document.getElementById('sleepRevealNote').innerHTML = on
+    ? '<strong style="color:var(--teal-dark);">Aha!</strong> Notice how <strong style="color:#059669;">well-rested students (8–9h sleep)</strong> consistently sit ABOVE the 1-feature line, while <strong style="color:#e11d48;">tired students (4.5–6h sleep)</strong> sit BELOW it!'
+    : 'Right now the scatter around the line looks like random noise. Click <strong>Color by Sleep Hours</strong> to see the hidden pattern!';
+  drawSleepReveal();
+}
+function sleepToColor(sl) {
+  const t = Math.max(0, Math.min(1, (sl - 4.5) / 4.5));
+  if (t < 0.5) {
+    const u = t * 2;
+    const r = Math.round(225 + (245 - 225) * u);
+    const g = Math.round(29 + (158 - 29) * u);
+    const b = Math.round(72 + (11 - 72) * u);
+    return `rgb(${r},${g},${b})`;
+  } else {
+    const u = (t - 0.5) * 2;
+    const r = Math.round(245 + (5 - 245) * u);
+    const g = Math.round(158 + (150 - 158) * u);
+    const b = Math.round(11 + (105 - 11) * u);
+    return `rgb(${r},${g},${b})`;
+  }
+}
+function drawSleepReveal() {
+  const c = document.getElementById('canvasSleepReveal');
+  const ctx = c.getContext('2d');
+  const pad = { l: 54, r: 20, t: 30, b: 44 };
+  const { sx, sy } = drawAxes(ctx, c.width, c.height, pad, 0, 10.5, 20, 105, 'Study Hours (x₁)', 'Exam Score (y)', 2, 20);
+
+  ctx.strokeStyle = '#64748b'; ctx.lineWidth = 2.4;
+  ctx.save(); ctx.setLineDash([6, 4]);
+  ctx.beginPath();
+  ctx.moveTo(sx(0.5), sy(M_1F * 0.5 + B_1F));
+  ctx.lineTo(sx(10.0), sy(M_1F * 10.0 + B_1F));
+  ctx.stroke();
+  ctx.restore();
+
+  DATA2.forEach(([study, sleep, score]) => {
+    ctx.beginPath();
+    ctx.arc(sx(study), sy(score), showSleepColors ? 7 : 5.5, 0, Math.PI * 2);
+    ctx.fillStyle = showSleepColors ? sleepToColor(sleep) : '#0284c7';
+    ctx.fill();
+    ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 1.6; ctx.stroke();
+  });
+
+  ctx.font = 'bold 12px -apple-system, sans-serif'; ctx.textAlign = 'left';
+  ctx.fillStyle = '#475569';
+  ctx.fillText('--- 1-Feature Line (Study only): R² = 0.818, RMSE = ±7.3 pts', pad.l + 10, pad.t + 12);
+  if (showSleepColors) {
+    ctx.fillStyle = '#e11d48'; ctx.fillText('● 4.5–6h sleep', pad.l + 10, pad.t + 30);
+    ctx.fillStyle = '#d97706'; ctx.fillText('● ~7h sleep', pad.l + 118, pad.t + 30);
+    ctx.fillStyle = '#059669'; ctx.fillText('● 8–9h sleep', pad.l + 206, pad.t + 30);
+  }
+}
+
+// === SLIDE 12: INTERACTIVE ROTATABLE 3D PLANE ===
+function draw3DPlane() {
+  const deg = parseFloat(document.getElementById('rotSlider').value);
+  const showRes = document.getElementById('show3dRes').checked;
+  document.getElementById('angleVal').textContent = deg + '°';
+
+  const c = document.getElementById('canvas3D');
+  const ctx = c.getContext('2d');
+  const W = c.width, H = c.height;
+  ctx.clearRect(0, 0, W, H);
+  ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, W, H);
+
+  const yaw = deg * Math.PI / 180;
+  const pitch = 24 * Math.PI / 180;
+
+  function proj(x1, x2, y) {
+    const nx = (x1 - 5.25) / 4.5;
+    const nz = (x2 - 6.75) / 2.4;
+    const ny = (y - 65) / 42;
+    const rx = nx * Math.cos(yaw) - nz * Math.sin(yaw);
+    const rz = nx * Math.sin(yaw) + nz * Math.cos(yaw);
+    const ry = ny * Math.cos(pitch) - rz * Math.sin(pitch);
+    const depth = ny * Math.sin(pitch) + rz * Math.cos(pitch);
+    const scale = 155 / (3.4 - depth * 0.45);
+    return { px: W * 0.50 + rx * scale * 2.15, py: H * 0.54 - ry * scale * 1.95, depth };
+  }
+
+  const corners = [[1, 4.5, 25], [9.5, 4.5, 25], [9.5, 9.0, 25], [1, 9.0, 25]];
+  ctx.strokeStyle = '#cbd5e1'; ctx.lineWidth = 1.2;
+  ctx.beginPath();
+  corners.forEach((pt, i) => {
+    const p = proj(pt[0], pt[1], pt[2]);
+    if (i === 0) ctx.moveTo(p.px, p.py); else ctx.lineTo(p.px, p.py);
+  });
+  ctx.closePath(); ctx.stroke();
+
+  const o0 = proj(1, 4.5, 25), oTop = proj(1, 4.5, 105);
+  const oX = proj(9.5, 4.5, 25), oZ = proj(1, 9.0, 25);
+  ctx.strokeStyle = '#334155'; ctx.lineWidth = 1.8;
+  ctx.beginPath();
+  ctx.moveTo(o0.px, o0.py); ctx.lineTo(oTop.px, oTop.py);
+  ctx.moveTo(o0.px, o0.py); ctx.lineTo(oX.px, oX.py);
+  ctx.moveTo(o0.px, o0.py); ctx.lineTo(oZ.px, oZ.py);
+  ctx.stroke();
+
+  ctx.fillStyle = '#0f172a'; ctx.font = 'bold 12px -apple-system, sans-serif'; ctx.textAlign = 'center';
+  ctx.fillText('Exam Score (y)', oTop.px, oTop.py - 10);
+  ctx.fillStyle = '#0f766e'; ctx.fillText('Study Hours (x₁)', oX.px, oX.py + 16);
+  ctx.fillStyle = '#4f46e5'; ctx.fillText('Sleep Hours (x₂)', oZ.px, oZ.py + 16);
+
+  const steps = 6;
+  const quads = [];
+  for (let i = 0; i < steps; i++) {
+    for (let j = 0; j < steps; j++) {
+      const x1a = 1 + (8.5 * i) / steps, x1b = 1 + (8.5 * (i + 1)) / steps;
+      const x2a = 4.5 + (4.5 * j) / steps, x2b = 4.5 + (4.5 * (j + 1)) / steps;
+      const pts = [[x1a, x2a], [x1b, x2a], [x1b, x2b], [x1a, x2b]].map(([a, b]) => proj(a, b, W1 * a + W2 * b + B_2F));
+      const avgD = (pts[0].depth + pts[1].depth + pts[2].depth + pts[3].depth) / 4;
+      quads.push({ pts, avgD });
+    }
+  }
+  quads.sort((a, b) => a.avgD - b.avgD);
+  quads.forEach(q => {
+    ctx.beginPath();
+    q.pts.forEach((p, k) => k === 0 ? ctx.moveTo(p.px, p.py) : ctx.lineTo(p.px, p.py));
+    ctx.closePath();
+    ctx.fillStyle = 'rgba(20, 184, 166, 0.24)';
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(13, 148, 136, 0.55)';
+    ctx.lineWidth = 1;
+    ctx.stroke();
+  });
+
+  const sortedPts = DATA2.map(([x1, x2, y]) => {
+    const yp = W1 * x1 + W2 * x2 + B_2F;
+    return { pActual: proj(x1, x2, y), pPred: proj(x1, x2, yp), above: y >= yp };
+  }).sort((a, b) => a.pActual.depth - b.pActual.depth);
+
+  sortedPts.forEach(item => {
+    if (showRes) {
+      ctx.strokeStyle = '#e11d48'; ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.moveTo(item.pActual.px, item.pActual.py);
+      ctx.lineTo(item.pPred.px, item.pPred.py);
+      ctx.stroke();
+    }
+    ctx.beginPath();
+    ctx.arc(item.pActual.px, item.pActual.py, 5.2, 0, Math.PI * 2);
+    ctx.fillStyle = item.above ? '#0f172a' : '#0284c7';
+    ctx.fill();
+    ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 1.4; ctx.stroke();
+  });
+
+  ctx.fillStyle = '#334155'; ctx.font = 'bold 12px -apple-system, sans-serif'; ctx.textAlign = 'left';
+  ctx.fillText('Teal mesh = 3D Regression Plane  |  Red bars = Vertical residuals', 16, 22);
+}
+
+// === SLIDE 14: INTERACTIVE 2-FEATURE PREDICTOR + HEATMAP ===
+function setStudentPreset(st, sl) {
+  document.getElementById('p2StudySlider').value = st;
+  document.getElementById('p2SleepSlider').value = sl;
+  drawHeatmapSlide();
+}
+function drawHeatmapSlide() {
+  const x1 = parseFloat(document.getElementById('p2StudySlider').value);
+  const x2 = parseFloat(document.getElementById('p2SleepSlider').value);
+  document.getElementById('p2StudyVal').textContent = x1.toFixed(1) + ' hrs';
+  document.getElementById('p2SleepVal').textContent = x2.toFixed(1) + ' hrs';
+
+  const cBase = B_2F;
+  const cStudy = W1 * x1;
+  const cSleep = W2 * x2;
+  const total = cBase + cStudy + cSleep;
+
+  document.getElementById('p2PredBox').textContent =
+    `model.predict([[${x1.toFixed(1)}, ${x2.toFixed(1)}]]) -> ${total.toFixed(1)} pts` + (total > 100 ? ' (cap 100!)' : '');
+
+  const scaleMax = Math.max(105, total);
+  document.getElementById('cbBase').style.width = (cBase / scaleMax * 100) + '%';
+  document.getElementById('cbBase').textContent = cBase >= 5 ? cBase.toFixed(0) : '';
+  document.getElementById('cbStudy').style.width = (cStudy / scaleMax * 100) + '%';
+  document.getElementById('cbStudy').textContent = `+${cStudy.toFixed(1)}`;
+  document.getElementById('cbSleep').style.width = (cSleep / scaleMax * 100) + '%';
+  document.getElementById('cbSleep').textContent = `+${cSleep.toFixed(1)}`;
+
+  document.getElementById('contribLegend').innerHTML =
+    `<span style="color:#475569;font-weight:700;">Base:</span> ${cBase.toFixed(1)} &nbsp;+&nbsp; ` +
+    `<span style="color:var(--teal-dark);font-weight:700;">Study (5.82&times;${x1.toFixed(1)}):</span> +${cStudy.toFixed(1)} &nbsp;+&nbsp; ` +
+    `<span style="color:var(--indigo);font-weight:700;">Sleep (4.84&times;${x2.toFixed(1)}):</span> +${cSleep.toFixed(1)} = <strong>${total.toFixed(1)} pts</strong>`;
+
+  const c = document.getElementById('canvasHeatmap');
+  const ctx = c.getContext('2d');
+  const pad = { l: 58, r: 24, t: 30, b: 46 };
+  const W = c.width, H = c.height;
+  const plotW = W - pad.l - pad.r, plotH = H - pad.t - pad.b;
+
+  ctx.clearRect(0, 0, W, H);
+  ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, W, H);
+
+  const cols = 34, rows = 24;
+  for (let i = 0; i < cols; i++) {
+    for (let j = 0; j < rows; j++) {
+      const s1 = 1.0 + (8.5 * (i + 0.5)) / cols;
+      const s2 = 4.5 + (4.5 * (j + 0.5)) / rows;
+      const sc = Math.max(30, Math.min(100, W1 * s1 + W2 * s2 + B_2F));
+      const t = (sc - 30) / 70;
+      const r = Math.round(244 - 220 * t);
+      const g = Math.round(114 + 78 * t);
+      const b = Math.round(114 + 46 * t);
+      ctx.fillStyle = `rgb(${r},${g},${b})`;
+      const xPx = pad.l + (i / cols) * plotW;
+      const yPx = pad.t + ((rows - 1 - j) / rows) * plotH;
+      ctx.fillRect(xPx, yPx, plotW / cols + 1, plotH / rows + 1);
+    }
+  }
+
+  const sx = v => pad.l + ((v - 1.0) / 8.5) * plotW;
+  const sy = v => H - pad.b - ((v - 4.5) / 4.5) * plotH;
+
+  ctx.strokeStyle = 'rgba(255,255,255,0.65)'; ctx.lineWidth = 1.4;
+  ctx.font = 'bold 11px -apple-system, sans-serif'; ctx.fillStyle = '#ffffff';
+  [50, 60, 70, 80, 90].forEach(level => {
+    const pts = [];
+    for (let s1 = 1.0; s1 <= 9.5; s1 += 0.25) {
+      const s2 = (level - B_2F - W1 * s1) / W2;
+      if (s2 >= 4.5 && s2 <= 9.0) pts.push([s1, s2]);
+    }
+    if (pts.length > 1) {
+      ctx.beginPath();
+      pts.forEach(([a, b], k) => k === 0 ? ctx.moveTo(sx(a), sy(b)) : ctx.lineTo(sx(a), sy(b)));
+      ctx.stroke();
+      const mid = pts[Math.floor(pts.length / 2)];
+      ctx.textAlign = 'center';
+      ctx.fillText(level + ' pts', sx(mid[0]), sy(mid[1]) - 4);
+    }
+  });
+
+  DATA2.forEach(([s1, s2]) => {
+    ctx.beginPath(); ctx.arc(sx(s1), sy(s2), 3.6, 0, Math.PI * 2);
+    ctx.fillStyle = 'rgba(15, 23, 42, 0.55)'; ctx.fill();
+  });
+
+  const px = sx(x1), py = sy(x2);
+  ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 2;
+  ctx.setLineDash([4, 3]);
+  ctx.beginPath();
+  ctx.moveTo(px, pad.t); ctx.lineTo(px, H - pad.b);
+  ctx.moveTo(pad.l, py); ctx.lineTo(W - pad.r, py);
+  ctx.stroke();
+  ctx.setLineDash([]);
+
+  ctx.beginPath(); ctx.arc(px, py, 9, 0, Math.PI * 2);
+  ctx.fillStyle = '#facc15'; ctx.fill();
+  ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 2.5; ctx.stroke();
+
+  ctx.strokeStyle = '#334155'; ctx.lineWidth = 1.6;
+  ctx.strokeRect(pad.l, pad.t, plotW, plotH);
+  ctx.fillStyle = '#475569'; ctx.font = '12px -apple-system, sans-serif';
+  [1, 3, 5, 7, 9].forEach(v => {
+    ctx.textAlign = 'center'; ctx.fillText(v + 'h', sx(v), H - pad.b + 17);
+  });
+  [4.5, 6.0, 7.5, 9.0].forEach(v => {
+    ctx.textAlign = 'right'; ctx.fillText(v.toFixed(1) + 'h', pad.l - 8, sy(v) + 4);
+  });
+  ctx.fillStyle = '#0f172a'; ctx.font = 'bold 13px -apple-system, sans-serif';
+  ctx.textAlign = 'center'; ctx.fillText('Study Hours (x₁)', pad.l + plotW / 2, H - 8);
+  ctx.save(); ctx.translate(15, pad.t + plotH / 2); ctx.rotate(-Math.PI / 2);
+  ctx.fillText('Sleep Hours (x₂)', 0, 0); ctx.restore();
+  ctx.fillText('Predicted Score Heatmap (Diagonal Lines = Equal Scores)', pad.l + plotW / 2, 18);
+}
+
+// Initialize
+goTo(0);
+</script>
+</body>
+</html>

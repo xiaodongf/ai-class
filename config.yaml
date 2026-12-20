@@ -26,12 +26,10 @@ site:
 # Optional filename -> lesson_id grouping overrides when filenames don't match the lesson number.
 file_groups:
   week4-5.html: "05"
-  week4-5.ipynb: "05"
   week1-5.html: "review-01-05"
   followup-test.html: "review-01-05"
-  ml_linear_regression_8th_grade-v2.html: "06"
-  ml_fundamentals_8th_grade.ipynb: "06"
-  linear_regression_lab-v2.ipynb: "06"
+  ml_fundamentals_8th_grade.ipynb: "08"
+  linear_regression_lab-v2.ipynb: "08"
 
 # Optional per-file title & one-sentence summary overrides (auto-extracted from HTML/ipynb when omitted).
 file_overrides:
@@ -77,9 +75,15 @@ file_overrides:
   followup-test.html:
     title: "20-Question Python & Game AI Challenge"
     summary: "A 20-question assessment testing slicing edge cases, 2D NumPy grids, OOP state bugs, recursion, and Tic-Tac-Toe AI heuristics."
-  ml_linear_regression_8th_grade-v2.html:
+  "week 8 ml_linear_regression_8th_grade-v2.html":
     title: "Machine Learning & Linear Regression"
     summary: "Discover how machines learn from data rather than hand-coded rules and build your first scikit-learn Linear Regression model using y = mx + b."
+  "week 9 linear_regression_level2_8th_grade-v2.html":
+    title: "Linear Regression Level 2: Quiz, Math Underneath & Multiple Features"
+    summary: "Test your foundations with a 10-question quiz, peek inside the math behind best-fit lines, and train multi-feature Linear Regression models."
+  "week 9 linear_regression_level2_8th_grade.ipynb":
+    title: "Week 9 Lab: Linear Regression Math & Multiple Features"
+    summary: "Explore how loss minimization works under the hood and train multi-feature Linear Regression models interactively in Colab."
   ml_fundamentals_8th_grade.ipynb:
     title: "Machine Learning Foundations & scikit-learn Lab"
     summary: "Compare traditional rule-based coding with ML, train a scikit-learn model on real data, and make interactive predictions."
@@ -117,7 +121,11 @@ lessons:
     title: "Weeks 1–5 Curriculum Review & 20-Question Challenge"
     description: "Review all five pillars of the Python Masterclass and test mastery with a 20-question Python and Game AI challenge."
     order: 7
-  "06":
+  "08":
     title: "Machine Learning Foundations & Linear Regression"
     description: "Learn how models discover patterns from data, fit y = mx + b interactively, and train your first scikit-learn Linear Regression model."
     order: 8
+  "09":
+    title: "Linear Regression Level 2: Math Underneath & Multiple Features"
+    description: "Review Linear Regression with a 10-question quiz, unpack the math behind best-fit lines, and expand to multiple input features."
+    order: 9

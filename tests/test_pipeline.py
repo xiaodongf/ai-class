@@ -230,3 +230,84 @@ def test_ignore_files_and_notebook_metadata_cache(tmp_path: Path):
     assert download_counts == {"01_lab.ipynb": 1}
     manifest = json.loads((repo_root / "site" / "data" / "manifest.json").read_text(encoding="utf-8"))
     assert manifest["lessons"][0]["notebooks"][0]["title"] == "Lab"
+
+
+def test_pipeline_auto_pairs_colab_deck_and_strips_citations(tmp_path: Path):
+    from sync.drive_source import ContentSource, SourceFile
+
+    linked_nb_id = "1poZhI4HcTbBy03GSttC1KWs1MWI3d4fh"
+
+    class _PairingDrive(ContentSource):
+        def list_files(self, draft_prefixes):
+            return (
+                [
+                    SourceFile(
+                        source_id="deck-ml",
+                        rel_path="ml_linear_regression.html",
+                        size=120,
+                        modified_time="2026-12-06T20:00:00Z",
+                        created_time="2026-12-06T19:00:00Z",
+                        md5_checksum="md5-deck-1",
+                    ),
+                    SourceFile(
+                        source_id=linked_nb_id,
+                        rel_path="fundamentals_lab.ipynb",
+                        size=220,
+                        modified_time="2026-12-06T21:00:00Z",
+                        created_time="2026-12-06T19:30:00Z",
+                        md5_checksum="md5-nb-1",
+                    ),
+                ],
+                [],
+                [],
+            )
+
+        def download_file(self, item, destination):
+            destination.parent.mkdir(parents=True, exist_ok=True)
+            if item.rel_path.endswith(".html"):
+                destination.write_text(
+                    "<html><head><title>Linear Regression</title></head>"
+                    "<body><p>Learn regression from data [cite: 1].</p>"
+                    "<code>arr[cite: 2]</code>"
+                    f"<a href='https://colab.research.google.com/drive/{linked_nb_id}'>Open Lab</a>"
+                    "</body></html>",
+                    encoding="utf-8",
+                )
+            else:
+                destination.write_text(_make_notebook_json(), encoding="utf-8")
+
+    repo_root = tmp_path / "repo"
+    (repo_root / "site").mkdir(parents=True)
+    index_html = repo_root / "site" / "index.html"
+    index_html.write_text("<html><body>KEEP ME</body></html>", encoding="utf-8")
+
+    cfg = SyncConfig(
+        drive=DriveConfig(
+            folder_id="1LdJl0HSSWi0DUKm5oLArMRVFgWD-NQRG",
+            notebooks_mode="colab_drive_link",
+        ),
+        github=GitHubConfig(owner="xiaodongf", repo="ai-class", branch="main", colab_links=True),
+        site=SiteConfig(),
+        lessons={},
+        file_groups={},  # Zero manual grouping rules!
+    )
+
+    report = run_sync(cfg, _PairingDrive(), repo_root, dry_run=False)
+    assert report.lesson_count == 1
+    assert report.deck_count == 1
+    assert report.notebook_count == 1
+    assert any("citation marker" in w for w in report.source_warnings)
+    assert index_html.read_text(encoding="utf-8") == "<html><body>KEEP ME</body></html>"
+
+    deck_html = (repo_root / "site" / "content" / "decks" / "ml_linear_regression.html").read_text(
+        encoding="utf-8"
+    )
+    assert "Learn regression from data." in deck_html
+    assert "<code>arr[cite: 2]</code>" in deck_html
+
+    manifest = json.loads((repo_root / "site" / "data" / "manifest.json").read_text(encoding="utf-8"))
+    assert len(manifest["lessons"]) == 1
+    lesson = manifest["lessons"][0]
+    assert len(lesson["decks"]) == 1
+    assert len(lesson["notebooks"]) == 1
+    assert lesson["notebooks"][0]["colab_url"] == f"https://colab.research.google.com/drive/{linked_nb_id}"

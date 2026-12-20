@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "synced_at": "2026-12-07T04:11:10Z",
+  "synced_at": "2026-12-20T19:28:27Z",
   "site": {
     "title": "Chat-GP-Teen · AI/ML Class",
     "tagline": "Hands-on AI & Machine Learning with Xiaodong & William",
@@ -8,8 +8,8 @@
     "colab_links_enabled": true
   },
   "stats": {
-    "lessons": 8,
-    "decks": 8,
+    "lessons": 9,
+    "decks": 9,
     "notebooks": 9
   },
   "lessons": [
@@ -197,18 +197,6 @@
           "github_url": null,
           "modified_time": "2026-10-18T22:55:18.289Z",
           "size": 18031
-        },
-        {
-          "id": "week-5-algorithmic-puzzles",
-          "title": "Week 5 Lab: Algorithmic Puzzles & Recursive Backtracking",
-          "summary": "Solve classic recursive puzzles including Towers of Hanoi and depth-first maze backtracking.",
-          "filename": "week_5_algorithmic_puzzles.ipynb",
-          "preview_url": null,
-          "download_url": null,
-          "colab_url": "https://colab.research.google.com/drive/1Fe14k36PF3YDKaPyc-kOws6rkUYB3PJH",
-          "github_url": null,
-          "modified_time": "2026-10-11T19:44:42.597Z",
-          "size": 14000
         }
       ]
     },
@@ -243,20 +231,20 @@
       "notebooks": []
     },
     {
-      "id": "06",
-      "number": 6,
+      "id": "08",
+      "number": 8,
       "title": "Machine Learning Foundations & Linear Regression",
       "description": "Learn how models discover patterns from data, fit y = mx + b interactively, and train your first scikit-learn Linear Regression model.",
       "date": null,
       "decks": [
         {
-          "id": "ml-linear-regression-8th-grade-v2",
+          "id": "week-8-ml-linear-regression-8th-grade-v2",
           "title": "Machine Learning & Linear Regression",
           "summary": "Discover how machines learn from data rather than hand-coded rules and build your first scikit-learn Linear Regression model using y = mx + b.",
-          "filename": "ml_linear_regression_8th_grade-v2.html",
-          "url": "/content/decks/ml_linear_regression_8th_grade-v2.html",
+          "filename": "week 8 ml_linear_regression_8th_grade-v2.html",
+          "url": "/content/decks/week%208%20ml_linear_regression_8th_grade-v2.html",
           "multi_file": false,
-          "modified_time": "2026-12-06T20:57:10.828Z",
+          "modified_time": "2026-12-20T19:19:42.747Z",
           "size": 61741
         }
       ],
@@ -284,6 +272,39 @@
           "github_url": null,
           "modified_time": "2026-12-06T23:09:17.843Z",
           "size": 448146
+        }
+      ]
+    },
+    {
+      "id": "09",
+      "number": 9,
+      "title": "Linear Regression Level 2: Math Underneath & Multiple Features",
+      "description": "Review Linear Regression with a 10-question quiz, unpack the math behind best-fit lines, and expand to multiple input features.",
+      "date": null,
+      "decks": [
+        {
+          "id": "week-9-linear-regression-level2-8th-grade-v2",
+          "title": "Linear Regression Level 2: Quiz, Math Underneath & Multiple Features",
+          "summary": "Test your foundations with a 10-question quiz, peek inside the math behind best-fit lines, and train multi-feature Linear Regression models.",
+          "filename": "week 9 linear_regression_level2_8th_grade-v2.html",
+          "url": "/content/decks/week%209%20linear_regression_level2_8th_grade-v2.html",
+          "multi_file": false,
+          "modified_time": "2026-12-20T19:19:05.648Z",
+          "size": 76583
+        }
+      ],
+      "notebooks": [
+        {
+          "id": "week-9-linear-regression-level2-8th-grade",
+          "title": "Week 9 Lab: Linear Regression Math & Multiple Features",
+          "summary": "Explore how loss minimization works under the hood and train multi-feature Linear Regression models interactively in Colab.",
+          "filename": "week 9 linear_regression_level2_8th_grade.ipynb",
+          "preview_url": null,
+          "download_url": null,
+          "colab_url": "https://colab.research.google.com/drive/1YfKn-A_qBJpBG6eMcocCwclxJ0fPUAbk",
+          "github_url": null,
+          "modified_time": "2026-12-20T19:19:17.950Z",
+          "size": 40063
         }
       ]
     }

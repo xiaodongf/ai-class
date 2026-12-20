@@ -2,8 +2,9 @@ from __future__ import annotations
 
 import re
 from dataclasses import dataclass, field
+from datetime import datetime, timezone
 from pathlib import Path, PurePosixPath
-from typing import Dict, List, Optional, Sequence, Tuple
+from typing import Dict, List, Optional, Sequence, Set, Tuple
 from urllib.parse import quote
 
 from sync.config import FileOverride, GitHubConfig, LessonOverride
@@ -778,3 +779,243 @@ def enrich_lessons_from_content(
                     if nb.summary:
                         lesson.description = nb.summary
                         break
+
+
+def _parse_iso_date(raw: Optional[str]) -> Optional[datetime]:
+    if not raw:
+        return None
+    text = raw.strip()
+    if not text:
+        return None
+    if text.endswith("Z"):
+        text = text[:-1] + "+00:00"
+    try:
+        dt = datetime.fromisoformat(text)
+    except ValueError:
+        return None
+    if dt.tzinfo is None:
+        dt = dt.replace(tzinfo=timezone.utc)
+    return dt.astimezone(timezone.utc)
+
+
+def auto_organize_lessons(
+    lessons: List[LessonGroup],
+    lesson_overrides: Dict[str, LessonOverride],
+    explicit_keys: Optional[Set[Tuple[str, str]]] = None,
+    deck_colab_ids: Optional[Dict[str, List[str]]] = None,
+    notebook_source_ids: Optional[Dict[str, str]] = None,
+    embedded_weeks: Optional[Dict[Tuple[str, str], int]] = None,
+    item_dates: Optional[Dict[Tuple[str, str], str]] = None,
+) -> List[LessonGroup]:
+    """Refine lesson grouping for unnumbered files using a predictable 5-tier hierarchy.
+
+    Priority (highest to lowest):
+      1. Explicit `config.yaml` `file_groups` or Drive subfolder membership
+      2. Filename lesson numbers / range cues (already assigned in `plan_sync_layout`)
+      3. Embedded `Week X` / `Lesson X` cues inside deck/notebook title or heading
+      4. Colab cross-link pairing (`colab.research.google.com/drive/<id>` inside HTML decks)
+      5. ISO week date fallback (`created_time` or `modified_time`) after numbered lessons
+    """
+    explicit_keys = explicit_keys or set()
+    deck_colab_ids = deck_colab_ids or {}
+    notebook_source_ids = notebook_source_ids or {}
+    embedded_weeks = embedded_weeks or {}
+    item_dates = item_dates or {}
+
+    by_id: Dict[str, LessonGroup] = {lesson.id: lesson for lesson in lessons}
+    deck_lesson: Dict[str, str] = {}
+    deck_objs: Dict[str, DeckEntry] = {}
+    nb_lesson: Dict[str, str] = {}
+    nb_objs: Dict[str, NotebookEntry] = {}
+
+    # Track items whose grouping is already fixed by Tier 1/2/3/4.
+    fixed_decks: Set[str] = set()
+    fixed_notebooks: Set[str] = set()
+
+    for lesson in lessons:
+        is_lesson_locked = (
+            lesson.number is not None
+            or lesson.id in lesson_overrides
+            or bool(RANGE_KEYWORD_RE.match(lesson.id))
+            or lesson.id.startswith(("homework-", "hw-", "week-"))
+        )
+        for deck in lesson.decks:
+            deck_lesson[deck.filename] = lesson.id
+            deck_objs[deck.filename] = deck
+            if ("deck", deck.filename) in explicit_keys or is_lesson_locked:
+                fixed_decks.add(deck.filename)
+        for nb in lesson.notebooks:
+            nb_lesson[nb.content_rel_path] = lesson.id
+            nb_objs[nb.content_rel_path] = nb
+            if ("notebook", nb.content_rel_path) in explicit_keys or is_lesson_locked:
+                fixed_notebooks.add(nb.content_rel_path)
+
+    def _ensure_numbered_lesson(num: int) -> LessonGroup:
+        lid = f"{num:02d}"
+        if lid not in by_id:
+            ov = lesson_overrides.get(lid)
+            group = LessonGroup(
+                id=lid,
+                number=num,
+                title=ov.title if (ov and ov.title) else f"Lesson {num}",
+                description=ov.description if (ov and ov.description is not None) else "",
+                date=ov.date if ov else None,
+                order=(0, ov.order if (ov and ov.order is not None) else num, ""),
+            )
+            by_id[lid] = group
+        return by_id[lid]
+
+    def _move_deck(filename: str, target_lid: str) -> None:
+        old_lid = deck_lesson.get(filename)
+        if old_lid == target_lid:
+            return
+        deck = deck_objs[filename]
+        if old_lid and old_lid in by_id:
+            by_id[old_lid].decks = [d for d in by_id[old_lid].decks if d.filename != filename]
+        by_id[target_lid].decks.append(deck)
+        deck_lesson[filename] = target_lid
+
+    def _move_notebook(rel_path: str, target_lid: str) -> None:
+        old_lid = nb_lesson.get(rel_path)
+        if old_lid == target_lid:
+            return
+        nb = nb_objs[rel_path]
+        if old_lid and old_lid in by_id:
+            by_id[old_lid].notebooks = [
+                n for n in by_id[old_lid].notebooks if n.content_rel_path != rel_path
+            ]
+        by_id[target_lid].notebooks.append(nb)
+        nb_lesson[rel_path] = target_lid
+
+    # Tier 3: Embedded Week/Lesson cues inside extracted deck/notebook titles.
+    for filename in list(deck_objs.keys()):
+        if filename in fixed_decks:
+            continue
+        week_num = embedded_weeks.get(("deck", filename))
+        if week_num is not None:
+            target = _ensure_numbered_lesson(week_num)
+            _move_deck(filename, target.id)
+            fixed_decks.add(filename)
+
+    for rel_path in list(nb_objs.keys()):
+        if rel_path in fixed_notebooks:
+            continue
+        week_num = embedded_weeks.get(("notebook", rel_path))
+        if week_num is not None:
+            target = _ensure_numbered_lesson(week_num)
+            _move_notebook(rel_path, target.id)
+            fixed_notebooks.add(rel_path)
+
+    # Tier 4: Pair HTML decks with notebooks referenced via Colab Drive links.
+    nb_rel_by_drive_id: Dict[str, str] = {
+        drive_id: rel_path
+        for rel_path, drive_id in notebook_source_ids.items()
+        if drive_id and rel_path in nb_objs
+    }
+    paired_items: Set[Tuple[str, str]] = set()
+    for filename in sorted(deck_objs.keys()):
+        if ("deck", filename) in explicit_keys:
+            continue
+        linked_ids = deck_colab_ids.get(filename) or []
+        for drive_id in linked_ids:
+            nb_rel = nb_rel_by_drive_id.get(drive_id)
+            if not nb_rel or ("notebook", nb_rel) in explicit_keys:
+                continue
+            d_lid = deck_lesson[filename]
+            n_lid = nb_lesson[nb_rel]
+            if d_lid == n_lid:
+                paired_items.add(("deck", filename))
+                paired_items.add(("notebook", nb_rel))
+                continue
+            d_fixed = filename in fixed_decks
+            n_fixed = nb_rel in fixed_notebooks
+            if d_fixed and not n_fixed:
+                _move_notebook(nb_rel, d_lid)
+                fixed_notebooks.add(nb_rel)
+            elif n_fixed and not d_fixed:
+                _move_deck(filename, n_lid)
+                fixed_decks.add(filename)
+            elif not d_fixed and not n_fixed:
+                _move_notebook(nb_rel, d_lid)
+                paired_items.add(("deck", filename))
+                paired_items.add(("notebook", nb_rel))
+
+    # Tier 5: Group remaining unnumbered, unpaired items by ISO year-week from Drive date.
+    date_buckets: Dict[str, List[Tuple[str, str, datetime]]] = {}
+    for filename in list(deck_objs.keys()):
+        if filename in fixed_decks or ("deck", filename) in paired_items:
+            continue
+        dt = _parse_iso_date(item_dates.get(("deck", filename)))
+        if dt is None:
+            continue
+        iso_year, iso_week, _ = dt.isocalendar()
+        gid = f"session-{iso_year}-w{iso_week:02d}"
+        date_buckets.setdefault(gid, []).append(("deck", filename, dt))
+
+    for rel_path in list(nb_objs.keys()):
+        if rel_path in fixed_notebooks or ("notebook", rel_path) in paired_items:
+            continue
+        dt = _parse_iso_date(item_dates.get(("notebook", rel_path)))
+        if dt is None:
+            continue
+        iso_year, iso_week, _ = dt.isocalendar()
+        gid = f"session-{iso_year}-w{iso_week:02d}"
+        date_buckets.setdefault(gid, []).append(("notebook", rel_path, dt))
+
+    for gid, entries in date_buckets.items():
+        if len(entries) < 2:
+            # Preserve stable slug IDs for standalone unnumbered files; only attach date metadata.
+            kind, key, dt = entries[0]
+            curr_lid = deck_lesson[key] if kind == "deck" else nb_lesson[key]
+            if curr_lid in by_id and not by_id[curr_lid].date:
+                by_id[curr_lid].date = dt.strftime("%Y-%m-%d")
+            continue
+        earliest = min(dt for _, _, dt in entries)
+        date_label = earliest.strftime("%Y-%m-%d")
+        iso_year, iso_week, _ = earliest.isocalendar()
+        if gid not in by_id:
+            by_id[gid] = LessonGroup(
+                id=gid,
+                number=None,
+                title="",
+                description="",
+                date=date_label,
+                order=(1, iso_year * 100 + iso_week, gid),
+            )
+        else:
+            by_id[gid].date = by_id[gid].date or date_label
+        for kind, key, _ in entries:
+            if kind == "deck":
+                _move_deck(key, gid)
+            else:
+                _move_notebook(key, gid)
+
+    # Prune empty groups, finalize ordering & titles/descriptions.
+    final_groups: List[LessonGroup] = []
+    for group in by_id.values():
+        if not group.decks and not group.notebooks:
+            continue
+        ov = lesson_overrides.get(group.id)
+        if ov and ov.hidden:
+            continue
+        group.decks.sort(key=lambda d: d.filename.lower())
+        group.notebooks.sort(key=lambda n: n.filename.lower())
+        if not (ov and ov.title):
+            if group.decks and group.decks[0].title:
+                group.title = group.decks[0].title
+            elif group.notebooks and group.notebooks[0].title:
+                group.title = group.notebooks[0].title
+        if not (ov and ov.description is not None) and not group.description:
+            for deck in group.decks:
+                if deck.summary:
+                    group.description = deck.summary
+                    break
+            if not group.description:
+                for nb in group.notebooks:
+                    if nb.summary:
+                        group.description = nb.summary
+                        break
+        final_groups.append(group)
+
+    final_groups.sort(key=lambda g: g.order)
+    return final_groups

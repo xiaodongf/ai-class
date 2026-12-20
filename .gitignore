@@ -1,0 +1,21 @@
+# Local Google Drive OAuth secrets (NEVER commit)
+.secrets/
+.sync_state.json
+
+# Python environments & caches
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.coverage
+htmlcov/
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+.vscode/
+.idea/

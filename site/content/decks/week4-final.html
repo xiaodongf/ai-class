@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Week 4: Software Engineering Deep Dive & OOP</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --card-bg: #ffffff;
+      --accent: #0284c7;
+      --accent-purple: #6366f1;
+      --accent-green: #059669;
+      --accent-rose: #e11d48;
+      --accent-amber: #d97706;
+      --text: #0f172a;
+      --text-muted: #475569;
+      --border: #e2e8f0;
+      --code-bg: #f1f5f9;
+      --code-border: #cbd5e1;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding: 2.5rem 1.5rem;
+    }
+
+    .slide-container {
+      max-width: 960px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 2.5rem;
+    }
+
+    .slide {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 2.5rem;
+      box-shadow: 0 4px 20px -2px rgba(0, 0, 0, 0.05), 0 2px 6px -1px rgba(0, 0, 0, 0.03);
+    }
+
+    .slide-cover {
+      padding: 3.5rem 2.5rem;
+      text-align: center;
+      background: radial-gradient(circle at top right, rgba(2, 132, 199, 0.08), transparent 45%),
+                  radial-gradient(circle at bottom left, rgba(99, 102, 241, 0.08), transparent 45%),
+                  #ffffff;
+      border: 2px solid #e0f2fe;
+    }
+
+    .slide-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1.5rem;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 0.75rem;
+    }
+
+    .tag {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      padding: 0.35rem 0.85rem;
+      border-radius: 9999px;
+      font-weight: 700;
+      display: inline-block;
+    }
+
+    .tag-blue { background: #e0f2fe; color: var(--accent); }
+    .tag-amber { background: #fef3c7; color: var(--accent-amber); }
+    .tag-purple { background: #ede9fe; color: var(--accent-purple); }
+    .tag-green { background: #dcfce7; color: var(--accent-green); }
+
+    h1 { font-size: 2.4rem; font-weight: 800; color: var(--text); margin-bottom: 0.75rem; letter-spacing: -0.02em; }
+    h2 { font-size: 1.6rem; font-weight: 700; color: var(--text); letter-spacing: -0.01em; }
+    h3 { font-size: 1.15rem; color: var(--accent); margin-bottom: 0.5rem; }
+    p { color: var(--text-muted); margin-bottom: 1rem; font-size: 1rem; }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.25rem;
+      margin-top: 1rem;
+    }
+
+    .card {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.25rem;
+    }
+
+    pre {
+      background: var(--code-bg);
+      border: 1px solid var(--code-border);
+      border-radius: 8px;
+      padding: 1rem;
+      overflow-x: auto;
+      font-family: "JetBrains Mono", Consolas, Menlo, monospace;
+      font-size: 0.85rem;
+      color: #1e293b;
+      margin: 0.75rem 0;
+      line-height: 1.45;
+    }
+
+    code {
+      font-family: "JetBrains Mono", Consolas, monospace;
+      color: #0369a1;
+      background: #e0f2fe;
+      padding: 0.15rem 0.35rem;
+      border-radius: 4px;
+      font-size: 0.9em;
+    }
+
+    ul { list-style: none; margin-top: 0.5rem; }
+    li { position: relative; padding-left: 1.4rem; margin-bottom: 0.5rem; color: var(--text-muted); font-size: 0.95rem; }
+    li::before {
+      content: "•";
+      position: absolute;
+      left: 0.4rem;
+      color: var(--accent);
+      font-weight: bold;
+    }
+  </style>
+</head>
+<body>
+  <div class="slide-container">
+
+    <!-- FRONT COVER PAGE -->
+    <div class="slide slide-cover">
+      <span class="tag tag-blue" style="margin-bottom: 1.25rem;">Python Masterclass • Week 4</span>
+      <h1>Software Engineering Deep Dive</h1>
+      <p style="font-size: 1.2rem; color: #334155; max-width: 650px; margin: 0 auto 2rem auto;">
+        Leveling up from loose scripts to <strong>Classes (OOP)</strong>, professional <strong>Software Engineering habits</strong>, and algorithmic <strong>Recursion</strong>.
+      </p>
+
+      <div style="display: inline-flex; gap: 1.5rem; justify-content: center; flex-wrap: wrap;">
+        <span style="font-size: 0.95rem; color: var(--text-muted); background: #f1f5f9; padding: 0.4rem 1rem; border-radius: 8px; border: 1px solid var(--border);">
+          🎯 <strong>Students:</strong> William &amp; Lucy
+        </span>
+        <span style="font-size: 0.95rem; color: var(--text-muted); background: #f1f5f9; padding: 0.4rem 1rem; border-radius: 8px; border: 1px solid var(--border);">
+          ⚡ <strong>Focus:</strong> OOP, Error Handling, Types, Testing &amp; Inheritance
+        </span>
+      </div>
+    </div>
+
+    <!-- WEEK 3 RECAP 1 -->
+    <div class="slide">
+      <div class="slide-header">
+        <span class="tag tag-amber">Week 3 Recap • 1</span>
+        <span style="color: var(--text-muted); font-size: 0.85rem;">Try First: Vectorization</span>
+      </div>
+      <h2>Test 1: Vectorized Math vs. List Duplication</h2>
+      <p>How do we multiply an entire list by 3 and add 5 without a slow <code>for</code> loop?</p>
+      
+      <div class="grid-2">
+        <div class="card" style="border-top: 3px solid var(--accent-rose);">
+          <h3 style="color: var(--accent-rose);">❌ The Python List Trap</h3>
+          <pre>base_stats = [10, 20, 30]
+# What happens here?
+result = base_stats * 3
+
+# Output: [10, 20, 30, 10, 20, 30, ...]
+# Python duplicated the elements!</pre>
+        </div>
+        <div class="card" style="border-top: 3px solid var(--accent-green);">
+          <h3 style="color: var(--accent-green);">✅ The NumPy Vectorized Solution</h3>
+          <pre>import numpy as np
+
+base_stats = [10, 20, 30]
+stats_arr = np.array(base_stats)
+
+boosted = stats_arr * 3 + 5
+# Output: array([35, 65, 95])</pre>
+          <p style="font-size: 0.85rem;">Applies math in parallel across every number instantly!</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- WEEK 3 RECAP 2 -->
+    <div class="slide">
+      <div class="slide-header">
+        <span class="tag tag-amber">Week 3 Recap • 2</span>
+        <span style="color: var(--text-muted); font-size: 0.85rem;">Try First: 2D Slicing</span>
+      </div>
+      <h2>Test 2: 2D Grid Slicing &amp; Coordinates</h2>
+      <p>Slicing both dimensions simultaneously: <code>grid[row_start:row_stop, col_start:col_stop]</code></p>
+
+      <div class="grid-2">
+        <div class="card" style="border-top: 3px solid var(--accent-amber);">
+          <h3 style="color: var(--accent-amber);">✍️ The Challenge</h3>
+          <pre>grid = np.zeros((5, 5), dtype=int)
+
+# 1. Carve center 3x3 to 8 (rows 1-3, cols 1-3)
+# 2. Put Lucy at row 2, col 2 with 99</pre>
+          <p style="font-size: 0.85rem;">Remember: stop indices are strictly exclusive!</p>
+        </div>
+        <div class="card" style="border-top: 3px solid var(--accent-green);">
+          <h3 style="color: var(--accent-green);">✅ The Revealed Solution</h3>
+          <pre># Center 3x3 (1 up to 4)
+grid[1:4, 1:4] = 8
+
+# Place Lucy
+grid[2, 2] = 99
+
+# Visualizes instantly via plt.imshow(grid)!</pre>
+        </div>
+      </div>
+    </div>
+
+    <!-- WEEK 3 RECAP 3 -->
+    <div class="slide">
+      <div class="slide-header">
+        <span class="tag tag-amber">Week 3 Recap • 3</span>
+        <span style="color: var(--text-muted); font-size: 0.85rem;">Try First: Guardrails</span>
+      </div>
+      <h2>Test 3: Sensor Brightness &amp; <code>np.clip()</code></h2>
+      <p>Image pixels must remain inside the 8-bit color boundary: <strong>0 (black) to 255 (white)</strong>.</p>
+
+      <div class="grid-2">
+        <div class="card" style="border-top: 3px solid var(--accent-rose);">
+          <h3 style="color: var(--accent-rose);">The Overflow Bug Trap</h3>
+          <pre>sensor = np.array([40, 180, 40])
+boosted = sensor * 2
+# [80, 360, 80] -> 360 is out of range!
+
+# Passing None to imshow crashes:
+# TypeError: imshow cannot render None!</pre>
+        </div>
+        <div class="card" style="border-top: 3px solid var(--accent-green);">
+          <h3 style="color: var(--accent-green);">✅ Safe Guardrail with <code>np.clip</code></h3>
+          <pre># Clamps values strictly between 0 and 255:
+safe_boost = np.clip(sensor * 2, 0, 255)
+# [80, 255, 80] -> Clamped safely!
+
+plt.imshow(safe_boost, cmap="gray", 
+           vmin=0, vmax=255)</pre>
+        </div>
+      </div>
+    </div>
+
+    <!-- OOP CONCEPT 1: BLUEPRINTS -->
+    <div class="slide">
+      <div class="slide-header">
+        <span class="tag tag-blue">OOP Basics</span>
+        <span style="color: var(--text-muted); font-size: 0.85rem;">Blueprints vs Instances</span>
+      </div>
+      <h2>Classes: Turning Dictionaries into Real Entities</h2>
+      <p>A <strong>Class</strong> is the blueprint (cookie cutter). An <strong>Object</strong> is the entity spawned in memory (cookie).</p>
+
+      <div class="card">
+        <pre>class Hero:
+    def __init__(self, name, hp, atk):
+        # self refers to the unique instance being created
+        self.name = name
+        self.hp = hp
+        self.atk = atk
+
+william = Hero("William", 100, 25)
+lucy = Hero("Lucy", 90, 30)</pre>
+      </div>
+      <p style="margin-top: 0.75rem;"><code>self.hp</code> belongs exclusively to that specific character. Changing Lucy's HP never modifies William's HP.</p>
+    </div>
+
+    <!-- OOP CONCEPT 2: METHODS & ENCAPSULATION -->
+    <div class="slide">
+      <div class="slide-header">
+        <span class="tag tag-blue">OOP Basics</span>
+        <span style="color: var(--text-muted); font-size: 0.85rem;">Encapsulation</span>
+      </div>
+      <h2>Methods: Bundling Actions with Data</h2>
+      <p>A <strong>method</strong> is a function inside a class that operates directly on <code>self</code>.</p>
+
+      <div class="card">
+        <pre>class Hero:
+    def __init__(self, name, hp, atk):
+        self.name = name
+        self.hp = hp
+        self.atk = atk
+
+    def take_damage(self, amount):
+        self.hp -= amount
+        if self.hp < 0:
+            self.hp = 0
+        print(f"💥 {self.name} took {amount} dmg! Remaining HP: {self.hp}")
+
+    def is_alive(self):
+        return self.hp > 0</pre>
+      </div>
+      <p style="margin-top: 0.75rem;"><strong>Encapsulation Guardrail:</strong> The logic ensuring HP never dips below 0 is handled safely inside <code>take_damage()</code>.</p>
+    </div>
+
+    <!-- SWE PRACTICE 1: DEFENSIVE PROGRAMMING -->
+    <div class="slide">
+      <div class="slide-header">
+        <span class="tag tag-green">Software Engineering • 1</span>
+        <span style="color: var(--text-muted); font-size: 0.85rem;">Error Handling</span>
+      </div>
+      <h2>Defensive Programming: <code>try</code> / <code>except</code> / <code>raise</code></h2>
+      <p>Professional engineers don't let code crash unexpectedly—they catch and handle errors gracefully.</p>
+
+      <div class="grid-2">
+        <div class="card" style="border-top: 3px solid var(--accent-green);">
+          <h3>Catching Expected Errors</h3>
+          <pre>try:
+    choice = int(input("Pick a target (1-3): "))
+    target = enemies[choice - 1]
+except (ValueError, IndexError):
+    print("Invalid choice! Defaulting to Boss.")
+    target = enemies[0]</pre>
+          <p style="font-size: 0.85rem;">Prevents user typos from crashing the game.</p>
+        </div>
+        <div class="card" style="border-top: 3px solid var(--accent-rose);">
+          <h3>Raising Intentional Guardrails</h3>
+          <pre>def set_gold(amount):
+    if amount < 0:
+        raise ValueError("Gold cannot be negative!")
+    return amount</pre>
+          <p style="font-size: 0.85rem;">Stops silent corruption early before bad data cascades into your logic.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- SWE PRACTICE 2: TYPE HINTING -->
+    <div class="slide">
+      <div class="slide-header">
+        <span class="tag tag-green">Software Engineering • 2</span>
+        <span style="color: var(--text-muted); font-size: 0.85rem;">Self-Documenting Code</span>
+      </div>
+      <h2>Type Hinting: Clarity &amp; AI Directing</h2>
+      <p>Type hints tell your IDE, your teammates, and AI code assistants exactly what inputs and outputs to expect.</p>
+
+      <div class="card">
+        <pre># Clear contracts: (attacker: Hero, targets: list[Hero]) -> int
+def cast_blizzard(caster: Hero, targets: list[Hero], base_power: int = 40) -> int:
+    total_damage_dealt: int = 0
+    for enemy in targets:
+        damage = base_power * 2 if enemy.hp > 50 else base_power
+        enemy.take_damage(damage)
+        total_damage_dealt += damage
+    return total_damage_dealt</pre>
+      </div>
+      <p style="margin-top: 0.75rem;">💡 <strong>Pro Tip:</strong> When writing prompts for AI, providing type signatures produces dramatically cleaner, bug-free implementations.</p>
+    </div>
+
+    <!-- SWE PRACTICE 3: AUTOMATED TESTING -->
+    <div class="slide">
+      <div class="slide-header">
+        <span class="tag tag-green">Software Engineering • 3</span>
+        <span style="color: var(--text-muted); font-size: 0.85rem;">Verification Mindset</span>
+      </div>
+      <h2>Automated Unit Testing with <code>assert</code></h2>
+      <p>Instead of manually staring at print statements, write automated test assertions that verify edge cases instantly.</p>
+
+      <div class="card">
+        <pre>hero = Hero("William", 100, 25)
+
+# Test 1: Standard damage
+hero.take_damage(30)
+assert hero.hp == 70, f"Expected 70, but got {hero.hp}"
+
+# Test 2: Overkill damage (Guardrail check: never drops below 0)
+hero.take_damage(200)
+assert hero.hp == 0, f"Expected 0, but got {hero.hp}"
+assert hero.is_alive() == False, "Hero should be defeated!"
+
+print("✅ All 2 tests passed successfully!")</pre>
+      </div>
+      <p style="margin-top: 0.75rem;">If any assertion fails, Python immediately alerts you with an <code>AssertionError</code>.</p>
+    </div>
+
+    <!-- SWE PRACTICE 4: INHERITANCE -->
+    <div class="slide">
+      <div class="slide-header">
+        <span class="tag tag-green">Software Engineering • 4</span>
+        <span style="color: var(--text-muted); font-size: 0.85rem;">Code Reuse</span>
+      </div>
+      <h2>Inheritance &amp; Polymorphism: <code>super().__init__</code></h2>
+      <p>Inheritance lets specialized classes reuse existing logic without duplicate code.</p>
+
+      <div class="grid-2">
+        <div class="card" style="border-top: 3px solid var(--accent-rose);">
+          <h3>Warrior (Melee Shield)</h3>
+          <pre>class Warrior(Hero):
+    def __init__(self, name, hp, atk, shield=20):
+        # Call parent Hero constructor!
+        super().__init__(name, hp, atk)
+        self.shield = shield
+
+    # Overridden method:
+    def take_damage(self, amount):
+        blocked = min(self.shield, amount)
+        self.shield -= blocked
+        super().take_damage(amount - blocked)</pre>
+        </div>
+        <div class="card" style="border-top: 3px solid var(--accent-purple);">
+          <h3>Mage (Spell Mana)</h3>
+          <pre>class Mage(Hero):
+    def __init__(self, name, hp, atk, mp=50):
+        super().__init__(name, hp, atk)
+        self.mp = mp
+
+    def cast_fireball(self, target):
+        if self.mp >= 20:
+            self.mp -= 20
+            target.take_damage(self.atk * 3)
+        else:
+            print("Out of mana!")</pre>
+        </div>
+      </div>
+    </div>
+
+    <!-- RECURSION CONCEPT -->
+    <div class="slide">
+      <div class="slide-header">
+        <span class="tag tag-purple">Algorithmic Thinking</span>
+        <span style="color: var(--text-muted); font-size: 0.85rem;">Recursion</span>
+      </div>
+      <h2>Recursion: A Function Calling Itself</h2>
+      <p>Every recursive algorithm requires two core components:</p>
+
+      <div class="grid-2">
+        <div class="card" style="border-top: 3px solid var(--accent-rose);">
+          <h3 style="color: var(--accent-rose);">1. The Base Case (The Stop Sign)</h3>
+          <p>The condition that halts execution. Without it, your script enters infinite loops and crashes with a <code>RecursionError</code>!</p>
+          <pre>if countdown == 0:
+    print("Blastoff!")
+    return</pre>
+        </div>
+        <div class="card" style="border-top: 3px solid var(--accent-green);">
+          <h3 style="color: var(--accent-green);">2. The Recursive Step</h3>
+          <p>Calling itself with a slightly smaller sub-problem that works its way toward the base case.</p>
+          <pre>print(countdown)
+launch(countdown - 1)  # Moves toward 0</pre>
+        </div>
+      </div>
+    </div>
+
+    <!-- CALL STACK VISUALIZATION -->
+    <div class="slide">
+      <div class="slide-header">
+        <span class="tag tag-purple">Call Stack</span>
+        <span style="color: var(--text-muted); font-size: 0.85rem;">Execution Tracing</span>
+      </div>
+      <h2>Visualizing the Call Stack: Factorial ($N!$)</h2>
+      <p>Let's trace <code>factorial(3)</code> step-by-step ($3 \times 2 \times 1 = 6$):</p>
+
+      <div class="card">
+        <pre>def factorial(n: int) -> int:
+    if n <= 1:                   # Base Case
+        return 1
+    return n * factorial(n - 1)  # Recursive Step
+
+# The Stack unwinds:
+# 1. factorial(3) -> pauses, waiting for 3 * factorial(2)
+# 2.   factorial(2) -> pauses, waiting for 2 * factorial(1)
+# 3.     factorial(1) -> hits Base Case! Returns 1!
+# 4.   resolves: 2 * 1 = 2
+# 5. resolves: 3 * 2 = 6</pre>
+      </div>
+    </div>
+
+    <!-- COLAB LABS -->
+    <div class="slide">
+      <div class="slide-header">
+        <span class="tag tag-blue">Hands-on Lab</span>
+        <span style="color: var(--text-muted); font-size: 0.85rem;">Google Colab Tasks</span>
+      </div>
+      <h2>Today's Coding Challenges</h2>
+
+      <div class="grid-2">
+        <div class="card" style="border-top: 3px solid var(--accent-green);">
+          <h3 style="color: var(--accent-green);">Lab 1: Turn-Based RPG Battle Engine</h3>
+          <ul>
+            <li>Build <code>Fighter</code> class with <code>name</code>, <code>hp</code>, and <code>atk</code>.</li>
+            <li>Add type hints, <code>assert</code> test checks, and <code>take_damage()</code>.</li>
+            <li>Simulate a dynamic turn-based duel between William and the Red Dragon.</li>
+          </ul>
+        </div>
+        <div class="card" style="border-top: 3px solid var(--accent-purple);">
+          <h3 style="color: var(--accent-purple);">Lab 2: Recursive Dungeon Key Hunter</h3>
+          <ul>
+            <li>Trace nested dungeon doors using recursive room searches.</li>
+            <li>Stop immediately when the <code>"Golden Key"</code> is discovered.</li>
+            <li>Return the depth count of doors unlocked.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</body>
+</html>

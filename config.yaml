@@ -1,0 +1,123 @@
+drive:
+  folder_id: "1LdJl0HSSWi0DUKm5oLArMRVFgWD-NQRG"
+  credentials_path: ".secrets/credentials.json"
+  token_path: ".secrets/token.json"
+  draft_prefixes:
+    - "_"
+    - "[DRAFT]"
+    - "DRAFT_"
+  # Exact filenames (or relative paths) skipped from sync without deleting them in Drive.
+  ignore_files:
+    - "week4-5.ipynb" # Truncated/invalid JSON backup copy in Drive
+  large_file_warn_mb: 25
+  notebooks_mode: "colab_drive_link" # "colab_drive_link" (direct Colab link) | "github" (download .ipynb)
+
+github:
+  owner: "xiaodongf"
+  repo: "ai-class"
+  branch: "main"
+  colab_links: true
+
+site:
+  title: "Chat-GP-Teen · AI/ML Class"
+  tagline: "Hands-on AI & Machine Learning with Xiaodong & William"
+  default_theme: "light"
+
+# Optional filename -> lesson_id grouping overrides when filenames don't match the lesson number.
+file_groups:
+  week4-5.html: "05"
+  week4-5.ipynb: "05"
+  week1-5.html: "review-01-05"
+  followup-test.html: "review-01-05"
+  ml_linear_regression_8th_grade-v2.html: "06"
+  ml_fundamentals_8th_grade.ipynb: "06"
+  linear_regression_lab-v2.ipynb: "06"
+
+# Optional per-file title & one-sentence summary overrides (auto-extracted from HTML/ipynb when omitted).
+file_overrides:
+  python-foundations-week-1-data-structures:
+    title: "Python Foundations: Core I/O & Data Structures"
+    summary: "Master Google Colab, input/output logic, variables, and essential Python collections including lists, arrays, and dictionaries."
+  python-masterclass-week-2:
+    title: "Data Structures in Action: Slicing, Loops & Dictionaries"
+    summary: "Level up from static variables to dynamic list slicing, iteration loops, dictionaries, and nested game architectures."
+  chap1.ipynb:
+    title: "Week 1 Companion Lab: Foundations & Data Structures"
+    summary: "Practice f-strings, variables, types, conditionals, and core Python data structures step by step in Colab."
+  week2.ipynb:
+    title: "Week 2 Quests: Slicing, Dictionaries & Nested Systems"
+    summary: "Tackle 3 interactive coding quests and a bonus boss challenge using list slicing, dictionaries, and loops."
+  week3-final.html:
+    title: "Data as Numbers & Visual Intuition (NumPy & Matplotlib)"
+    summary: "Explore AI vector math, 2D computer-vision pixel grids, and data visualization with NumPy and Matplotlib."
+  week3-final.ipynb:
+    title: "Week 3 Lab: NumPy Arrays & Matplotlib Visualization"
+    summary: "Hands-on exercises converting game data into NumPy tensors, slicing 2D grids, and plotting visual trends."
+  homework1-3.ipynb:
+    title: "3-Week Mastery Homework: Foundations to AI Numbers"
+    summary: "Cumulative practice spanning Week 1–3 topics: functions, conditionals, slicing, nested dictionaries, and NumPy math."
+  week4-final.html:
+    title: "Software Engineering Deep Dive & Object-Oriented Programming"
+    summary: "Transition from standalone scripts to classes (OOP), defensive engineering guardrails, testing, and recursion."
+  week4-final.ipynb:
+    title: "Week 4 Lab: Classes, Defensive Engineering & Recursion"
+    summary: "Build real Python classes with invariants, write diagnostic tests, and implement recursive functions."
+  week4-5.html:
+    title: "Algorithmic Puzzles, Recursion & Game Heuristics"
+    summary: "Master recursive backtracking, call stacks, 2D board scanning, and rule-based game AI heuristics."
+  week_5_algorithmic_puzzles.ipynb:
+    title: "Week 5 Lab: Algorithmic Puzzles & Recursive Backtracking"
+    summary: "Solve classic recursive puzzles including Towers of Hanoi and depth-first maze backtracking."
+  week5_tictactoe_student_v3.ipynb:
+    title: "Week 5 Capstone: Build a Smart Tic-Tac-Toe AI Engine"
+    summary: "Combine NumPy board scanning, OOP game state guardrails, and rule-based heuristics into a playable Tic-Tac-Toe AI."
+  week1-5.html:
+    title: "5-Week Python Masterclass Curriculum Review"
+    summary: "Complete visual roadmap connecting Python syntax, data structures, NumPy vectorization, OOP invariants, and game AI."
+  followup-test.html:
+    title: "20-Question Python & Game AI Challenge"
+    summary: "A 20-question assessment testing slicing edge cases, 2D NumPy grids, OOP state bugs, recursion, and Tic-Tac-Toe AI heuristics."
+  ml_linear_regression_8th_grade-v2.html:
+    title: "Machine Learning & Linear Regression"
+    summary: "Discover how machines learn from data rather than hand-coded rules and build your first scikit-learn Linear Regression model using y = mx + b."
+  ml_fundamentals_8th_grade.ipynb:
+    title: "Machine Learning Foundations & scikit-learn Lab"
+    summary: "Compare traditional rule-based coding with ML, train a scikit-learn model on real data, and make interactive predictions."
+  linear_regression_lab-v2.ipynb:
+    title: "Linear Regression Playground: Interactive ML Lab"
+    summary: "Drag weight and bias sliders to fit a line by hand, visualize residuals and MSE, and watch gradient descent find the best fit."
+
+# Lesson-level titles, one-sentence summaries, and ordering.
+lessons:
+  "01":
+    title: "Python Foundations: Core I/O & Data Structures"
+    description: "Master Google Colab, input/output logic, variables, and core Python collections including lists and dictionaries."
+    order: 1
+  "02":
+    title: "Data Structures in Action: Slicing, Loops & Dictionaries"
+    description: "Move from static variables to dynamic list slicing, iteration loops, and nested game data structures."
+    order: 2
+  "03":
+    title: "Data as Numbers & Visual Intuition (NumPy & Matplotlib)"
+    description: "Explore how AI represents everything as numbers using NumPy vector math, 2D grids, and Matplotlib plots."
+    order: 3
+  homework-01-03:
+    title: "Weeks 1–3 Mastery Homework"
+    description: "Cumulative coding homework reinforcing Python foundations, slicing, dictionaries, and NumPy array math."
+    order: 4
+  "04":
+    title: "Software Engineering Deep Dive & OOP"
+    description: "Level up from loose scripts to object-oriented classes, defensive guardrails, unit tests, and recursion."
+    order: 5
+  "05":
+    title: "Algorithmic Puzzles, Recursion & Tic-Tac-Toe AI"
+    description: "Apply recursive backtracking, 2D board inspection, and rule-based heuristics to build a smart Tic-Tac-Toe AI engine."
+    order: 6
+  review-01-05:
+    title: "Weeks 1–5 Curriculum Review & 20-Question Challenge"
+    description: "Review all five pillars of the Python Masterclass and test mastery with a 20-question Python and Game AI challenge."
+    order: 7
+  "06":
+    title: "Machine Learning Foundations & Linear Regression"
+    description: "Learn how models discover patterns from data, fit y = mx + b interactively, and train your first scikit-learn Linear Regression model."
+    order: 8

@@ -1,0 +1,235 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <script>
+    try {
+      var savedScheme = localStorage.getItem("color-scheme");
+      if (savedScheme === "light" || savedScheme === "dark") {
+        document.querySelector('meta[name="color-scheme"]').content = savedScheme;
+      }
+    } catch (e) {}
+  </script>
+  <title>Chat-GP-Teen · AI/ML Class</title>
+  <meta name="description" content="Hands-on AI & Machine Learning class with Xiaodong & William — interactive slide decks and runnable Colab notebooks.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Chat-GP-Teen · AI/ML Class">
+  <meta property="og:description" content="Hands-on AI & Machine Learning with Xiaodong & William — interactive slide decks and runnable Google Colab labs.">
+  <meta property="og:image" content="/favicon.svg">
+  <meta name="twitter:card" content="summary">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#lessons">Skip to lessons</a>
+
+  <!-- =======================================================================
+       TOP NAVIGATION (Hand-editable — sync.py never overwrites this file)
+       ======================================================================= -->
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="#top">
+        <span class="brand-mark" aria-hidden="true">AI</span>
+        <span class="brand-text">
+          <strong>Chat-GP-Teen</strong>
+          <small>AI/ML Class</small>
+        </span>
+      </a>
+
+      <nav class="main-nav" aria-label="Primary">
+        <a href="#lessons">Lessons</a>
+        <a href="#resources">Resources</a>
+      </nav>
+
+      <div class="header-actions">
+        <button type="button" class="icon-btn theme-toggle" id="theme-toggle" title="Toggle light/dark theme">
+          <span class="theme-icon theme-icon-dark" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+          </span>
+          <span class="theme-icon theme-icon-light" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+          </span>
+          <span class="sr-only theme-label-to-dark">Switch to dark theme</span>
+          <span class="sr-only theme-label-to-light">Switch to light theme</span>
+        </button>
+
+        <form method="post" action="/logout" id="logout-form" hidden>
+          <button type="submit" class="btn btn-subtle btn-sm" title="Lock site and sign out">Lock</button>
+        </form>
+      </div>
+    </div>
+  </header>
+
+  <main id="top">
+    <!-- =====================================================================
+         HERO & ANNOUNCEMENTS (Edit directly anytime to add class news!)
+         ===================================================================== -->
+    <section class="hero">
+      <div class="container hero-grid">
+        <div class="hero-copy">
+          <p class="eyebrow">AI &amp; Machine Learning Workshop</p>
+          <h1>Chat-GP-Teen · AI/ML Class</h1>
+          <p class="hero-lead">
+            Explore how modern AI works from first principles — through visual,
+            interactive slide decks and hands-on Google Colab notebooks.
+            Taught by <strong>Xiaodong &amp; William</strong>.
+          </p>
+          <div class="hero-cta">
+            <a class="btn btn-primary" href="#lessons">Browse Lessons</a>
+            <a class="btn btn-secondary" href="#resources">Class Setup Guide</a>
+          </div>
+        </div>
+
+        <aside class="hero-stats" aria-label="Course overview">
+          <div class="stat-card">
+            <span class="stat-value" data-stat="lessons">0</span>
+            <span class="stat-label">Lessons</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-value" data-stat="decks">0</span>
+            <span class="stat-label">Slide Decks</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-value" data-stat="notebooks">0</span>
+            <span class="stat-label">Colab Labs</span>
+          </div>
+          <p class="stat-updated">
+            Last synced: <time data-stat="updated">Not synced yet</time>
+          </p>
+        </aside>
+      </div>
+
+      <!-- Optional announcement bar: edit text or add `hidden` attribute to hide -->
+      <div class="container">
+        <div class="announcement" role="region" aria-label="Class announcement">
+          <span class="announcement-badge">Notice</span>
+          <p>
+            Welcome to class! Open any slide deck right here or launch paired
+            notebooks in <strong>Google Colab</strong> with one click.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         CURRICULUM & LESSONS (Auto-populated from /data/manifest.json)
+         ===================================================================== -->
+    <section class="section curriculum-section" id="lessons" aria-labelledby="lessons-heading">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <h2 id="lessons-heading">Curriculum &amp; Materials</h2>
+            <p class="section-sub">
+              Every lesson pairs its presentation deck with hands-on Google Colab labs.
+            </p>
+          </div>
+
+          <div class="toolbar" role="search">
+            <label class="search-field">
+              <span class="sr-only">Search lessons, decks, or notebooks</span>
+              <svg class="search-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+              <input id="lesson-search" type="search" placeholder="Search lessons or topics…" autocomplete="off">
+            </label>
+
+            <div class="filter-group" role="group" aria-label="Filter materials">
+              <button type="button" class="filter-chip is-active" data-filter="all" aria-pressed="true">All</button>
+              <button type="button" class="filter-chip" data-filter="decks" aria-pressed="false">Slide Decks</button>
+              <button type="button" class="filter-chip" data-filter="notebooks" aria-pressed="false">Notebooks</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="curriculum-layout">
+          <aside class="lesson-sidebar" aria-label="Lesson outline">
+            <h3 class="sidebar-title">Jump to Lesson</h3>
+            <ol id="lesson-nav" class="lesson-nav-list">
+              <li class="sidebar-placeholder">Loading outline…</li>
+            </ol>
+          </aside>
+
+          <div id="lessons-list" class="lessons-list" aria-live="polite">
+            <div class="empty-state">
+              <p>Loading class materials…</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         RESOURCES (Edit freely to add schedule, links, tools, or FAQs!)
+         ===================================================================== -->
+    <section class="section section-alt" id="resources" aria-labelledby="resources-heading">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <h2 id="resources-heading">Student Resources</h2>
+            <p class="section-sub">Quick tips to get the most out of each session.</p>
+          </div>
+        </div>
+
+        <div class="info-grid">
+          <article class="info-card">
+            <h3>Running Colab Notebooks</h3>
+            <p>
+              Click <strong>Open in Colab</strong> on any lab to launch a fresh cloud Python environment.
+              Use <em>File → Save a copy in Drive</em> to keep your own notes and experiments.
+            </p>
+          </article>
+          <article class="info-card">
+            <h3>Viewing Slide Decks</h3>
+            <p>
+              Use <strong>View Deck</strong> for quick browsing right on this page, or click
+              <strong>Full Screen</strong> to open the deck in its own tab for smooth arrow-key navigation.
+            </p>
+          </article>
+          <article class="info-card">
+            <h3>Direct Lesson Links</h3>
+            <p>
+              Use the <strong>Link</strong> button on any lesson card (or the sidebar outline) to copy
+              a direct URL and jump straight to that week's slides and Colab labs.
+            </p>
+          </article>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p>Chat-GP-Teen · AI/ML Class · Xiaodong &amp; William</p>
+      <p class="footer-note">Materials are mirrored directly for class use.</p>
+    </div>
+  </footer>
+
+  <!-- =======================================================================
+       NATIVE MODAL VIEWER (Decks & Read-Only Notebook Previews)
+       ======================================================================= -->
+  <dialog id="viewer-dialog" class="viewer-dialog" closedby="any" aria-labelledby="viewer-title">
+    <div class="viewer-shell">
+      <header class="viewer-bar">
+        <div class="viewer-heading">
+          <span id="viewer-badge" class="viewer-badge">Deck</span>
+          <h1 id="viewer-title" class="viewer-title">Material Viewer</h1>
+        </div>
+        <div class="viewer-actions">
+          <a id="viewer-colab" class="btn btn-primary btn-sm" href="#" target="_blank" rel="noopener noreferrer" hidden>Open in Colab</a>
+          <a id="viewer-download" class="btn btn-secondary btn-sm" href="#" download hidden>Download .ipynb</a>
+          <a id="viewer-fullscreen" class="btn btn-secondary btn-sm" href="#" target="_blank" rel="noopener noreferrer">Open Full Screen</a>
+          <button type="button" id="viewer-copy-link" class="btn btn-subtle btn-sm">Copy Link</button>
+          <form method="dialog">
+            <button type="submit" class="btn btn-subtle btn-sm" aria-label="Close viewer" autofocus>Close</button>
+          </form>
+        </div>
+      </header>
+      <div class="viewer-stage">
+        <iframe id="viewer-frame" class="viewer-frame" title="Class material preview"></iframe>
+      </div>
+    </div>
+  </dialog>
+
+  <script src="/app.js" defer></script>
+</body>
+</html>

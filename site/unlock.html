@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <script>
+    try {
+      var savedScheme = localStorage.getItem("color-scheme");
+      if (savedScheme === "light" || savedScheme === "dark") {
+        document.querySelector('meta[name="color-scheme"]').content = savedScheme;
+      }
+    } catch (e) {}
+  </script>
+  <title>Unlock · {{SITE_TITLE}}</title>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="stylesheet" href="/unlock.css">
+</head>
+<body>
+  <main class="unlock-wrapper">
+    <section class="unlock-card" aria-labelledby="unlock-heading">
+      <div class="unlock-brand">
+        <span class="brand-mark" aria-hidden="true">AI</span>
+        <div>
+          <h1 id="unlock-heading">{{SITE_TITLE}}</h1>
+          <p class="unlock-tagline">{{SITE_TAGLINE}}</p>
+        </div>
+      </div>
+
+      <p class="unlock-copy">
+        Enter the class passcode shared by your instructors to access slide decks
+        and hands-on Google Colab labs.
+      </p>
+
+      {{ERROR_BLOCK}}
+
+      <form class="unlock-form" method="post" action="/unlock">
+        <input type="hidden" name="next" value="{{NEXT_PATH}}">
+        <label class="field-label" for="passcode-input">Class Passcode</label>
+        <div class="input-row">
+          <input
+            id="passcode-input"
+            name="passcode"
+            type="password"
+            autocomplete="current-password"
+            placeholder="Enter class passcode"
+            required
+            autofocus
+          >
+          <button type="button" class="toggle-vis" id="toggle-vis" aria-label="Show passcode">Show</button>
+        </div>
+        <button type="submit" class="submit-btn">Unlock Class Materials</button>
+      </form>
+
+      <p class="unlock-note">Your browser will remember access for 30 days.</p>
+    </section>
+  </main>
+
+  <script>
+    (function () {
+      var btn = document.getElementById("toggle-vis");
+      var input = document.getElementById("passcode-input");
+      if (!btn || !input) return;
+      btn.addEventListener("click", function () {
+        var reveal = input.type === "password";
+        input.type = reveal ? "text" : "password";
+        btn.textContent = reveal ? "Hide" : "Show";
+        btn.setAttribute("aria-label", reveal ? "Hide passcode" : "Show passcode");
+      });
+    })();
+  </script>
+</body>
+</html>

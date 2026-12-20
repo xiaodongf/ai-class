@@ -1,0 +1,16 @@
+# Never upload local secrets or dev-only sync tooling to Railway
+.secrets/
+.sync_state.json
+.venv/
+venv/
+.git/
+.github/
+sync/
+tests/
+pytest.ini
+sync.py
+requirements-sync.txt
+__pycache__/
+.pytest_cache/
+.DS_Store
+README.md

@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Week 5: Algorithmic Puzzles, Recursion & Game Heuristics</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --card-bg: #ffffff;
+      --accent: #0284c7;
+      --accent-purple: #6366f1;
+      --accent-green: #059669;
+      --accent-rose: #e11d48;
+      --accent-amber: #d97706;
+      --text: #0f172a;
+      --text-muted: #475569;
+      --border: #e2e8f0;
+      --code-bg: #f1f5f9;
+      --code-border: #cbd5e1;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding: 2.5rem 1.5rem;
+    }
+
+    .slide-container {
+      max-width: 960px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 2.5rem;
+    }
+
+    .slide {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 2.5rem;
+      box-shadow: 0 4px 20px -2px rgba(0, 0, 0, 0.05), 0 2px 6px -1px rgba(0, 0, 0, 0.03);
+    }
+
+    .slide-cover {
+      padding: 3.5rem 2.5rem;
+      text-align: center;
+      background: radial-gradient(circle at top right, rgba(2, 132, 199, 0.08), transparent 45%),
+                  radial-gradient(circle at bottom left, rgba(99, 102, 241, 0.08), transparent 45%),
+                  #ffffff;
+      border: 2px solid #e0f2fe;
+    }
+
+    .slide-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1.5rem;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 0.75rem;
+    }
+
+    .tag {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      padding: 0.35rem 0.85rem;
+      border-radius: 9999px;
+      font-weight: 700;
+      display: inline-block;
+    }
+
+    .tag-blue { background: #e0f2fe; color: var(--accent); }
+    .tag-amber { background: #fef3c7; color: var(--accent-amber); }
+    .tag-purple { background: #ede9fe; color: var(--accent-purple); }
+    .tag-green { background: #dcfce7; color: var(--accent-green); }
+
+    h1 { font-size: 2.4rem; font-weight: 800; color: var(--text); margin-bottom: 0.75rem; letter-spacing: -0.02em; }
+    h2 { font-size: 1.6rem; font-weight: 700; color: var(--text); letter-spacing: -0.01em; }
+    h3 { font-size: 1.15rem; color: var(--accent); margin-bottom: 0.5rem; }
+    p { color: var(--text-muted); margin-bottom: 1rem; font-size: 1rem; }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.25rem;
+      margin-top: 1rem;
+    }
+
+    .card {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.25rem;
+    }
+
+    pre {
+      background: var(--code-bg);
+      border: 1px solid var(--code-border);
+      border-radius: 8px;
+      padding: 1rem;
+      overflow-x: auto;
+      font-family: "JetBrains Mono", Consolas, Menlo, monospace;
+      font-size: 0.85rem;
+      color: #1e293b;
+      margin: 0.75rem 0;
+      line-height: 1.45;
+    }
+
+    code {
+      font-family: "JetBrains Mono", Consolas, monospace;
+      color: #0369a1;
+      background: #e0f2fe;
+      padding: 0.15rem 0.35rem;
+      border-radius: 4px;
+      font-size: 0.9em;
+    }
+
+    ul { list-style: none; margin-top: 0.5rem; }
+    li { position: relative; padding-left: 1.4rem; margin-bottom: 0.5rem; color: var(--text-muted); font-size: 0.95rem; }
+    li::before {
+      content: "•";
+      position: absolute;
+      left: 0.4rem;
+      color: var(--accent);
+      font-weight: bold;
+    }
+  </style>
+</head>
+<body>
+  <div class="slide-container">
+
+    <!-- COVER -->
+    <div class="slide slide-cover">
+      <span class="tag tag-blue" style="margin-bottom: 1.25rem;">Python Masterclass • Week 5</span>
+      <h1>Algorithmic Puzzles, Recursion &amp; Heuristics</h1>
+      <p style="font-size: 1.2rem; color: #334155; max-width: 680px; margin: 0 auto 2rem auto;">
+        Master the foundations of computational problem solving: <strong>Recursive Backtracking</strong>, call stacks, 2D matrix navigation, and <strong>Rule-Based Game AI</strong>.
+      </p>
+
+      <div style="display: inline-flex; gap: 1.5rem; justify-content: center; flex-wrap: wrap;">
+        <span style="font-size: 0.95rem; color: var(--text-muted); background: #f1f5f9; padding: 0.4rem 1rem; border-radius: 8px; border: 1px solid var(--border);">
+          🎯 <strong>Students:</strong> William &amp; Lucy
+        </span>
+        <span style="font-size: 0.95rem; color: var(--text-muted); background: #f1f5f9; padding: 0.4rem 1rem; border-radius: 8px; border: 1px solid var(--border);">
+          ⚡ <strong>Focus:</strong> DFS Maze Solving &amp; Board Game Win Scanners
+        </span>
+      </div>
+    </div>
+
+    <!-- RECAP 1 -->
+    <div class="slide">
+      <div class="slide-header">
+        <span class="tag tag-amber">Interactive Diagnostic</span>
+        <span style="color: var(--text-muted); font-size: 0.85rem;">Week 4 Recap: Encapsulation &amp; Assertions</span>
+      </div>
+      <h2>Warm-Up: Guardrail Invariants</h2>
+      <p>Why do we wrap state inside methods rather than modifying raw variables directly?</p>
+
+      <div class="grid-2">
+        <div class="card" style="border-top: 3px solid var(--accent-rose);">
+          <h3 style="color: var(--accent-rose);">The Vulnerability</h3>
+          <pre>class Character:
+    def __init__(self, hp):
+        self.hp = hp
+
+c = Character(100)
+# Direct modification has no guardrails:
+c.hp -= 200 # -100 HP! Game rules broken!</pre>
+        </div>
+        <div class="card" style="border-top: 3px solid var(--accent-green);">
+          <h3 style="color: var(--accent-green);">The Guarded Invariant</h3>
+          <pre>def take_damage(self, amount: int) -> None:
+    self.hp = max(0, self.hp - amount)
+
+# Automated unit assertion:
+c.take_damage(200)
+assert c.hp == 0, "HP must never be negative!"</pre>
+          <p style="font-size: 0.85rem;">Guarantees that state remains valid regardless of edge cases.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- PUZZLE 1: TOWERS OF HANOI -->
+    <div class="slide">
+      <div class="slide-header">
+        <span class="tag tag-purple">Algorithmic Puzzle • 1</span>
+        <span style="color: var(--text-muted); font-size: 0.85rem;">The Power of Recursion</span>
+      </div>
+      <h2>The Towers of Hanoi: Divide and Conquer</h2>
+      <p>Move $N$ disks from <strong>Peg A</strong> to <strong>Peg C</strong> using <strong>Peg B</strong> as auxiliary. Rule: You can never place a larger disk on top of a smaller one.</p>
+
+      <div class="card">
+        <pre>def hanoi(n: int, source: str, target: str, auxiliary: str):
+    if n == 1:
+        print(f"Move disk 1 from {source} -> {target}")
+        return
+    # 1. Move n-1 disks from Source to Auxiliary
+    hanoi(n - 1, source, auxiliary, target)
+    # 2. Move largest disk from Source to Target
+    print(f"Move disk {n} from {source} -> {target}")
+    # 3. Move n-1 disks from Auxiliary to Target
+    hanoi(n - 1, auxiliary, target, source)</pre>
+      </div>
+      <p style="margin-top: 0.75rem;">Solving $N$ reduces down to solving $N-1$. For 3 disks, it completes in exactly $2^3 - 1 = 7$ moves!</p>
+    </div>
+
+    <!-- PUZZLE 2: DFS MAZE SOLVING -->
+    <div class="slide">
+      <div class="slide-header">
+        <span class="tag tag-blue">Algorithmic Puzzle • 2</span>
+        <span style="color: var(--text-muted); font-size: 0.85rem;">Matrix Navigation</span>
+      </div>
+      <h2>Maze Solving with Backtracking (DFS)</h2>
+      <p>How does a robot explore a 2D labyrinth to find the exit without getting stuck in infinite loops?</p>
+
+      <div class="grid-2">
+        <div class="card" style="border-top: 3px solid var(--accent);">
+          <h3>The 4 Directions &amp; Boundaries</h3>
+          <p>From tile <code>(r, c)</code>, try exploring:</p>
+          <pre>directions = [
+    (-1,  0),  # UP
+    ( 1,  0),  # DOWN
+    ( 0, -1),  # LEFT
+    ( 0,  1)   # RIGHT
+]</pre>
+          <p style="font-size: 0.85rem;">Check if <code>0 <= r < rows</code> and <code>0 <= c < cols</code>.</p>
+        </div>
+        <div class="card" style="border-top: 3px solid var(--accent-purple);">
+          <h3>The Visited "Breadcrumb" Set</h3>
+          <p>Track explored tiles in a set to avoid walking in circles:</p>
+          <pre>visited = set()
+# If tile is a wall (1) or visited:
+if (r, c) in visited or maze[r][c] == 1:
+    return False
+
+visited.add((r, c)) # Drop breadcrumb!</pre>
+          <p style="font-size: 0.85rem;">If a path hits a dead end, backtrack and try the next direction.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- PUZZLE 3: GAME HEURISTICS -->
+    <div class="slide">
+      <div class="slide-header">
+        <span class="tag tag-green">Game Intelligence</span>
+        <span style="color: var(--text-muted); font-size: 0.85rem;">Rule-Based AI</span>
+      </div>
+      <h2>2D Board Scanning: The Win Inspector</h2>
+      <p>In grid games like Tic-Tac-Toe, Connect-4, or Gomoku, how does code verify 3-in-a-row across rows, columns, and diagonals?</p>
+
+      <div class="card">
+        <pre># Board represented as a 3x3 array (0 = Empty, 1 = William, 2 = AI)
+board = np.zeros((3, 3), dtype=int)
+
+# Check all 3 rows and columns:
+for i in range(3):
+    if np.all(board[i, :] == 1) or np.all(board[:, i] == 1):
+        return "William Wins!"
+
+# Check both diagonals with np.diag():
+if np.all(np.diag(board) == 1) or np.all(np.diag(np.fliplr(board)) == 1):
+    return "William Wins!"</pre>
+      </div>
+      <p style="margin-top: 0.75rem;">Vectorized slices make geometric pattern matching concise and readable.</p>
+    </div>
+
+    <!-- THE CAPSTONE LABS -->
+    <div class="slide">
+      <div class="slide-header">
+        <span class="tag tag-blue">Hands-on Lab</span>
+        <span style="color: var(--text-muted); font-size: 0.85rem;">Google Colab Missions</span>
+      </div>
+      <h2>Today's 1-Hour Coding Missions</h2>
+
+      <div class="grid-2">
+        <div class="card" style="border-top: 3px solid var(--accent-green);">
+          <h3 style="color: var(--accent-green);">Mission 1: The Recursive Maze Runner</h3>
+          <ul>
+            <li>Build a recursive DFS solver that navigates a 2D matrix maze.</li>
+            <li>Plot the maze and the successful escape path using <code>plt.imshow()</code>.</li>
+            <li>Print total recursion steps and breadcrumbs dropped.</li>
+          </ul>
+        </div>
+        <div class="card" style="border-top: 3px solid var(--accent-purple);">
+          <h3 style="color: var(--accent-purple);">Mission 2: Smart Tic-Tac-Toe AI</h3>
+          <ul>
+            <li>Build a <code>TicTacToe</code> class with clean turn management.</li>
+            <li>Implement an AI opponent using a rule-based heuristic: Win if possible, Block the human's winning move, or pick Center.</li>
+            <li>Play an interactive match inside Google Colab!</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</body>
+</html>

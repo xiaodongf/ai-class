@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Python Masterclass: 5-Week Comprehensive Curriculum Review</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --card-bg: #ffffff;
+      --accent: #0284c7;
+      --accent-purple: #6366f1;
+      --accent-green: #059669;
+      --accent-rose: #e11d48;
+      --accent-amber: #d97706;
+      --text: #0f172a;
+      --text-muted: #475569;
+      --border: #e2e8f0;
+      --code-bg: #f1f5f9;
+      --code-border: #cbd5e1;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding: 2.5rem 1.5rem;
+    }
+
+    .deck-container {
+      max-width: 980px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 2.5rem;
+    }
+
+    .slide {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 2.5rem;
+      box-shadow: 0 4px 20px -2px rgba(0, 0, 0, 0.05);
+    }
+
+    .slide-cover {
+      padding: 4rem 2.5rem;
+      text-align: center;
+      background: radial-gradient(circle at top right, rgba(2, 132, 199, 0.08), transparent 45%),
+                  radial-gradient(circle at bottom left, rgba(99, 102, 241, 0.08), transparent 45%),
+                  #ffffff;
+      border: 2px solid #e0f2fe;
+    }
+
+    .slide-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1.5rem;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 0.75rem;
+    }
+
+    .tag {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      padding: 0.35rem 0.85rem;
+      border-radius: 9999px;
+      font-weight: 700;
+      display: inline-block;
+    }
+
+    .tag-blue { background: #e0f2fe; color: var(--accent); }
+    .tag-amber { background: #fef3c7; color: var(--accent-amber); }
+    .tag-purple { background: #ede9fe; color: var(--accent-purple); }
+    .tag-green { background: #dcfce7; color: var(--accent-green); }
+    .tag-rose { background: #ffe4e6; color: var(--accent-rose); }
+
+    h1 { font-size: 2.4rem; font-weight: 800; color: var(--text); margin-bottom: 0.75rem; letter-spacing: -0.02em; }
+    h2 { font-size: 1.6rem; font-weight: 700; color: var(--text); letter-spacing: -0.01em; }
+    h3 { font-size: 1.15rem; color: var(--accent); margin-bottom: 0.5rem; }
+    p { color: var(--text-muted); margin-bottom: 1rem; font-size: 1rem; }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.25rem;
+      margin-top: 1rem;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1rem;
+      margin-top: 1rem;
+    }
+
+    .card {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.25rem;
+    }
+
+    pre {
+      background: var(--code-bg);
+      border: 1px solid var(--code-border);
+      border-radius: 8px;
+      padding: 0.9rem;
+      overflow-x: auto;
+      font-family: "JetBrains Mono", Consolas, Menlo, monospace;
+      font-size: 0.83rem;
+      color: #1e293b;
+      margin: 0.65rem 0;
+      line-height: 1.45;
+    }
+
+    code {
+      font-family: "JetBrains Mono", Consolas, monospace;
+      color: #0369a1;
+      background: #e0f2fe;
+      padding: 0.15rem 0.35rem;
+      border-radius: 4px;
+      font-size: 0.9em;
+    }
+
+    ul { list-style: none; margin-top: 0.5rem; }
+    li { position: relative; padding-left: 1.3rem; margin-bottom: 0.45rem; color: var(--text-muted); font-size: 0.92rem; }
+    li::before {
+      content: "•";
+      position: absolute;
+      left: 0.35rem;
+      color: var(--accent);
+      font-weight: bold;
+    }
+
+    .timeline-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 1rem;
+      font-size: 0.9rem;
+    }
+    .timeline-table th, .timeline-table td {
+      border: 1px solid var(--border);
+      padding: 0.75rem 1rem;
+      text-align: left;
+    }
+    .timeline-table th {
+      background: #f1f5f9;
+      font-weight: 700;
+      color: var(--text);
+    }
+  </style>
+</head>
+<body>
+  <div class="deck-container">
+
+    <!-- COVER -->
+    <div class="slide slide-cover">
+      <span class="tag tag-blue" style="margin-bottom: 1.25rem;">Curriculum Milestone Review</span>
+      <h1>5-Week Python Masterclass Summary</h1>
+      <p style="font-size: 1.2rem; color: #334155; max-width: 720px; margin: 0 auto 2rem auto;">
+        From Core Syntax to Recursive Algorithms &amp; Rule-Based AI: A Complete Technical Roadmap for William &amp; Lucy.
+      </p>
+      <div style="display: inline-flex; gap: 1.25rem; justify-content: center; flex-wrap: wrap;">
+        <span style="font-size: 0.95rem; color: var(--text-muted); background: #f1f5f9; padding: 0.4rem 1rem; border-radius: 8px; border: 1px solid var(--border);">
+          🎯 <strong>Focus:</strong> Data Structures • NumPy • OOP • Recursion • Game AI
+        </span>
+        <span style="font-size: 0.95rem; color: var(--text-muted); background: #f1f5f9; padding: 0.4rem 1rem; border-radius: 8px; border: 1px solid var(--border);">
+          ⏱️ <strong>Span:</strong> Weeks 1 through 5
+        </span>
+      </div>
+    </div>
+
+    <!-- CURRICULUM TIMELINE SUMMARY -->
+    <div class="slide">
+      <div class="slide-header">
+        <span class="tag tag-purple">High-Level Roadmap</span>
+        <span style="color: var(--text-muted); font-size: 0.85rem;">Evolution of Concepts</span>
+      </div>
+      <h2>The 5-Week Learning Arc</h2>
+      <p>How our engineering toolset layered together week after week:</p>
+
+      <table class="timeline-table">
+        <thead>
+          <tr>
+            <th>Week</th>
+            <th>Primary Pillar</th>
+            <th>Core Concepts Mastered</th>
+            <th>Deliverable / Capstone</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Week 1</strong></td>
+            <td>Python Basics &amp; Control Flow</td>
+            <td>Data types, conditionals, while/for loops, index slicing (<code>log[-3:]</code>)</td>
+            <td>Console Mini-Adventure Engine</td>
+          </tr>
+          <tr>
+            <td><strong>Week 2</strong></td>
+            <td>Data Structures &amp; Manipulation</td>
+            <td>Lists, Dicts, Sets, List Comprehensions, <code>dict.get()</code> lookups</td>
+            <td>Inventory &amp; Market Transaction System</td>
+          </tr>
+          <tr>
+            <td><strong>Week 3</strong></td>
+            <td>Scientific Python &amp; Telemetry</td>
+            <td>NumPy vectorization, 2D arrays, boolean masking, <code>np.clip()</code>, Matplotlib</td>
+            <td>Automated Match Telemetry Dashboard</td>
+          </tr>
+          <tr>
+            <td><strong>Week 4</strong></td>
+            <td>Object-Oriented Architecture</td>
+            <td>Classes, methods, invariants, inheritance, <code>super()</code>, unit assertions</td>
+            <td>Battle Arena Simulator (Fighter / Warrior / Mage)</td>
+          </tr>
+          <tr>
+            <td><strong>Week 5</strong></td>
+            <td>Algorithmic Puzzles &amp; Heuristics</td>
+            <td>Recursion, call stacks, DFS backtracking, rule-based Game AI</td>
+            <td>Towers of Hanoi, Maze Runner &amp; Tic-Tac-Toe AI</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- WEEKS 1 & 2 DEEP DIVE -->
+    <div class="slide">
+      <div class="slide-header">
+        <span class="tag tag-blue">Weeks 1 &amp; 2 Recap</span>
+        <span style="color: var(--text-muted); font-size: 0.85rem;">Python Core Fundamentals</span>
+      </div>
+      <h2>Pillar 1: Data Structures &amp; Clean Slicing</h2>
+      <p>Writing expressive, pythonic code without redundant nested loops:</p>
+
+      <div class="grid-2">
+        <div class="card" style="border-top: 3px solid var(--accent);">
+          <h3>Negative Slicing &amp; Sets</h3>
+          <p>Instant tail extraction without measuring <code>len()</code>:</p>
+          <pre># Last 3 rounds:
+recent = combat_log[-3:]
+
+# O(1) membership lookups:
+visited = set()
+visited.add((r, c))
+if (r, c) in visited:
+    # Never visit twice!</pre>
+        </div>
+
+        <div class="card" style="border-top: 3px solid var(--accent-purple);">
+          <h3>Comprehensions &amp; Safe Dicts</h3>
+          <p>Transforming and querying data safely:</p>
+          <pre># Filter levels in one line:
+veterans = [x for x in levels if x >= 20]
+
+# Safe access (prevents KeyError):
+gold = player.get("gold", 0)</pre>
+        </div>
+      </div>
+    </div>
+
+    <!-- WEEK 3 DEEP DIVE -->
+    <div class="slide">
+      <div class="slide-header">
+        <span class="tag tag-amber">Week 3 Recap</span>
+        <span style="color: var(--text-muted); font-size: 0.85rem;">NumPy &amp; Matplotlib</span>
+      </div>
+      <h2>Pillar 2: Vectorized Math &amp; Visualization</h2>
+      <p>Moving from slow single-item loops to vectorized C-speed array operations:</p>
+
+      <div class="grid-2">
+        <div class="card" style="border-top: 3px solid var(--accent-amber);">
+          <h3>NumPy Vectorization &amp; Clamping</h3>
+          <p>Broadcasting operations across arrays instantaneously:</p>
+          <pre>import numpy as np
+
+# Double damage and add bonus in one step:
+boosted = 2 * base_dmg + 5
+
+# Boolean Masking:
+survivors = hp_arr[hp_arr > 0]
+
+# Value Clamping:
+safe_hp = np.clip(raw_hp, 0, 100)</pre>
+        </div>
+
+        <div class="card" style="border-top: 3px solid var(--accent-green);">
+          <h3>Matplotlib Telemetry Dashboards</h3>
+          <p>Plotting curves and calculating delta spikes:</p>
+          <pre>import matplotlib.pyplot as plt
+
+# Compute round-by-round damage absorbed:
+dmg_taken = np.maximum(0, -np.diff(hp_history))
+
+# Multi-panel visualization:
+fig, axes = plt.subplots(1, 2, figsize=(12, 4))
+axes[0].plot(rounds, hp_history, marker='o')
+axes[1].bar(rounds[1:], dmg_taken)</pre>
+        </div>
+      </div>
+    </div>
+
+    <!-- WEEK 4 DEEP DIVE -->
+    <div class="slide">
+      <div class="slide-header">
+        <span class="tag tag-green">Week 4 Recap</span>
+        <span style="color: var(--text-muted); font-size: 0.85rem;">Object-Oriented Programming</span>
+      </div>
+      <h2>Pillar 3: Classes, Invariants &amp; Inheritance</h2>
+      <p>Encapsulating state inside guarded objects and building robust hierarchies:</p>
+
+      <div class="grid-2">
+        <div class="card" style="border-top: 3px solid var(--accent-green);">
+          <h3>Encapsulation &amp; Invariants</h3>
+          <p>Never let outside code mutate state into illegal states:</p>
+          <pre>class Fighter:
+    def __init__(self, name: str, hp: int):
+        self.name = name
+        self.hp = hp
+
+    def take_damage(self, amount: int) -> None:
+        # Guardrail: HP can never drop below 0
+        self.hp = max(0, self.hp - amount)</pre>
+        </div>
+
+        <div class="card" style="border-top: 3px solid var(--accent-purple);">
+          <h3>Inheritance &amp; <code>super()</code></h3>
+          <p>Extending base behavior without rewriting constructors:</p>
+          <pre>class Warrior(Fighter):
+    def __init__(self, name: str, hp: int, shield: int = 30):
+        super().__init__(name, hp)
+        self.shield = shield
+
+    def take_damage(self, amount: int) -> None:
+        blocked = min(self.shield, amount)
+        self.shield -= blocked
+        super().take_damage(amount - blocked)</pre>
+        </div>
+      </div>
+    </div>
+
+    <!-- WEEK 5 DEEP DIVE -->
+    <div class="slide">
+      <div class="slide-header">
+        <span class="tag tag-rose">Week 5 Recap</span>
+        <span style="color: var(--text-muted); font-size: 0.85rem;">Puzzles &amp; Game Intelligence</span>
+      </div>
+      <h2>Pillar 4: Recursion, Backtracking &amp; Game Heuristics</h2>
+      <p>Solving complex challenges by breaking them into recursive subproblems and rules:</p>
+
+      <div class="grid-3">
+        <div class="card" style="border-top: 3px solid var(--accent-purple);">
+          <h3>Towers of Hanoi</h3>
+          <p><strong>Divide &amp; Conquer:</strong></p>
+          <ul>
+            <li>Move $N-1$ disks to Aux</li>
+            <li>Move largest disk to Target</li>
+            <li>Move $N-1$ disks to Target</li>
+            <li>$2^N - 1$ optimal moves</li>
+          </ul>
+        </div>
+
+        <div class="card" style="border-top: 3px solid var(--accent);">
+          <h3>DFS Maze Backtracking</h3>
+          <p><strong>Exhaustive Exploration:</strong></p>
+          <ul>
+            <li>Step forward: <code>visited.add()</code></li>
+            <li>Try 4 neighbors (D, R, U, L)</li>
+            <li>Hit a dead end? <code>path.pop()</code></li>
+            <li>Backtrack along call stack</li>
+          </ul>
+        </div>
+
+        <div class="card" style="border-top: 3px solid var(--accent-green);">
+          <h3>Rule-Based Game AI</h3>
+          <p><strong>Prioritized Decisions:</strong></p>
+          <ul>
+            <li><strong>Rule 1:</strong> Immediate Win</li>
+            <li><strong>Rule 2:</strong> Emergency Block</li>
+            <li><strong>Rule 3:</strong> Claim Center <code>(1, 1)</code></li>
+            <li><strong>Rule 4:</strong> Open Slot Fallback</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- LOOKING FORWARD TO ML -->
+    <div class="slide">
+      <div class="slide-header">
+        <span class="tag tag-blue">What Comes Next</span>
+        <span style="color: var(--text-muted); font-size: 0.85rem;">Bridging Code into Machine Learning</span>
+      </div>
+      <h2>The Machine Learning Frontier Ahead</h2>
+      <p>Everything built over the last 5 weeks directly maps into the machine learning engineering pipeline:</p>
+
+      <div class="grid-2">
+        <div class="card" style="border-top: 3px solid var(--accent-purple);">
+          <h3 style="color: var(--accent-purple);">What We Built (Foundation)</h3>
+          <ul>
+            <li><strong>Game Simulators &amp; Loops:</strong> Generates battle telemetry datasets.</li>
+            <li><strong>2D NumPy Matrices:</strong> Represents Feature Matrices ($X$) and Grids.</li>
+            <li><strong>Matplotlib Visualizations:</strong> Plots model decision curves and loss degradation.</li>
+            <li><strong>Object-Oriented Encapsulation:</strong> Manages state and hyperparameters cleanly.</li>
+          </ul>
+        </div>
+
+        <div class="card" style="border-top: 3px solid var(--accent-green);">
+          <h3 style="color: var(--accent-green);">What Comes Next in ML</h3>
+          <ul>
+            <li><strong>Feature Engineering:</strong> Extracting fighter stats as matrix vectors $X$.</li>
+            <li><strong>Train / Test Splits:</strong> Locking away test matches to test generalization.</li>
+            <li><strong>Decision Tree Classifiers:</strong> Letting the algorithm discover the winning strategy from 500 combat logs.</li>
+            <li><strong>Evaluation &amp; Accuracy:</strong> Measuring confusion matrices and prediction accuracy.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</body>
+</html>

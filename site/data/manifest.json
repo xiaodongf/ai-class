@@ -1,0 +1,291 @@
+{
+  "schema_version": 1,
+  "synced_at": "2026-12-07T04:11:10Z",
+  "site": {
+    "title": "Chat-GP-Teen · AI/ML Class",
+    "tagline": "Hands-on AI & Machine Learning with Xiaodong & William",
+    "default_theme": "light",
+    "colab_links_enabled": true
+  },
+  "stats": {
+    "lessons": 8,
+    "decks": 8,
+    "notebooks": 9
+  },
+  "lessons": [
+    {
+      "id": "01",
+      "number": 1,
+      "title": "Python Foundations: Core I/O & Data Structures",
+      "description": "Master Google Colab, input/output logic, variables, and core Python collections including lists and dictionaries.",
+      "date": null,
+      "decks": [
+        {
+          "id": "python-foundations-week-1-data-structures",
+          "title": "Python Foundations: Core I/O & Data Structures",
+          "summary": "Master Google Colab, input/output logic, variables, and essential Python collections including lists, arrays, and dictionaries.",
+          "filename": "python-foundations-week-1-data-structures/index.html",
+          "url": "/content/decks/python-foundations-week-1-data-structures/index.html",
+          "multi_file": true,
+          "modified_time": "2026-08-30T21:31:01.215Z",
+          "size": 3464621
+        }
+      ],
+      "notebooks": [
+        {
+          "id": "chap1",
+          "title": "Week 1 Companion Lab: Foundations & Data Structures",
+          "summary": "Practice f-strings, variables, types, conditionals, and core Python data structures step by step in Colab.",
+          "filename": "chap1.ipynb",
+          "preview_url": null,
+          "download_url": null,
+          "colab_url": "https://colab.research.google.com/drive/1nne08GJsjaXuIKPu0ozgy59pwDCzETUP",
+          "github_url": null,
+          "modified_time": "2026-09-06T21:54:34.913Z",
+          "size": 26298
+        }
+      ]
+    },
+    {
+      "id": "02",
+      "number": 2,
+      "title": "Data Structures in Action: Slicing, Loops & Dictionaries",
+      "description": "Move from static variables to dynamic list slicing, iteration loops, and nested game data structures.",
+      "date": null,
+      "decks": [
+        {
+          "id": "python-masterclass-week-2",
+          "title": "Data Structures in Action: Slicing, Loops & Dictionaries",
+          "summary": "Level up from static variables to dynamic list slicing, iteration loops, dictionaries, and nested game architectures.",
+          "filename": "python-masterclass-week-2/index.html",
+          "url": "/content/decks/python-masterclass-week-2/index.html",
+          "multi_file": true,
+          "modified_time": "2026-09-20T18:26:40.934Z",
+          "size": 1115048
+        }
+      ],
+      "notebooks": [
+        {
+          "id": "week2",
+          "title": "Week 2 Quests: Slicing, Dictionaries & Nested Systems",
+          "summary": "Tackle 3 interactive coding quests and a bonus boss challenge using list slicing, dictionaries, and loops.",
+          "filename": "week2.ipynb",
+          "preview_url": null,
+          "download_url": null,
+          "colab_url": "https://colab.research.google.com/drive/1JOZNgLovfHezi5vw024rK8QlHuUo-NQ7",
+          "github_url": null,
+          "modified_time": "2026-09-13T21:26:34.020Z",
+          "size": 12529
+        }
+      ]
+    },
+    {
+      "id": "03",
+      "number": 3,
+      "title": "Data as Numbers & Visual Intuition (NumPy & Matplotlib)",
+      "description": "Explore how AI represents everything as numbers using NumPy vector math, 2D grids, and Matplotlib plots.",
+      "date": null,
+      "decks": [
+        {
+          "id": "week3-final",
+          "title": "Data as Numbers & Visual Intuition (NumPy & Matplotlib)",
+          "summary": "Explore AI vector math, 2D computer-vision pixel grids, and data visualization with NumPy and Matplotlib.",
+          "filename": "week3-final.html",
+          "url": "/content/decks/week3-final.html",
+          "multi_file": false,
+          "modified_time": "2026-09-20T19:28:43.996Z",
+          "size": 18611
+        }
+      ],
+      "notebooks": [
+        {
+          "id": "week3-final",
+          "title": "Week 3 Lab: NumPy Arrays & Matplotlib Visualization",
+          "summary": "Hands-on exercises converting game data into NumPy tensors, slicing 2D grids, and plotting visual trends.",
+          "filename": "week3-final.ipynb",
+          "preview_url": null,
+          "download_url": null,
+          "colab_url": "https://colab.research.google.com/drive/1S1e0zr-kRw6uCHcysL6CQncbc_6lQdcO",
+          "github_url": null,
+          "modified_time": "2026-09-27T20:44:32.694Z",
+          "size": 176009
+        }
+      ]
+    },
+    {
+      "id": "homework-01-03",
+      "number": null,
+      "title": "Weeks 1–3 Mastery Homework",
+      "description": "Cumulative coding homework reinforcing Python foundations, slicing, dictionaries, and NumPy array math.",
+      "date": null,
+      "decks": [],
+      "notebooks": [
+        {
+          "id": "homework1-3",
+          "title": "3-Week Mastery Homework: Foundations to AI Numbers",
+          "summary": "Cumulative practice spanning Week 1–3 topics: functions, conditionals, slicing, nested dictionaries, and NumPy math.",
+          "filename": "homework1-3.ipynb",
+          "preview_url": null,
+          "download_url": null,
+          "colab_url": "https://colab.research.google.com/drive/1X9ARAHWkj89vDJ0qdc6Lk2iEKHQ3wCYS",
+          "github_url": null,
+          "modified_time": "2026-09-20T21:18:13.788Z",
+          "size": 13710
+        }
+      ]
+    },
+    {
+      "id": "04",
+      "number": 4,
+      "title": "Software Engineering Deep Dive & OOP",
+      "description": "Level up from loose scripts to object-oriented classes, defensive guardrails, unit tests, and recursion.",
+      "date": null,
+      "decks": [
+        {
+          "id": "week4-final",
+          "title": "Software Engineering Deep Dive & Object-Oriented Programming",
+          "summary": "Transition from standalone scripts to classes (OOP), defensive engineering guardrails, testing, and recursion.",
+          "filename": "week4-final.html",
+          "url": "/content/decks/week4-final.html",
+          "multi_file": false,
+          "modified_time": "2026-09-21T01:06:29.947Z",
+          "size": 18982
+        }
+      ],
+      "notebooks": [
+        {
+          "id": "week4-final",
+          "title": "Week 4 Lab: Classes, Defensive Engineering & Recursion",
+          "summary": "Build real Python classes with invariants, write diagnostic tests, and implement recursive functions.",
+          "filename": "week4-final.ipynb",
+          "preview_url": null,
+          "download_url": null,
+          "colab_url": "https://colab.research.google.com/drive/13v2Byzz3u1oS41_KlBZDnp4x5v7Z-a9T",
+          "github_url": null,
+          "modified_time": "2026-09-27T22:06:05.934Z",
+          "size": 18725
+        }
+      ]
+    },
+    {
+      "id": "05",
+      "number": 5,
+      "title": "Algorithmic Puzzles, Recursion & Tic-Tac-Toe AI",
+      "description": "Apply recursive backtracking, 2D board inspection, and rule-based heuristics to build a smart Tic-Tac-Toe AI engine.",
+      "date": null,
+      "decks": [
+        {
+          "id": "week4-5",
+          "title": "Algorithmic Puzzles, Recursion & Game Heuristics",
+          "summary": "Master recursive backtracking, call stacks, 2D board scanning, and rule-based game AI heuristics.",
+          "filename": "week4-5.html",
+          "url": "/content/decks/week4-5.html",
+          "multi_file": false,
+          "modified_time": "2026-10-11T19:16:03.395Z",
+          "size": 11217
+        }
+      ],
+      "notebooks": [
+        {
+          "id": "week5-tictactoe-student-v3",
+          "title": "Week 5 Capstone: Build a Smart Tic-Tac-Toe AI Engine",
+          "summary": "Combine NumPy board scanning, OOP game state guardrails, and rule-based heuristics into a playable Tic-Tac-Toe AI.",
+          "filename": "week5_tictactoe_student_v3.ipynb",
+          "preview_url": null,
+          "download_url": null,
+          "colab_url": "https://colab.research.google.com/drive/1MjMDyeEcZSgzTgbyNxsBQ8YKGAZjMm28",
+          "github_url": null,
+          "modified_time": "2026-10-18T22:55:18.289Z",
+          "size": 18031
+        },
+        {
+          "id": "week-5-algorithmic-puzzles",
+          "title": "Week 5 Lab: Algorithmic Puzzles & Recursive Backtracking",
+          "summary": "Solve classic recursive puzzles including Towers of Hanoi and depth-first maze backtracking.",
+          "filename": "week_5_algorithmic_puzzles.ipynb",
+          "preview_url": null,
+          "download_url": null,
+          "colab_url": "https://colab.research.google.com/drive/1Fe14k36PF3YDKaPyc-kOws6rkUYB3PJH",
+          "github_url": null,
+          "modified_time": "2026-10-11T19:44:42.597Z",
+          "size": 14000
+        }
+      ]
+    },
+    {
+      "id": "review-01-05",
+      "number": null,
+      "title": "Weeks 1–5 Curriculum Review & 20-Question Challenge",
+      "description": "Review all five pillars of the Python Masterclass and test mastery with a 20-question Python and Game AI challenge.",
+      "date": null,
+      "decks": [
+        {
+          "id": "followup-test",
+          "title": "20-Question Python & Game AI Challenge",
+          "summary": "A 20-question assessment testing slicing edge cases, 2D NumPy grids, OOP state bugs, recursion, and Tic-Tac-Toe AI heuristics.",
+          "filename": "followup-test.html",
+          "url": "/content/decks/followup-test.html",
+          "multi_file": false,
+          "modified_time": "2026-11-29T21:06:09.160Z",
+          "size": 17914
+        },
+        {
+          "id": "week1-5",
+          "title": "5-Week Python Masterclass Curriculum Review",
+          "summary": "Complete visual roadmap connecting Python syntax, data structures, NumPy vectorization, OOP invariants, and game AI.",
+          "filename": "week1-5.html",
+          "url": "/content/decks/week1-5.html",
+          "multi_file": false,
+          "modified_time": "2026-10-18T19:06:56.863Z",
+          "size": 15332
+        }
+      ],
+      "notebooks": []
+    },
+    {
+      "id": "06",
+      "number": 6,
+      "title": "Machine Learning Foundations & Linear Regression",
+      "description": "Learn how models discover patterns from data, fit y = mx + b interactively, and train your first scikit-learn Linear Regression model.",
+      "date": null,
+      "decks": [
+        {
+          "id": "ml-linear-regression-8th-grade-v2",
+          "title": "Machine Learning & Linear Regression",
+          "summary": "Discover how machines learn from data rather than hand-coded rules and build your first scikit-learn Linear Regression model using y = mx + b.",
+          "filename": "ml_linear_regression_8th_grade-v2.html",
+          "url": "/content/decks/ml_linear_regression_8th_grade-v2.html",
+          "multi_file": false,
+          "modified_time": "2026-12-06T20:57:10.828Z",
+          "size": 61741
+        }
+      ],
+      "notebooks": [
+        {
+          "id": "linear-regression-lab-v2",
+          "title": "Linear Regression Playground: Interactive ML Lab",
+          "summary": "Drag weight and bias sliders to fit a line by hand, visualize residuals and MSE, and watch gradient descent find the best fit.",
+          "filename": "linear_regression_lab-v2.ipynb",
+          "preview_url": null,
+          "download_url": null,
+          "colab_url": "https://colab.research.google.com/drive/1Bl3yoKycws3GcWkGbPxVBdDOwJtTGy9f",
+          "github_url": null,
+          "modified_time": "2026-12-06T20:06:57.631Z",
+          "size": 26728
+        },
+        {
+          "id": "ml-fundamentals-8th-grade",
+          "title": "Machine Learning Foundations & scikit-learn Lab",
+          "summary": "Compare traditional rule-based coding with ML, train a scikit-learn model on real data, and make interactive predictions.",
+          "filename": "ml_fundamentals_8th_grade.ipynb",
+          "preview_url": null,
+          "download_url": null,
+          "colab_url": "https://colab.research.google.com/drive/1poZhI4HcTbBy03GSttC1KWs1MWI3d4fh",
+          "github_url": null,
+          "modified_time": "2026-12-06T23:09:17.843Z",
+          "size": 448146
+        }
+      ]
+    }
+  ]
+}

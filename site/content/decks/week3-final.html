@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Week 3: Data as Numbers & Visual Intuition (NumPy & Matplotlib)</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --card-bg: #ffffff;
+      --accent: #0284c7;
+      --accent-purple: #6366f1;
+      --accent-green: #059669;
+      --accent-rose: #e11d48;
+      --accent-amber: #d97706;
+      --text: #0f172a;
+      --text-muted: #475569;
+      --border: #e2e8f0;
+      --code-bg: #f1f5f9;
+      --code-border: #cbd5e1;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding: 2.5rem 1.5rem;
+    }
+
+    .slide-container {
+      max-width: 960px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 2.5rem;
+    }
+
+    .slide {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 2.5rem;
+      box-shadow: 0 4px 20px -2px rgba(0, 0, 0, 0.05), 0 2px 6px -1px rgba(0, 0, 0, 0.03);
+    }
+
+    .slide-cover {
+      padding: 3.5rem 2.5rem;
+      text-align: center;
+      background: radial-gradient(circle at top right, rgba(2, 132, 199, 0.08), transparent 45%),
+                  radial-gradient(circle at bottom left, rgba(99, 102, 241, 0.08), transparent 45%),
+                  #ffffff;
+      border: 2px solid #e0f2fe;
+    }
+
+    .slide-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1.5rem;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 0.75rem;
+    }
+
+    .tag {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      padding: 0.35rem 0.85rem;
+      border-radius: 9999px;
+      font-weight: 700;
+      display: inline-block;
+    }
+
+    .tag-blue { background: #e0f2fe; color: var(--accent); }
+    .tag-amber { background: #fef3c7; color: var(--accent-amber); }
+    .tag-purple { background: #ede9fe; color: var(--accent-purple); }
+
+    h1 { font-size: 2.4rem; font-weight: 800; color: var(--text); margin-bottom: 0.75rem; letter-spacing: -0.02em; }
+    h2 { font-size: 1.6rem; font-weight: 700; color: var(--text); letter-spacing: -0.01em; }
+    h3 { font-size: 1.15rem; color: var(--accent); margin-bottom: 0.5rem; }
+    p { color: var(--text-muted); margin-bottom: 1rem; font-size: 1rem; }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.25rem;
+      margin-top: 1rem;
+    }
+
+    .card {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.25rem;
+    }
+
+    pre {
+      background: var(--code-bg);
+      border: 1px solid var(--code-border);
+      border-radius: 8px;
+      padding: 1rem;
+      overflow-x: auto;
+      font-family: "JetBrains Mono", Consolas, Menlo, monospace;
+      font-size: 0.85rem;
+      color: #1e293b;
+      margin: 0.75rem 0;
+      line-height: 1.45;
+    }
+
+    code {
+      font-family: "JetBrains Mono", Consolas, monospace;
+      color: #0369a1;
+      background: #e0f2fe;
+      padding: 0.15rem 0.35rem;
+      border-radius: 4px;
+      font-size: 0.9em;
+    }
+
+    .danger { color: var(--accent-rose); font-weight: 600; }
+    .success { color: var(--accent-green); font-weight: 600; }
+
+    ul { list-style: none; margin-top: 0.5rem; }
+    li { position: relative; padding-left: 1.4rem; margin-bottom: 0.5rem; color: var(--text-muted); font-size: 0.95rem; }
+    li::before {
+      content: "•";
+      position: absolute;
+      left: 0.4rem;
+      color: var(--accent);
+      font-weight: bold;
+    }
+  </style>
+</head>
+<body>
+  <div class="slide-container">
+
+    <!-- FRONT COVER PAGE -->
+    <div class="slide slide-cover">
+      <span class="tag tag-blue" style="margin-bottom: 1.25rem;">Python &amp; ML Masterclass • 8th Grade</span>
+      <h1>Data as Numbers &amp; Visual Intuition</h1>
+      <p style="font-size: 1.2rem; color: #334155; max-width: 650px; margin: 0 auto 2rem auto;">
+        Level up from static game inventories to AI vector math, computer vision pixel grids, and data trends with <strong>NumPy</strong> and <strong>Matplotlib</strong>.
+      </p>
+
+      <div style="display: inline-flex; gap: 1.5rem; justify-content: center; flex-wrap: wrap; margin-bottom: 2rem;">
+        <span style="font-size: 0.95rem; color: var(--text-muted); background: #f1f5f9; padding: 0.4rem 1rem; border-radius: 8px; border: 1px solid var(--border);">
+          🎯 <strong>Students:</strong> William &amp; Lucy
+        </span>
+        <span style="font-size: 0.95rem; color: var(--text-muted); background: #f1f5f9; padding: 0.4rem 1rem; border-radius: 8px; border: 1px solid var(--border);">
+          📅 <strong>Session:</strong> Week 3
+        </span>
+        <span style="font-size: 0.95rem; color: var(--text-muted); background: #f1f5f9; padding: 0.4rem 1rem; border-radius: 8px; border: 1px solid var(--border);">
+          ⚡ <strong>Focus:</strong> Arrays, Matrices &amp; Curves
+        </span>
+      </div>
+
+      <div style="max-width: 500px; margin: 0 auto; padding: 1rem 1.5rem; background: #e0f2fe; border-radius: 12px; border: 1px solid #bae6fd;">
+        <p style="margin: 0; color: #0369a1; font-weight: 600; font-size: 0.95rem;">
+          Today's Core Principle: <span style="color: #0f172a;">"In Machine Learning, everything is a number."</span>
+        </p>
+      </div>
+    </div>
+
+    <!-- RECAP SLIDE 1 (INTERACTIVE) -->
+    <div class="slide">
+      <div class="slide-header">
+        <span class="tag tag-amber">Interactive Recap • 1</span>
+        <span style="color: var(--text-muted); font-size: 0.85rem;">Try First: List Slicing</span>
+      </div>
+      <h2>Challenge 1: Predict the Slices</h2>
+      <p>Rule: <code>loot[start:stop:step]</code>. Start is inclusive; <strong>stop is strictly exclusive</strong>!</p>
+      
+      <div class="grid-2">
+        <div class="card" style="border-top: 3px solid var(--accent-amber);">
+          <h3 style="color: var(--accent-amber);">✍️ Try First (Write Down Answers)</h3>
+          <pre>loot = ["Sword", "Shield", "Bow", "Wand", "Ring"]
+nums = [10, 20, 30, 40, 50, 60]
+
+# What will these evaluate to?
+1. loot[0:2] = ???
+2. nums[::-1] = ???
+3. nums[-2:]  = ???</pre>
+          <p style="font-size: 0.85rem;">Discuss with your partner before running in Colab!</p>
+        </div>
+        <div class="card" style="border-top: 3px solid var(--accent-green);">
+          <h3 style="color: var(--accent-green);">✅ Revealed Solution</h3>
+          <pre># 1. Stops right before index 2
+['Sword', 'Shield']
+
+# 2. Negative step inverts list
+[60, 50, 40, 30, 20, 10]
+
+# 3. Counts backwards from tail
+[50, 60]</pre>
+          <p style="font-size: 0.85rem;">Remember: negative index <code>-1</code> is the last element.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- RECAP SLIDE 2 (INTERACTIVE) -->
+    <div class="slide">
+      <div class="slide-header">
+        <span class="tag tag-amber">Interactive Recap • 2</span>
+        <span style="color: var(--text-muted); font-size: 0.85rem;">Try First: Clean Loops</span>
+      </div>
+      <h2>Challenge 2: The <code>enumerate()</code> Upgrade</h2>
+      <p>Eliminate manual index counters like <code>i = 1</code> and <code>i += 1</code>.</p>
+
+      <div class="grid-2">
+        <div class="card" style="border-top: 3px solid var(--accent-rose);">
+          <h3 style="color: var(--accent-rose);">❌ The Bug-Prone Way</h3>
+          <pre>players = ["William", "Lucy", "Alex"]
+i = 1
+for p in players:
+    print(f"Rank #{i}: {p}")
+    i += 1  # Easy to forget or misplace!</pre>
+          <p style="font-size: 0.85rem;">How do we rewrite this in 2 lines using <code>enumerate</code>?</p>
+        </div>
+        <div class="card" style="border-top: 3px solid var(--accent-green);">
+          <h3 style="color: var(--accent-green);">✅ The Pythonic Solution</h3>
+          <pre>players = ["William", "Lucy", "Alex"]
+
+for rank, p in enumerate(players, start=1):
+    print(f"Rank #{rank}: {p}")</pre>
+          <p style="font-size: 0.85rem;"><code>enumerate()</code> yields both the counter and the element automatically!</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- RECAP SLIDE 3 (INTERACTIVE) -->
+    <div class="slide">
+      <div class="slide-header">
+        <span class="tag tag-amber">Interactive Recap • 3</span>
+        <span style="color: var(--text-muted); font-size: 0.85rem;">Try First: Nested State</span>
+      </div>
+      <h2>Challenge 3: Party AoE Damage</h2>
+      <p>Modifying dictionary state stored inside a list collection.</p>
+
+      <div class="grid-2">
+        <div class="card" style="border-top: 3px solid var(--accent-amber);">
+          <h3 style="color: var(--accent-amber);">✍️ Try First (Fill in the Blank)</h3>
+          <pre>party = [
+  {"name": "William", "hp": 80},
+  {"name": "Lucy",    "hp": 95}
+]
+
+# Dragon attacks for 25 damage!
+for hero in party:
+    # TODO: subtract 25 from hero's HP
+    ???</pre>
+        </div>
+        <div class="card" style="border-top: 3px solid var(--accent-green);">
+          <h3 style="color: var(--accent-green);">✅ Revealed Solution</h3>
+          <pre>for hero in party:
+    hero["hp"] -= 25
+    print(f"{hero['name']}: {hero['hp']} HP")
+
+# William has 55 HP left!
+# Lucy has 70 HP left!</pre>
+          <p style="font-size: 0.85rem;">Changes to <code>hero["hp"]</code> update the actual party roster directly.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- SLIDE 4: THE BRIDGE -->
+    <div class="slide">
+      <div class="slide-header">
+        <span class="tag tag-blue">Week 3 Kickoff</span>
+        <span style="color: var(--text-muted); font-size: 0.85rem;">Python &amp; ML Masterclass</span>
+      </div>
+      <h1>From Game Objects to Numerical Tensors</h1>
+      <p style="font-size: 1.1rem; color: #334155;">Transitioning from nested game dictionaries to mathematical vectors, matrices, and plots.</p>
+      
+      <div class="grid-2">
+        <div class="card" style="border-top: 3px solid var(--accent-rose);">
+          <h3 style="color: var(--accent-rose);">Last Week: Game Objects</h3>
+          <p>We manipulated nested inventory dictionaries and parsed strings:</p>
+          <pre>party = [
+  {"name": "William", "hp": 80},
+  {"name": "Lucy", "hp": 95}
+]</pre>
+          <p style="font-size: 0.85rem;">Great for logic and game rules, but slow for mathematical modeling.</p>
+        </div>
+        <div class="card" style="border-top: 3px solid var(--accent-green);">
+          <h3 style="color: var(--accent-green);">Today: AI Vectors &amp; Matrices</h3>
+          <p>We work with vectorized arrays that computers compute instantly:</p>
+          <pre>import numpy as np
+hp_tensor = np.array([80, 95])
+party_boost = hp_tensor * 1.5</pre>
+          <p style="font-size: 0.85rem;">The universal language of computer vision, generative AI, and neural nets.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- SLIDE 5: NUMPY & VECTORIZATION -->
+    <div class="slide">
+      <div class="slide-header">
+        <span class="tag tag-blue">NumPy Basics</span>
+        <span style="color: var(--text-muted); font-size: 0.85rem;">Concept 1</span>
+      </div>
+      <h2>Why NumPy? The Power of Vectorization</h2>
+      <p>NumPy computes arithmetic across entire datasets in parallel without slow <code>for</code> loops.</p>
+
+      <div class="grid-2">
+        <div class="card">
+          <h3 class="danger">Standard Python Lists</h3>
+          <pre>scores = [10, 20, 30]
+result = scores * 2
+
+# Output: [10, 20, 30, 10, 20, 30]
+# Python duplicated the list!</pre>
+          <ul>
+            <li>Requires manual loops or list comprehensions for math</li>
+            <li>Slow and memory-heavy on large datasets</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3 class="success">NumPy Vectorized Arrays</h3>
+          <pre>import numpy as np
+scores = np.array([10, 20, 30])
+result = scores * 2
+
+# Output: array([20, 40, 60])
+# Every element multiplied directly!</pre>
+          <ul>
+            <li>Element-wise arithmetic out of the box</li>
+            <li>Optimized low-level C routines for speed</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- SLIDE 6: MATPLOTLIB MENTAL MODEL -->
+    <div class="slide">
+      <div class="slide-header">
+        <span class="tag tag-blue">Matplotlib Basics</span>
+        <span style="color: var(--text-muted); font-size: 0.85rem;">Concept 2</span>
+      </div>
+      <h2>The Mental Model: The Canvas vs. The Graph</h2>
+      <p>Matplotlib uses an artist metaphor to draw charts:</p>
+
+      <div class="grid-2">
+        <div class="card" style="border-top: 3px solid var(--accent);">
+          <h3><code>fig</code> (Figure) = The Frame</h3>
+          <p>The entire window or blank canvas where everything is drawn.</p>
+          <pre>plt.figure(figsize=(8, 4))
+# Width = 8 inches, Height = 4 inches</pre>
+          <p style="font-size: 0.85rem;">Sets overall canvas dimensions and resolutions.</p>
+        </div>
+        <div class="card" style="border-top: 3px solid var(--accent-purple);">
+          <h3><code>ax</code> (Axes) = The Actual Plot</h3>
+          <p>The chart with the $X$ and $Y$ coordinates inside the frame.</p>
+          <pre>plt.plot(x, y)      # Draws on current ax
+plt.scatter(x, y)   # Points on current ax
+plt.show()          # Renders the frame</pre>
+          <p style="font-size: 0.85rem;">You customize axes with titles, legends, and gridlines.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- SLIDE 7: PLOT TYPES & CHART ANATOMY -->
+    <div class="slide">
+      <div class="slide-header">
+        <span class="tag tag-blue">Matplotlib Basics</span>
+        <span style="color: var(--text-muted); font-size: 0.85rem;">Concept 3</span>
+      </div>
+      <h2>The Big 3 Plot Types in Machine Learning</h2>
+      <p>How we choose the right visual for different kinds of AI data:</p>
+
+      <div class="grid-2">
+        <div class="card">
+          <h3>1. <code>plt.plot()</code> &amp; <code>plt.scatter()</code></h3>
+          <pre># Line: Continuous trends / AI model curves
+plt.plot(levels, predicted_hp, 
+         color="royalblue", linestyle="--")
+
+# Scatter: Individual observed data points
+plt.scatter(levels, actual_hp, 
+            color="crimson", marker="o", s=60)</pre>
+          <p style="font-size: 0.85rem;">Always add <code>plt.xlabel()</code>, <code>plt.ylabel()</code>, and <code>plt.grid(True)</code>!</p>
+        </div>
+        <div class="card">
+          <h3>2. <code>plt.imshow()</code> (Images &amp; Grids)</h3>
+          <pre># Renders any 2D matrix as an image
+plt.imshow(matrix, cmap="gray", 
+           vmin=0, vmax=255)
+plt.colorbar()  # Shows energy scale</pre>
+          <p style="font-size: 0.85rem;">Used for heatmaps, dungeon radar maps, and AI computer vision.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- SLIDE 8: 2D ARRAYS & MAPS -->
+    <div class="slide">
+      <div class="slide-header">
+        <span class="tag tag-blue">2D Grids</span>
+        <span style="color: var(--text-muted); font-size: 0.85rem;">Concept 4</span>
+      </div>
+      <h2>2D Arrays: Slicing Maps &amp; Coordinates</h2>
+      <p>Building on last week's <code>loot[start:stop]</code> syntax, 2D arrays slice both rows and columns: <code>grid[r_start:r_stop, c_start:c_stop]</code>.</p>
+
+      <div class="card">
+        <pre># Create an 8x8 fog-of-war board initialized with 0s
+grid = np.zeros((8, 8), dtype=int)
+
+# Carve out a 4x4 room in the center with room value 5
+grid[2:6, 2:6] = 5
+
+# Place William at position row 3, column 3 with player value 9
+grid[3, 3] = 9</pre>
+      </div>
+      <p style="margin-top: 0.75rem;">This 2D coordinate system is how games generate levels and how computer vision models identify bounding boxes.</p>
+    </div>
+
+    <!-- SLIDE 9: COMPUTER VISION & NP.CLIP -->
+    <div class="slide">
+      <div class="slide-header">
+        <span class="tag tag-blue">Computer Vision</span>
+        <span style="color: var(--text-muted); font-size: 0.85rem;">Concept 5</span>
+      </div>
+      <h2>Images are Matrices &amp; Guardrails with <code>np.clip()</code></h2>
+      <p>Grayscale pixels range strictly from <strong>0 (black)</strong> to <strong>255 (white)</strong>.</p>
+
+      <div class="grid-2">
+        <div class="card">
+          <h3>Negative Filter: <code>255 - face</code></h3>
+          <pre># Inverts pixel numbers:
+# 0 (Black) -> 255 (White)
+# 255 (White) -> 0 (Black)
+inverted = 255 - face</pre>
+          <p style="font-size: 0.85rem;">Instant photographic negative using element-wise subtraction.</p>
+        </div>
+        <div class="card">
+          <h3>Brightness &amp; Overflow Guard</h3>
+          <pre># 230 + 80 = 310 (Out of bounds!)
+# np.clip clamps values between 0 and 255
+bright = np.clip(face + 80, 0, 255)</pre>
+          <p style="font-size: 0.85rem;">Prevents color wrap-around bugs where bright pixels turn black.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- SLIDE 10: COLAB CHALLENGE GUIDE & FIX -->
+    <div class="slide">
+      <div class="slide-header">
+        <span class="tag tag-purple">Hands-on Lab</span>
+        <span style="color: var(--text-muted); font-size: 0.85rem;">Colab Lab &amp; Bug Alert</span>
+      </div>
+      <h2>Lab 1: Night Vision Sensor Filter</h2>
+      <p>Watch out for the <code>bright_sensor = None</code> bug! Replace <code>None</code> before plotting:</p>
+
+      <div class="grid-2">
+        <div class="card" style="border-top: 3px solid var(--accent-rose);">
+          <h3 class="danger">⚠️ The Trap: <code>TypeError</code></h3>
+          <pre>bright_sensor = None
+# ax[1].imshow(bright_sensor, ...)
+# CRASH! imshow cannot render None!</pre>
+          <p style="font-size: 0.85rem;">Passing <code>None</code> to <code>imshow</code> causes a notebook crash.</p>
+        </div>
+        <div class="card" style="border-top: 3px solid var(--accent-green);">
+          <h3 class="success">✅ The Fix</h3>
+          <pre># 1. Boost brightness by 3x
+# 2. Guardrail clip to max 255
+bright_sensor = np.clip(dark_sensor * 3, 0, 255)
+
+# 3. Render side by side with imshow!
+ax[1].imshow(bright_sensor, cmap="gray", 
+             vmin=0, vmax=255)</pre>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</body>
+</html>

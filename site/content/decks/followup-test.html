@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Python Masterclass: Follow-Up 20-Question Assessment</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --card-bg: #ffffff;
+      --accent: #0284c7;
+      --accent-purple: #6366f1;
+      --accent-green: #059669;
+      --accent-rose: #e11d48;
+      --accent-amber: #d97706;
+      --text: #0f172a;
+      --text-muted: #475569;
+      --border: #e2e8f0;
+      --code-bg: #f1f5f9;
+      --code-border: #cbd5e1;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding: 2.5rem 1.5rem 5rem 1.5rem;
+    }
+
+    .deck-container {
+      max-width: 960px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 2rem;
+    }
+
+    .slide {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 2.25rem;
+      box-shadow: 0 4px 20px -2px rgba(0, 0, 0, 0.05);
+    }
+
+    .slide-cover {
+      padding: 3rem 2rem;
+      text-align: center;
+      background: radial-gradient(circle at top right, rgba(2, 132, 199, 0.08), transparent 45%),
+                  radial-gradient(circle at bottom left, rgba(99, 102, 241, 0.08), transparent 45%),
+                  #ffffff;
+      border: 2px solid #e0f2fe;
+    }
+
+    .slide-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1.25rem;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 0.75rem;
+    }
+
+    .tag {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      padding: 0.35rem 0.85rem;
+      border-radius: 9999px;
+      font-weight: 700;
+      display: inline-block;
+    }
+
+    .tag-blue { background: #e0f2fe; color: var(--accent); }
+    .tag-purple { background: #ede9fe; color: var(--accent-purple); }
+
+    h1 { font-size: 2.3rem; font-weight: 800; color: var(--text); margin-bottom: 0.75rem; }
+    p { color: var(--text-muted); margin-bottom: 1rem; }
+
+    pre {
+      background: var(--code-bg);
+      border: 1px solid var(--code-border);
+      border-radius: 8px;
+      padding: 0.85rem;
+      overflow-x: auto;
+      font-family: "JetBrains Mono", Consolas, Menlo, monospace;
+      font-size: 0.83rem;
+      color: #1e293b;
+      margin: 0.65rem 0;
+      line-height: 1.45;
+    }
+
+    .q-card {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.5rem;
+      margin-bottom: 1.5rem;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.02);
+    }
+
+    .q-num {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--accent-purple);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .q-text {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--text);
+      margin: 0.3rem 0 0.5rem 0;
+    }
+
+    .opt-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+      margin: 1rem 0;
+    }
+
+    .opt-btn {
+      text-align: left;
+      background: #f8fafc;
+      border: 1.5px solid var(--border);
+      padding: 0.75rem 1rem;
+      border-radius: 8px;
+      font-size: 0.92rem;
+      color: var(--text);
+      cursor: pointer;
+      transition: all 0.15s ease;
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      font-family: inherit;
+    }
+
+    .opt-btn:hover:not([disabled]) {
+      background: #f1f5f9;
+      border-color: var(--accent);
+      transform: translateX(3px);
+    }
+
+    .opt-btn.correct {
+      background: #dcfce7 !important;
+      border-color: var(--accent-green) !important;
+      color: #065f46 !important;
+      font-weight: 600;
+    }
+
+    .opt-btn.wrong {
+      background: #fee2e2 !important;
+      border-color: var(--accent-rose) !important;
+      color: #991b1b !important;
+    }
+
+    .feedback-box {
+      padding: 0.75rem 1rem;
+      border-radius: 8px;
+      font-size: 0.88rem;
+      display: none;
+      line-height: 1.45;
+    }
+
+    .feedback-box.show-correct {
+      display: block;
+      background: #ecfdf5;
+      border: 1px solid #a7f3d0;
+      color: #065f46;
+    }
+
+    .feedback-box.show-wrong {
+      display: block;
+      background: #fff1f2;
+      border: 1px solid #fecdd3;
+      color: #9f1239;
+    }
+
+    .score-banner {
+      position: sticky;
+      bottom: 1.25rem;
+      background: #1e293b;
+      color: #ffffff;
+      padding: 1rem 1.5rem;
+      border-radius: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.22);
+      z-index: 100;
+    }
+  </style>
+</head>
+<body>
+  <div class="deck-container">
+
+    <div class="slide slide-cover">
+      <span class="tag tag-blue" style="margin-bottom: 1rem;">Follow-Up Assessment • Round 2</span>
+      <h1>20-Question Python &amp; Game AI Challenge</h1>
+      <p style="font-size: 1.1rem; max-width: 660px; margin: 0 auto 1.25rem auto;">
+        A fresh set of 20 questions covering slicing edge cases, 2D NumPy grids, OOP state bugs, recursion call stacks, and Tic-Tac-Toe AI heuristics.
+      </p>
+      <span style="font-size: 0.9rem; color: var(--text-muted); background: #f1f5f9; padding: 0.35rem 0.9rem; border-radius: 8px; border: 1px solid var(--border);">
+        🎯 <strong>Students:</strong> William &amp; Lucy &nbsp;|&nbsp; 📓 <strong>Companion:</strong> followup_20_quiz_colab.ipynb
+      </span>
+    </div>
+
+    <div class="slide">
+      <div class="slide-header">
+        <span class="tag tag-purple">Self-Checking Deck</span>
+        <span style="color: var(--text-muted); font-size: 0.85rem;">20 Questions • All Topics</span>
+      </div>
+      <div id="all-questions-list"></div>
+    </div>
+
+    <div class="score-banner">
+      <div>
+        <strong style="font-size: 1.05rem;">Live Score: </strong>
+        <span id="score-counter">0 Correct / 0 Answered (20 Total)</span>
+      </div>
+      <button onclick="resetAllQuestions()" style="background: transparent; color: #cbd5e1; border: 1px solid #475569; padding: 0.4rem 0.85rem; border-radius: 6px; cursor: pointer; font-weight: 600;">
+        Reset All 🔄
+      </button>
+    </div>
+
+  </div>
+
+  <script>
+    const questions = [
+      // PART 1: SLICING, TUPLES & STRINGS (Q1 - Q4)
+      {
+        topic: "Q1 • Reverse Slicing",
+        title: "What does a negative step [::-1] produce on a list of moves?",
+        code: "moves = ['Center', 'Corner', 'Edge']\nprint(moves[::-1])",
+        options: [
+          "['Edge']",
+          "['Edge', 'Corner', 'Center']",
+          "['Center', 'Corner']",
+          "IndexError: step cannot be negative"
+        ],
+        correct: 1,
+        explanation: "A slice step of -1 traverses the sequence from right to left, returning a reversed copy of the list."
+      },
+      {
+        topic: "Q2 • Tuple Unpacking",
+        title: "What happens when unpacking a coordinate tuple returned by our AI?",
+        code: "move = (2, 1)\nr, c = move\nprint(r + c)",
+        options: [
+          "3",
+          "(2, 1)",
+          "TypeError: cannot unpack tuple",
+          "21"
+        ],
+        correct: 0,
+        explanation: "Tuple unpacking assigns r = 2 and c = 1 automatically, so r + c evaluates to 3."
+      },
+      {
+        topic: "Q3 • String Splitting & Mapping",
+        title: "What does list(map(int, '0 2'.split())) return?",
+        code: "raw = '0 2'\nparsed = list(map(int, raw.split()))\nprint(parsed)",
+        options: [
+          "['0', '2']",
+          "[0, 2]",
+          "(0, ' ', 2)",
+          "ValueError"
+        ],
+        correct: 1,
+        explanation: ".split() breaks '0 2' into ['0', '2'], and map(int, ...) converts each string into an integer: [0, 2]."
+      },
+      {
+        topic: "Q4 • Set Operations",
+        title: "Which set operation finds open corners by subtracting occupied tiles?",
+        code: "corners = {(0,0), (0,2), (2,0), (2,2)}\noccupied = {(0,0), (1,1)}\nprint(corners - occupied)",
+        options: [
+          "{(0,0)}",
+          "{(0,2), (2,0), (2,2)}",
+          "{(1,1)}",
+          "TypeError: unsupported operand type(s) for -"
+        ],
+        correct: 1,
+        explanation: "Set difference (A - B) removes any items present in B from A, leaving the 3 unoccupied corners."
+      },
+
+      // PART 2: DICTIONARIES, NESTED LOOPS & COMPREHENSIONS (Q5 - Q8)
+      {
+        topic: "Q5 • Nested List Comprehensions",
+        title: "How many coordinate tuples does this comprehension generate?",
+        code: "cells = [(r, c) for r in range(3) for c in range(3)]\nprint(len(cells))",
+        options: ["3", "6", "9", "12"],
+        correct: 2,
+        explanation: "The outer loop runs 3 times and the inner loop runs 3 times per outer iteration: 3 x 3 = 9 tuples."
+      },
+      {
+        topic: "Q6 • Dictionary Frequency Counting",
+        title: "What is counts['O'] after running this loop?",
+        code: "tokens = ['X', 'O', 'X', 'O', 'O']\ncounts = {}\nfor t in tokens:\n    counts[t] = counts.get(t, 0) + 1\nprint(counts['O'])",
+        options: ["1", "2", "3", "KeyError"],
+        correct: 2,
+        explanation: ".get(t, 0) safely initializes missing keys at 0 before adding 1. 'O' appears 3 times."
+      },
+      {
+        topic: "Q7 • Shallow vs. Deep Copy on 2D Lists",
+        title: "Why is [[0]*3]*3 dangerous when building a 2D board in pure Python?",
+        code: "bad_board = [[0]*3]*3\nbad_board[0][0] = 1\nprint(bad_board[1][0])",
+        options: [
+          "0 — only row 0 changes.",
+          "1 — all three rows point to the exact same inner list in memory.",
+          "IndexError",
+          "None"
+        ],
+        correct: 1,
+        explanation: "Multiplying a list of lists copies references to the same inner list. Modifying row 0 mutates rows 1 and 2 simultaneously. NumPy np.zeros((3,3)) avoids this trap."
+      },
+      {
+        topic: "Q8 • Conditional Expressions (Ternary)",
+        title: "What value is assigned to label when val == 2?",
+        code: "val = 2\nlabel = 'X' if val == 1 else ('O' if val == 2 else '.')\nprint(label)",
+        options: ["'X'", "'O'", "'.'", "True"],
+        correct: 1,
+        explanation: "The first condition (val == 1) is False, so Python evaluates the nested ternary (val == 2), which is True and yields 'O'."
+      },
+
+      // PART 3: NUMPY 2D MATRICES & TELEMETRY (Q9 - Q12)
+      {
+        topic: "Q9 • 2D Matrix Axis Summing",
+        title: "What does np.sum(board, axis=0) compute on a 3x3 matrix?",
+        code: "board = np.array([[1, 0, 2],\n                  [1, 2, 0],\n                  [0, 1, 2]])\nprint(np.sum(board, axis=0))",
+        options: [
+          "[3, 3, 3] (sum across rows)",
+          "[2, 3, 4] (sum down each column)",
+          "9 (total sum of all cells)",
+          "[1, 2, 2] (diagonal elements)"
+        ],
+        correct: 1,
+        explanation: "axis=0 collapses rows vertically, summing each column: [1+1+0, 0+2+1, 2+0+2] = [2, 3, 4]."
+      },
+      {
+        topic: "Q10 • Anti-Diagonal Extraction",
+        title: "What does np.diag(np.fliplr(board)) return?",
+        code: "board = np.array([[1, 0, 9],\n                  [0, 8, 0],\n                  [7, 0, 2]])\nprint(np.diag(np.fliplr(board)))",
+        options: [
+          "[1, 8, 2]",
+          "[9, 8, 7]",
+          "[7, 8, 9]",
+          "[2, 8, 1]"
+        ],
+        correct: 1,
+        explanation: "np.fliplr() mirrors the board horizontally so column 2 becomes column 0. Taking np.diag() then extracts [9, 8, 7]."
+      },
+      {
+        topic: "Q11 • Counting Zeros with np.count_nonzero",
+        title: "How do you count remaining empty squares (0s) on a 3x3 NumPy board?",
+        code: "board = np.array([[1, 2, 0], [0, 1, 0], [2, 0, 1]])",
+        options: [
+          "np.count_nonzero(board == 0)",
+          "np.len(board == 0)",
+          "board.count(0)",
+          "np.zeros(board)"
+        ],
+        correct: 0,
+        explanation: "board == 0 produces a boolean matrix where True equals 1. np.count_nonzero() counts all True entries (4 empty cells)."
+      },
+      {
+        topic: "Q12 • Vectorized Boolean Any/All",
+        title: "When does np.any(board == 0) return False?",
+        code: "is_open = np.any(board == 0)",
+        options: [
+          "When at least one square is empty.",
+          "When the board is completely full (zero empty squares left).",
+          "When Player 1 wins.",
+          "When the board is completely empty."
+        ],
+        correct: 1,
+        explanation: "np.any(board == 0) returns True if at least one cell equals 0. Once all 9 cells are filled with 1s and 2s, it returns False."
+      },
+
+      // PART 4: OBJECT-ORIENTED DESIGN & WIDGET STATE (Q13 - Q16)
+      {
+        topic: "Q13 • Negative Index Guardrail",
+        title: "Why must is_valid_move check '0 <= r < 3' instead of just 'r < 3'?",
+        code: "def is_valid_move(self, r, c):\n    return r < 3 and c < 3 and self.board[r, c] == 0",
+        options: [
+          "Because negative numbers like r = -1 are < 3 and wrap around to the bottom row in NumPy.",
+          "Because Python raises a SyntaxError without a lower bound.",
+          "Because NumPy arrays start at index 1.",
+          "Because r < 3 only works for floats."
+        ],
+        correct: 0,
+        explanation: "In Python/NumPy, board[-1, 0] accesses row 2 instead of failing. Checking 0 <= r < 3 blocks negative coordinates."
+      },
+      {
+        topic: "Q14 • Method Return Contracts",
+        title: "Why does make_move(r, c, player) return a boolean (True/False)?",
+        code: "if game.make_move(r, c, player=1):\n    switch_turn()",
+        options: [
+          "So the caller knows whether the move succeeded before switching turns.",
+          "Because Python methods cannot modify self.board unless they return True.",
+          "To convert the board into boolean values.",
+          "To stop Colab from clearing the output."
+        ],
+        correct: 0,
+        explanation: "Returning True on valid placement and False on rejected moves lets the UI or game loop ignore clicks on already-occupied squares."
+      },
+      {
+        topic: "Q15 • Colab Widget DOM Sync",
+        title: "Why did rebuilding self.board_box.children fix the 'New Game' reset bug in Colab?",
+        code: "self.board_box.children = rows",
+        options: [
+          "Reassigning .children forces the frontend DOM to replace the button widgets cleanly.",
+          "Because ipywidgets buttons cannot have their .description changed more than once.",
+          "Because NumPy arrays cannot be reset without deleting widgets.",
+          "It increases Python's recursion limit."
+        ],
+        correct: 0,
+        explanation: "In Colab's WebSocket widget bridge, mutating empty strings on existing buttons can desync; replacing .children triggers a full container repaint."
+      },
+      {
+        topic: "Q16 • Inheritance & super()",
+        title: "In ResettableTicTacToe, what does super().__init__() initialize?",
+        code: "class ResettableTicTacToe(TicTacToeGame):\n    def __init__(self):\n        super().__init__()\n        self.games_played = 0",
+        options: [
+          "self.board = np.zeros((3, 3), dtype=int) from TicTacToeGame.",
+          "Only self.games_played = 0.",
+          "A new Matplotlib figure.",
+          "The ipywidgets Reset button."
+        ],
+        correct: 0,
+        explanation: "super().__init__() executes TicTacToeGame.__init__, creating self.board before the child class adds self.games_played."
+      },
+
+      // PART 5: RECURSION, DFS & AI SIMULATION (Q17 - Q20)
+      {
+        topic: "Q17 • AI Simulation Cleanup",
+        title: "What bug occurs if the AI forgets 'game.board[r, c] = 0' after testing a candidate move?",
+        code: "for r, c in empty_cells:\n    game.board[r, c] = 2\n    if check_winner(game.board, 2):\n        return (r, c)",
+        options: [
+          "The AI leaves phantom 'O' pieces across every empty square it tested.",
+          "The AI crashes with a RecursionError.",
+          "check_winner always returns False.",
+          "The board automatically resets to all zeros."
+        ],
+        correct: 0,
+        explanation: "Without resetting game.board[r, c] = 0 after each check, every non-winning square tested remains permanently filled with 2."
+      },
+      {
+        topic: "Q18 • DFS Visited Set Purpose",
+        title: "In recursive maze solving, what happens if we omit the 'visited' set?",
+        code: "for dr, dc in [(1,0), (0,1), (-1,0), (0,-1)]:\n    solve_maze(r + dr, c + dc)",
+        options: [
+          "The solver bounces back and forth between two open tiles until hitting RecursionError.",
+          "The solver finds the shortest path twice as fast.",
+          "Stone walls become passable.",
+          "path.pop() deletes the start tile."
+        ],
+        correct: 0,
+        explanation: "Without tracking visited coordinates, stepping Down (1,0) and then Up (-1,0) repeats the same cell infinitely."
+      },
+      {
+        topic: "Q19 • Towers of Hanoi Call Count",
+        title: "If 3 disks take 7 moves (2^3 - 1), how many moves does adding just 2 more disks (5 disks) require?",
+        code: "def min_moves(n):\n    return (2 ** n) - 1",
+        options: ["14 moves", "15 moves", "31 moves", "32 moves"],
+        correct: 2,
+        explanation: "2^5 - 1 = 32 - 1 = 31 moves. Exponential O(2^n) growth more than quadruples the work for just 2 extra disks."
+      },
+      {
+        topic: "Q20 • Game State Space & Machine Learning",
+        title: "If the AI plays perfectly as Player 2 and Human plays optimally as Player

@@ -1,0 +1,1505 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Machine Learning &amp; Linear Regression for 8th Grade</title>
+<style>
+  :root {
+    --bg: #f8fafc;
+    --surface: #ffffff;
+    --ink: #0f172a;
+    --muted: #475569;
+    --subtle: #64748b;
+    --border: #e2e8f0;
+    --teal: #0d9488;
+    --teal-soft: #ccfbf1;
+    --teal-dark: #115e59;
+    --blue: #0284c7;
+    --blue-soft: #e0f2fe;
+    --indigo: #4f46e5;
+    --indigo-soft: #eef2ff;
+    --amber: #d97706;
+    --amber-soft: #fef3c7;
+    --rose: #e11d48;
+    --rose-soft: #ffe4e6;
+    --code-bg: #0f172a;
+    --shadow: 0 12px 32px rgba(15, 23, 42, 0.08);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    height: 100%;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    background: #e2e8f0;
+    color: var(--ink);
+    overflow: hidden;
+  }
+  .app {
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+    width: 100vw;
+  }
+  /* Top progress bar */
+  .progress-track {
+    height: 4px;
+    background: #cbd5e1;
+    width: 100%;
+    flex-shrink: 0;
+  }
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--teal), var(--blue));
+    width: 7.69%;
+    transition: width 0.3s ease;
+  }
+  /* Stage */
+  .stage {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px 20px;
+    overflow: hidden;
+  }
+  .deck {
+    width: 100%;
+    max-width: 1120px;
+    height: 100%;
+    max-height: 680px;
+    background: var(--surface);
+    border-radius: 18px;
+    box-shadow: var(--shadow);
+    border: 1px solid #cbd5e1;
+    position: relative;
+    overflow: hidden;
+  }
+  .slide {
+    position: absolute;
+    inset: 0;
+    padding: 34px 46px 30px;
+    display: none;
+    flex-direction: column;
+    overflow-y: auto;
+    animation: fadeIn 0.25s ease;
+  }
+  .slide.active { display: flex; }
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(6px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .slide-hero {
+    background: linear-gradient(135deg, #0f172a 0%, #1e293b 52%, #0f766e 100%);
+    color: #ffffff;
+    justify-content: center;
+  }
+  .slide-section {
+    background: linear-gradient(135deg, #0f172a 0%, #1e3a5f 65%, #0d9488 100%);
+    color: #ffffff;
+    justify-content: center;
+  }
+  .kicker {
+    font-size: 0.78rem;
+    font-weight: 800;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--teal);
+    margin-bottom: 8px;
+  }
+  .slide-hero .kicker, .slide-section .kicker {
+    color: #5eead4;
+  }
+  h1 {
+    font-size: clamp(2rem, 3.8vw, 3.1rem);
+    font-weight: 850;
+    line-height: 1.12;
+    letter-spacing: -0.02em;
+    margin-bottom: 14px;
+  }
+  h2 {
+    font-size: clamp(1.5rem, 2.5vw, 2.1rem);
+    font-weight: 800;
+    line-height: 1.18;
+    letter-spacing: -0.015em;
+    margin-bottom: 16px;
+    color: var(--ink);
+  }
+  .slide-hero h2, .slide-section h2 { color: #ffffff; }
+  .subtitle {
+    font-size: clamp(1rem, 1.5vw, 1.25rem);
+    color: #cbd5e1;
+    max-width: 720px;
+    line-height: 1.5;
+    margin-bottom: 26px;
+  }
+  .lead {
+    font-size: 0.98rem;
+    color: var(--muted);
+    margin-top: -8px;
+    margin-bottom: 16px;
+  }
+  /* Grids & Cards */
+  .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; flex: 1; align-items: stretch; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
+  .grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+  .split-60-40 { display: grid; grid-template-columns: 1.35fr 1fr; gap: 22px; flex: 1; align-items: start; }
+  .split-45-55 { display: grid; grid-template-columns: 0.95fr 1.25fr; gap: 22px; flex: 1; align-items: start; }
+  .card {
+    background: var(--bg);
+    border: 1.5px solid var(--border);
+    border-radius: 14px;
+    padding: 18px 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .card.teal { background: #f0fdfa; border-color: #99f6e4; }
+  .card.blue { background: #f0f9ff; border-color: #bae6fd; }
+  .card.indigo { background: #eef2ff; border-color: #c7d2fe; }
+  .card.amber { background: #fffbeb; border-color: #fde68a; }
+  .card.rose { background: #fff1f2; border-color: #fecdd3; }
+  .card h3 { font-size: 1.1rem; font-weight: 800; color: var(--ink); }
+  .card p { font-size: 0.93rem; color: var(--muted); line-height: 1.46; }
+  .pill {
+    display: inline-block;
+    width: fit-content;
+    font-size: 0.72rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: var(--teal-soft);
+    color: var(--teal-dark);
+  }
+  .pill.blue { background: var(--blue-soft); color: #0369a1; }
+  .pill.indigo { background: var(--indigo-soft); color: #3730a3; }
+  .pill.amber { background: var(--amber-soft); color: #92400e; }
+  .pill.rose { background: var(--rose-soft); color: #9f1239; }
+  .hero-pills { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 24px; }
+  .hero-pill {
+    background: rgba(255,255,255,0.12);
+    border: 1px solid rgba(255,255,255,0.22);
+    color: #f1f5f9;
+    padding: 7px 14px;
+    border-radius: 999px;
+    font-size: 0.85rem;
+    font-weight: 600;
+  }
+  /* Formula / Equation box */
+  .eq-box {
+    background: #ffffff;
+    border: 2px dashed var(--teal);
+    border-radius: 12px;
+    padding: 12px 16px;
+    font-size: 1.08rem;
+    font-weight: 800;
+    color: var(--ink);
+    text-align: center;
+    margin: 4px 0;
+  }
+  .eq-box.dark {
+    background: #0f172a;
+    color: #5eead4;
+    border-style: solid;
+    border-color: #14b8a6;
+  }
+  /* Fraction styling for R^2 formula */
+  .frac-row {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    font-size: 1.02rem;
+    font-weight: 800;
+    color: var(--ink);
+  }
+  .frac {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    vertical-align: middle;
+    font-size: 0.86rem;
+    line-height: 1.25;
+  }
+  .frac .num-part {
+    border-bottom: 2px solid var(--ink);
+    padding: 0 6px 2px;
+    color: var(--teal-dark);
+  }
+  .frac .den-part {
+    padding: 2px 6px 0;
+    color: var(--amber);
+  }
+  /* R^2 Scale */
+  .r2-scale {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 8px;
+    margin-top: 4px;
+  }
+  .r2-tier {
+    border-radius: 9px;
+    padding: 8px 9px;
+    font-size: 0.78rem;
+    line-height: 1.3;
+    border: 1.5px solid var(--border);
+    background: #fff;
+  }
+  .r2-tier strong { display: block; font-size: 0.85rem; margin-bottom: 2px; }
+  .r2-tier.bad { background: #fff1f2; border-color: #fecdd3; color: #9f1239; }
+  .r2-tier.zero { background: #fffbeb; border-color: #fde68a; color: #92400e; }
+  .r2-tier.mid { background: #f0f9ff; border-color: #bae6fd; color: #0369a1; }
+  .r2-tier.top { background: #f0fdfa; border-color: #99f6e4; color: #115e59; }
+  /* Code block */
+  pre.code {
+    background: var(--code-bg);
+    color: #e2e8f0;
+    border-radius: 12px;
+    padding: 16px 18px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.86rem;
+    line-height: 1.62;
+    overflow-x: auto;
+    border: 1px solid #1e293b;
+  }
+  .kw { color: #7dd3fc; }
+  .fn { color: #fde047; }
+  .num { color: #6ee7b7; }
+  .cm { color: #94a3b8; font-style: italic; }
+  /* KPI metrics */
+  .kpi-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin-top: 14px; }
+  .kpi {
+    background: var(--bg);
+    border: 1.5px solid var(--border);
+    border-radius: 12px;
+    padding: 14px 16px;
+    text-align: center;
+  }
+  .kpi .val {
+    font-size: 1.8rem;
+    font-weight: 850;
+    color: var(--teal);
+    line-height: 1.15;
+  }
+  .kpi.rose .val { color: var(--rose); }
+  .kpi.blue .val { color: var(--blue); }
+  .kpi .lbl {
+    font-size: 0.82rem;
+    color: var(--muted);
+    font-weight: 600;
+    margin-top: 4px;
+  }
+  /* Lists */
+  ul.clean { list-style: none; display: flex; flex-direction: column; gap: 10px; margin-top: 4px; }
+  ul.clean li {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    font-size: 0.94rem;
+    color: var(--muted);
+    line-height: 1.44;
+  }
+  ul.clean li strong { color: var(--ink); }
+  .dot {
+    width: 9px; height: 9px; border-radius: 50%;
+    background: var(--teal);
+    margin-top: 7px; flex-shrink: 0;
+  }
+  .dot.blue { background: var(--blue); }
+  .dot.amber { background: var(--amber); }
+  .dot.rose { background: var(--rose); }
+  /* Interactive controls */
+  .ctrl-panel {
+    background: var(--bg);
+    border: 1.5px solid var(--border);
+    border-radius: 12px;
+    padding: 13px 15px;
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+  }
+  .slider-row {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .slider-head {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.88rem;
+    font-weight: 700;
+    color: var(--ink);
+  }
+  input[type="range"] {
+    width: 100%;
+    accent-color: var(--teal);
+    cursor: pointer;
+  }
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 7px 13px;
+    border-radius: 8px;
+    font-family: inherit;
+    font-size: 0.84rem;
+    font-weight: 700;
+    border: 1.5px solid transparent;
+    cursor: pointer;
+    text-decoration: none;
+    transition: all 0.15s ease;
+  }
+  .btn-teal { background: var(--teal); color: #ffffff; }
+  .btn-teal:hover { background: var(--teal-dark); }
+  .btn-blue { background: var(--blue); color: #ffffff; }
+  .btn-blue:hover { background: #0369a1; }
+  .btn-rose { background: var(--rose); color: #ffffff; }
+  .btn-rose:hover { background: #be123c; }
+  .btn-outline { background: #ffffff; color: var(--ink); border-color: #cbd5e1; }
+  .btn-outline:hover { background: #f1f5f9; border-color: #94a3b8; }
+  .btn-outline.active-choice { background: #0f172a; color: #ffffff; border-color: #0f172a; }
+  .btn-hero { background: #14b8a6; color: #042f2e; font-size: 1rem; padding: 12px 22px; }
+  .btn-hero:hover { background: #2dd4bf; }
+  .btn-row { display: flex; flex-wrap: wrap; gap: 7px; }
+  canvas {
+    width: 100%;
+    height: auto;
+    display: block;
+    background: #ffffff;
+    border: 1.5px solid var(--border);
+    border-radius: 12px;
+  }
+  /* Timeline */
+  .timeline-card {
+    background: var(--bg);
+    border: 1.5px solid var(--border);
+    border-radius: 14px;
+    padding: 18px 16px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .timeline-card:hover, .timeline-card.selected {
+    border-color: var(--teal);
+    background: #f0fdfa;
+    transform: translateY(-2px);
+    box-shadow: 0 6px 16px rgba(13, 148, 136, 0.12);
+  }
+  .year-tag {
+    font-size: 1.35rem;
+    font-weight: 900;
+    color: var(--teal);
+  }
+  .detail-banner {
+    margin-top: 16px;
+    background: #0f172a;
+    color: #e2e8f0;
+    border-radius: 12px;
+    padding: 16px 20px;
+    font-size: 0.95rem;
+    line-height: 1.5;
+  }
+  .detail-banner strong { color: #5eead4; }
+  /* Workflow steps */
+  .step-num {
+    width: 34px; height: 34px; border-radius: 10px;
+    background: var(--teal); color: #ffffff;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 850; font-size: 1rem; margin-bottom: 6px;
+  }
+  /* Toggle pills */
+  .toggle-wrap {
+    display: inline-flex;
+    background: #e2e8f0;
+    padding: 4px;
+    border-radius: 10px;
+    gap: 4px;
+    margin-bottom: 14px;
+  }
+  .toggle-btn {
+    border: none;
+    background: transparent;
+    padding: 7px 14px;
+    border-radius: 7px;
+    font-family: inherit;
+    font-size: 0.86rem;
+    font-weight: 700;
+    color: var(--muted);
+    cursor: pointer;
+  }
+  .toggle-btn.active {
+    background: #ffffff;
+    color: var(--ink);
+    box-shadow: 0 2px 6px rgba(15,23,42,0.08);
+  }
+  /* Footer nav */
+  .nav-bar {
+    height: 58px;
+    background: #0f172a;
+    color: #e2e8f0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 22px;
+    flex-shrink: 0;
+  }
+  .nav-title {
+    font-size: 0.86rem;
+    font-weight: 700;
+    color: #cbd5e1;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .nav-controls {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .nav-btn {
+    background: rgba(255,255,255,0.1);
+    color: #ffffff;
+    border: 1px solid rgba(255,255,255,0.18);
+    padding: 6px 14px;
+    border-radius: 8px;
+    font-family: inherit;
+    font-size: 0.84rem;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .nav-btn:hover:not(:disabled) { background: rgba(255,255,255,0.2); }
+  .nav-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+  .slide-counter {
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: #94a3b8;
+    min-width: 68px;
+    text-align: center;
+  }
+  .dots {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+  }
+  .nav-dot {
+    width: 8px; height: 8px; border-radius: 50%;
+    background: #475569; border: none; cursor: pointer; padding: 0;
+    transition: all 0.2s;
+  }
+  .nav-dot.active { background: #2dd4bf; transform: scale(1.3); }
+  .callout-bar {
+    background: #fff1f2;
+    border: 1.5px solid #fecdd3;
+    color: #9f1239;
+    border-radius: 10px;
+    padding: 11px 16px;
+    font-size: 0.93rem;
+    font-weight: 700;
+    margin-bottom: 14px;
+  }
+  .stat-pill {
+    display: inline-block;
+    padding: 4px 10px;
+    border-radius: 8px;
+    background: #e2e8f0;
+    font-size: 0.82rem;
+    font-weight: 700;
+    color: var(--ink);
+  }
+  @media (max-width: 820px) {
+    .slide { padding: 22px 20px; }
+    .grid-2, .grid-3, .grid-4, .split-60-40, .split-45-55, .kpi-row, .r2-scale {
+      grid-template-columns: 1fr;
+    }
+    .dots { display: none; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+
+  <div class="stage">
+    <div class="deck" id="deck">
+
+      <!-- SLIDE 1: TITLE -->
+      <section class="slide slide-hero active" data-title="Machine Learning Foundations">
+        <div class="kicker">PYTHON &amp; AI MASTERCLASS &bull; 8TH GRADE EDITION</div>
+        <h1>Machine Learning &amp;<br>Linear Regression</h1>
+        <p class="subtitle">History, big ideas, and your first real Linear Regression model in <strong>scikit-learn</strong> &mdash; using 8th-grade Algebra (<code>y = mx + b</code>, parabolas, and <code>R&sup2;</code> &mdash; zero calculus!).</p>
+        <div class="hero-pills">
+          <span class="hero-pill">Part 1: What Is ML? (History &amp; Future)</span>
+          <span class="hero-pill">Part 2: High-Level Concepts</span>
+          <span class="hero-pill">Part 3: scikit-learn, Algebra &amp; R&sup2;</span>
+        </div>
+        <div class="btn-row">
+          <button class="btn btn-hero" type="button" onclick="goTo(1)">Start Lesson &rarr;</button>
+          <a class="btn btn-outline" style="background:rgba(255,255,255,0.1);color:#fff;border-color:rgba(255,255,255,0.3);padding:12px 18px;" href="https://colab.research.google.com/drive/1poZhI4HcTbBy03GSttC1KWs1MWI3d4fh" target="_blank" rel="noopener">Open Companion Colab</a>
+        </div>
+      </section>
+
+      <!-- SLIDE 2: WHAT IS ML? -->
+      <section class="slide" data-title="Learning From Data, Not Rules">
+        <div class="kicker">PART 01 &bull; WHAT IS MACHINE LEARNING?</div>
+        <h2>Learning From Data, Not Rules</h2>
+        <div class="grid-2" style="flex:0 0 auto; margin-bottom:18px;">
+          <div class="card amber">
+            <span class="pill amber">Traditional Coding</span>
+            <h3>Human Writes the Rules</h3>
+            <div class="eq-box" style="border-color:var(--amber);">Rules + Data &rarr; Answers</div>
+            <p>A programmer explicitly writes <code>if/else</code> instructions or formulas by hand. Great for calculators and game rules, hard for messy real-world patterns.</p>
+          </div>
+          <div class="card teal">
+            <span class="pill">Machine Learning</span>
+            <h3>Computer Discovers the Rules</h3>
+            <div class="eq-box">Data + Answers &rarr; Rules</div>
+            <p>We give the computer many labeled examples (inputs + real outcomes). The algorithm automatically searches for the mathematical rule that fits best.</p>
+          </div>
+        </div>
+        <div class="ctrl-panel">
+          <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;">
+            <strong>See the Difference on Our Exam Score Problem:</strong>
+            <div class="toggle-wrap" style="margin:0;">
+              <button class="toggle-btn active" id="modeTrad" type="button" onclick="setMode('trad')">Traditional Rule</button>
+              <button class="toggle-btn" id="modeML" type="button" onclick="setMode('ml')">Machine Learning</button>
+            </div>
+          </div>
+          <div id="modeOutput" style="font-size:0.94rem;color:var(--muted);line-height:1.5;"></div>
+        </div>
+      </section>
+
+      <!-- SLIDE 3: ML HISTORY -->
+      <section class="slide" data-title="ML History">
+        <div class="kicker">ML HISTORY</div>
+        <h2>From Math Roots to Modern AI</h2>
+        <p class="lead">Click any era below to see how 200+ years of math evolved into today's AI.</p>
+        <div class="grid-4">
+          <div class="timeline-card selected" onclick="selectEra(0, this)">
+            <div class="year-tag">1805</div>
+            <h3>Least Squares</h3>
+            <p>Best-fit lines invented for astronomy.</p>
+          </div>
+          <div class="timeline-card" onclick="selectEra(1, this)">
+            <div class="year-tag">1959</div>
+            <h3>Checkers AI</h3>
+            <p>Arthur Samuel coins "machine learning".</p>
+          </div>
+          <div class="timeline-card" onclick="selectEra(2, this)">
+            <div class="year-tag">2012</div>
+            <h3>Deep Learning</h3>
+            <p>Neural nets recognize photos at scale.</p>
+          </div>
+          <div class="timeline-card" onclick="selectEra(3, this)">
+            <div class="year-tag">2017&ndash;Now</div>
+            <h3>Transformers</h3>
+            <p>AI chats, reasons, and writes code daily.</p>
+          </div>
+        </div>
+        <div class="detail-banner" id="eraDetail">
+          <strong>1805 &mdash; Method of Least Squares:</strong> Adrien-Marie Legendre and Carl Friedrich Gauss invented Least Squares to predict comet and planet orbits from noisy telescope observations &mdash; the exact same Linear Regression math we run in Python today!
+        </div>
+      </section>
+
+      <!-- SLIDE 4: PRESENT & FUTURE -->
+      <section class="slide" data-title="ML Today and Tomorrow">
+        <div class="kicker">PRESENT &amp; FUTURE</div>
+        <h2>ML Today and Tomorrow</h2>
+        <div class="grid-2">
+          <div class="card blue">
+            <span class="pill blue">Present (2026)</span>
+            <h3>ML You Already Use Every Day</h3>
+            <ul class="clean">
+              <li><span class="dot blue"></span><div><strong>Feeds:</strong> Video, short-form, and music recommendations tailored to what you watch and skip.</div></li>
+              <li><span class="dot blue"></span><div><strong>Speech:</strong> Live voice transcription and real-time translation across dozens of languages.</div></li>
+              <li><span class="dot blue"></span><div><strong>Assistants:</strong> Coding copilots, homework tutors, and smart search answering complex questions.</div></li>
+              <li><span class="dot blue"></span><div><strong>Vision &amp; Maps:</strong> Photo tagging, spam filters, fraud detection, and live traffic ETA prediction.</div></li>
+            </ul>
+          </div>
+          <div class="card indigo">
+            <span class="pill indigo">Future Ahead</span>
+            <h3>Where ML Is Heading Next</h3>
+            <ul class="clean">
+              <li><span class="dot" style="background:var(--indigo);"></span><div><strong>Science:</strong> Faster medicine discovery, protein folding, climate forecasting, and new battery materials.</div></li>
+              <li><span class="dot" style="background:var(--indigo);"></span><div><strong>Robotics:</strong> Helpful home, warehouse, autonomous vehicle, and science-lab machines that learn physically.</div></li>
+              <li><span class="dot" style="background:var(--indigo);"></span><div><strong>Efficiency:</strong> Smaller, faster AI models running privately right on your laptop or phone without the cloud.</div></li>
+              <li><span class="dot" style="background:var(--indigo);"></span><div><strong>Your Edge:</strong> Understanding the fundamentals lets you <em>build</em> AI instead of only being a user.</div></li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 5: THREE WAYS MACHINES LEARN -->
+      <section class="slide" data-title="Three Ways Machines Learn">
+        <div class="kicker">PART 02 &bull; HIGH-LEVEL CONCEPTS</div>
+        <h2>Three Ways Machines Learn</h2>
+        <p class="lead">Almost every ML system fits into one of these three big families (today's focus is highlighted).</p>
+        <div class="grid-3" style="flex:1;">
+          <div class="card teal">
+            <span class="pill">Today's Focus</span>
+            <h3>1. Supervised Learning</h3>
+            <p><strong>Learns from labeled examples</strong> &mdash; every training input comes with the right answer key.</p>
+            <ul class="clean">
+              <li><span class="dot"></span><div><strong>Regression (Number):</strong> Predict exam score from study hours, or house price from square feet.</div></li>
+              <li><span class="dot"></span><div><strong>Classification (Category):</strong> Spam vs. not-spam, or cat vs. dog photo.</div></li>
+            </ul>
+          </div>
+          <div class="card blue">
+            <span class="pill blue">No Answer Key</span>
+            <h3>2. Unsupervised Learning</h3>
+            <p><strong>Finds hidden data groups</strong> when nobody tells the computer what the labels are.</p>
+            <ul class="clean">
+              <li><span class="dot blue"></span><div><strong>Clustering:</strong> Grouping music listeners with similar tastes into playlists.</div></li>
+              <li><span class="dot blue"></span><div><strong>Anomaly Detection:</strong> Spotting an unusual credit-card charge that stands out.</div></li>
+            </ul>
+          </div>
+          <div class="card amber">
+            <span class="pill amber">Trial &amp; Reward</span>
+            <h3>3. Reinforcement Learning</h3>
+            <p><strong>Improves from trial rewards</strong> by taking actions in an environment and earning points.</p>
+            <ul class="clean">
+              <li><span class="dot amber"></span><div><strong>Game AI:</strong> Learning Chess, Go, or Atari by playing millions of games against itself.</div></li>
+              <li><span class="dot amber"></span><div><strong>Robotics:</strong> Teaching a robot arm to grasp objects without dropping them.</div></li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 6: THE ML WORKFLOW -->
+      <section class="slide" data-title="How Every ML Model Works">
+        <div class="kicker">THE ML WORKFLOW</div>
+        <h2>How Every ML Model Works</h2>
+        <p class="lead">Whether it's a 5-line Linear Regression model or a giant neural network, the workflow is the same 4 steps.</p>
+        <div class="grid-4" style="margin-bottom:20px;">
+          <div class="card">
+            <div class="step-num">1</div>
+            <h3>Gather Data</h3>
+            <p>Collect clean input-output pairs <code>(X, y)</code> and plot them to spot trends or weird values.</p>
+          </div>
+          <div class="card teal">
+            <div class="step-num">2</div>
+            <h3>Train Model</h3>
+            <p>Call <code>model.fit(X, y)</code> so the algorithm learns the best parameters from examples.</p>
+          </div>
+          <div class="card blue">
+            <div class="step-num" style="background:var(--blue);">3</div>
+            <h3>Make Predictions</h3>
+            <p>Call <code>model.predict(new_X)</code> to estimate answers for brand-new inputs it has never seen.</p>
+          </div>
+          <div class="card indigo">
+            <div class="step-num" style="background:var(--indigo);">4</div>
+            <h3>Check Accuracy</h3>
+            <p>Measure error (<strong>RMSE</strong> &amp; <strong>R&sup2;</strong>) on real data before trusting the model.</p>
+          </div>
+        </div>
+        <div class="eq-box dark" style="font-size:1rem;">
+          In Python's <code>scikit-learn</code>, Steps 2 &amp; 3 literally look like: &nbsp;<code>model.fit(X, y)</code> &nbsp;&rarr;&nbsp; <code>model.predict(X_new)</code>
+        </div>
+      </section>
+
+      <!-- SLIDE 7: PART 3 SECTION + DATASET -->
+      <section class="slide" data-title="Predicting Exam Scores">
+        <div class="kicker">PART 03 &bull; LINEAR REGRESSION IN ACTION</div>
+        <h2>Predicting Exam Scores From Study Hours</h2>
+        <div class="split-45-55">
+          <div style="display:flex;flex-direction:column;gap:14px;">
+            <div class="card teal">
+              <span class="pill">Our Class Dataset</span>
+              <h3>25 Students Surveyed</h3>
+              <p>We recorded how many hours each student studied (<strong>1 to 10 hours</strong>) and their exam score (<strong>0 to 100 pts</strong>).</p>
+              <p>Notice the clear upward trend &mdash; plus real-world <strong>noise</strong> (sleep, test nerves, prior knowledge) so the dots don't sit on one exact line.</p>
+            </div>
+            <div class="card">
+              <h3>Our Goal</h3>
+              <p>Use <strong>scikit-learn</strong> first to find the single straight line that best predicts any student's score, then unpack the 8th-grade Algebra powering it!</p>
+            </div>
+          </div>
+          <div>
+            <canvas id="canvasIntro" width="580" height="370"></canvas>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 8: SCIKIT-LEARN FIRST -->
+      <section class="slide" data-title="Linear Regression in scikit-learn">
+        <div class="kicker">START WITH CODE &bull; SCIKIT-LEARN FIRST</div>
+        <h2>Linear Regression in 5 Lines of Python</h2>
+        <div class="split-60-40">
+          <div>
+            <pre class="code"><span class="kw">from</span> sklearn.linear_model <span class="kw">import</span> LinearRegression
+
+<span class="cm"># 1. Create the model</span>
+model = <span class="fn">LinearRegression</span>()
+
+<span class="cm"># 2. Train on our 25 students (X must be 2D)</span>
+model.<span class="fn">fit</span>(study_hours.<span class="fn">reshape</span>(-<span class="num">1</span>, <span class="num">1</span>), exam_scores)
+
+<span class="cm"># 3. Inspect the learned line y = mx + b</span>
+slope = model.coef_[<span class="num">0</span>]       <span class="cm"># 6.86</span>
+intercept = model.intercept_ <span class="cm"># 24.79</span>
+
+<span class="cm"># 4. Predict for a brand-new student</span>
+pred = model.<span class="fn">predict</span>([[<span class="num">6.5</span>]]) <span class="cm"># 69.4 points</span></pre>
+            <div class="kpi-row">
+              <div class="kpi">
+                <div class="val">6.86</div>
+                <div class="lbl">Learned slope (<code>model.coef_</code>)</div>
+              </div>
+              <div class="kpi blue">
+                <div class="val">24.79</div>
+                <div class="lbl">Learned y-intercept</div>
+              </div>
+              <div class="kpi">
+                <div class="val">69.4 pts</div>
+                <div class="lbl">Predicted score for 6.5 hrs</div>
+              </div>
+            </div>
+          </div>
+          <div class="ctrl-panel" style="height:100%;justify-content:space-between;">
+            <div>
+              <span class="pill blue" style="margin-bottom:8px;">Live .predict() Simulator</span>
+              <h3 style="font-size:1.05rem;margin-bottom:6px;">Try Calling <code>model.predict()</code></h3>
+              <p style="font-size:0.88rem;color:var(--muted);margin-bottom:14px;">Slide the study hours to test the trained equation <code>6.86 * x + 24.79</code>.</p>
+              <div class="slider-row">
+                <div class="slider-head">
+                  <span>Input: Study Hours</span>
+                  <span id="predHoursVal" style="color:var(--teal);">6.5 hrs</span>
+                </div>
+                <input type="range" id="predHoursSlider" min="0" max="12" step="0.5" value="6.5" oninput="updateLivePredict()">
+              </div>
+            </div>
+            <div class="eq-box dark" id="predResultBox" style="margin:12px 0;">
+              model.predict([[6.5]]) &rarr; 69.4 pts
+            </div>
+            <div id="predWarning" style="font-size:0.84rem;color:var(--muted);min-height:38px;">
+              Inside our training range (1&ndash;10 hrs): reliable interpolation.
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 9: ALGEBRA CONNECTION (y = mx + b) -->
+      <section class="slide" data-title="It Is Just y = mx + b">
+        <div class="kicker">ALGEBRA CONNECTION</div>
+        <h2>It Is Just <code>y = mx + b</code></h2>
+        <div class="split-45-55">
+          <div style="display:flex;flex-direction:column;gap:12px;">
+            <div class="ctrl-panel">
+              <div class="slider-row">
+                <div class="slider-head"><span>Slope (<code>m</code>): Extra pts / hr</span><span id="algMVal" style="color:var(--teal);">6.86</span></div>
+                <input type="range" id="algMSlider" min="0" max="13" step="0.05" value="6.86" oninput="drawAlgebraSlide()">
+              </div>
+              <div class="slider-row">
+                <div class="slider-head"><span>Intercept (<code>b</code>): Score at 0 hrs</span><span id="algBVal" style="color:var(--blue);">24.79</span></div>
+                <input type="range" id="algBSlider" min="0" max="55" step="0.2" value="24.79" oninput="drawAlgebraSlide()">
+              </div>
+              <div class="btn-row">
+                <button class="btn btn-teal" type="button" onclick="snapBestFit()">Snap to Best Fit</button>
+                <button class="btn btn-outline" type="button" onclick="tryBadFit()">Try Rough Guess</button>
+              </div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:4px;">
+                <span class="stat-pill" id="algMsePill">MSE: 14.8</span>
+                <span class="stat-pill" id="algRmsePill">RMSE: &plusmn;3.8 pts</span>
+                <span class="stat-pill" id="algR2Pill" style="background:var(--teal-soft);color:var(--teal-dark);">R&sup2;: 0.959</span>
+              </div>
+            </div>
+            <ul class="clean">
+              <li><span class="dot"></span><div><strong>Teal Line:</strong> Predicted exam score for every study hour.</div></li>
+              <li><span class="dot rose"></span><div><strong>Dashed Red Lines (Residuals):</strong> Vertical miss between each student dot and your line.</div></li>
+              <li><span class="dot blue"></span><div><strong>Goal of <code>.fit()</code>:</strong> Shrink the average squared residual (<strong>MSE</strong>) as small as possible.</div></li>
+            </ul>
+          </div>
+          <div>
+            <canvas id="canvasAlgebra" width="580" height="385"></canvas>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 10: FINDING THE PARABOLA VERTEX (NO CALCULUS) -->
+      <section class="slide" data-title="Finding the Parabola Vertex">
+        <div class="kicker">HOW .FIT() WORKS &bull; ALGEBRA ONLY (NO CALCULUS)</div>
+        <h2>Finding the Parabola Vertex (&ldquo;Marble in a Bowl&rdquo;)</h2>
+        <div class="split-45-55">
+          <div style="display:flex;flex-direction:column;gap:12px;">
+            <div class="card teal">
+              <h3>Why a Parabola?</h3>
+              <p>Because MSE <strong>squares</strong> every error, plotting <code>MSE</code> vs. Slope (<code>m</code>) creates an upward-opening parabola <code>y = Ax&sup2; + Bx + C</code> &mdash; with <strong>one lowest point (the vertex)</strong>!</p>
+            </div>
+            <div class="ctrl-panel">
+              <strong style="font-size:0.9rem;">No Calculus Needed &mdash; Just Peek Left vs. Right:</strong>
+              <p style="font-size:0.84rem;color:var(--muted);">Check if stepping left or right lowers MSE, then roll downhill until both sides go uphill.</p>
+              <div class="btn-row">
+                <button class="btn btn-outline" type="button" onclick="resetMarble(2.2)">Drop Left (m=2.2)</button>
+                <button class="btn btn-outline" type="button" onclick="resetMarble(11.4)">Drop Right (m=11.4)</button>
+              </div>
+              <div class="btn-row">
+                <button class="btn btn-teal" type="button" onclick="stepMarble()">Roll 1 Step</button>
+                <button class="btn btn-blue" type="button" onclick="autoRollMarble()">Auto-Roll to Vertex</button>
+              </div>
+              <div id="marbleStatus" style="font-size:0.86rem;font-weight:700;color:var(--ink);">
+                Marble at m = 2.20 | MSE = 829.8 (Step 0)
+              </div>
+            </div>
+          </div>
+          <div>
+            <canvas id="canvasParabola" width="580" height="385"></canvas>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 11: NEW! WHAT IS R^2 (R-SQUARED)? -->
+      <section class="slide" data-title="What Is R-Squared (R²)?">
+        <div class="kicker">GRADING THE MODEL &bull; UNDERSTANDING R&sup2;</div>
+        <h2>What Is <code>R&sup2;</code> (R-Squared)?</h2>
+        <div class="split-45-55">
+          <div style="display:flex;flex-direction:column;gap:10px;">
+            <div class="card blue" style="padding:14px 16px;">
+              <span class="pill blue">The Big Idea</span>
+              <h3>Beat the &ldquo;Dumb Average&rdquo; Baseline!</h3>
+              <p>Without ML, your best lazy guess for every student is just the <strong>class average (62.5 pts)</strong>. <strong>R&sup2;</strong> measures what fraction of that lazy error your line eliminates!</p>
+            </div>
+            <div class="eq-box" style="padding:10px 12px;">
+              <div class="frac-row">
+                <span>R&sup2; = 1 &minus;</span>
+                <span class="frac">
+                  <span class="num-part">Our Line's Squared Error (SS<sub>res</sub>)</span>
+                  <span class="den-part">Average-Guess Squared Error (SS<sub>tot</sub>)</span>
+                </span>
+              </div>
+            </div>
+            <div class="ctrl-panel" style="padding:11px 13px;">
+              <strong style="font-size:0.85rem;">Compare 4 Models on Our 25 Students:</strong>
+              <div class="btn-row">
+                <button class="btn btn-outline active-choice" id="r2BtnBest" type="button" onclick="setR2Mode('best')">ML Line (0.959)</button>
+                <button class="btn btn-outline" id="r2BtnRough" type="button" onclick="setR2Mode('rough')">Rough Guess (0.55)</button>
+                <button class="btn btn-outline" id="r2BtnMean" type="button" onclick="setR2Mode('mean')">Average Only (0.00)</button>
+                <button class="btn btn-outline" id="r2BtnBad" type="button" onclick="setR2Mode('bad')">Wrong Slope (&lt; 0)</button>
+              </div>
+              <div id="r2CalcBox" style="font-size:0.84rem;font-weight:700;color:var(--teal-dark);line-height:1.4;">
+                R&sup2; = 1 &minus; (369 / 8,969) = 0.959 &rarr; Study hours explain 95.9% of score differences!
+              </div>
+            </div>
+            <div class="r2-scale">
+              <div class="r2-tier bad"><strong>R&sup2; &lt; 0</strong>Worse than guessing average</div>
+              <div class="r2-tier zero"><strong>R&sup2; = 0.0</strong>Same as guessing average</div>
+              <div class="r2-tier mid"><strong>0.5 &ndash; 0.8</strong>Useful, some noise left</div>
+              <div class="r2-tier top"><strong>0.9 &ndash; 1.0</strong>Strong fit (1.0 = exact!)</div>
+            </div>
+          </div>
+          <div>
+            <canvas id="canvasR2" width="580" height="395"></canvas>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 12: REPORT CARD & OUTLIERS -->
+      <section class="slide" data-title="Reading Your Model Report Card">
+        <div class="kicker">COLAB EXPERIMENTS</div>
+        <h2>Reading Your Model Report Card &amp; Outliers</h2>
+        <div class="callout-bar">
+          One extreme outlier (10 hrs studied, 15 pts) drops slope from 6.86 to 5.18 and slashes R&sup2; from 0.959 to 0.488!
+        </div>
+        <div class="split-45-55">
+          <div style="display:flex;flex-direction:column;gap:12px;">
+            <div class="kpi-row" style="grid-template-columns:1fr;margin-top:0;gap:10px;">
+              <div class="kpi" style="display:flex;align-items:center;justify-content:space-between;text-align:left;padding:12px 16px;">
+                <div><div class="lbl" style="margin:0;">Clean R&sup2; Score (max 1.0)</div><div style="font-size:0.78rem;color:var(--subtle);">Eliminates 95.9% of squared error vs. average</div></div>
+                <div class="val" style="font-size:1.65rem;">0.959</div>
+              </div>
+              <div class="kpi blue" style="display:flex;align-items:center;justify-content:space-between;text-align:left;padding:12px 16px;">
+                <div><div class="lbl" style="margin:0;">Typical Error (RMSE)</div><div style="font-size:0.78rem;color:var(--subtle);">Average miss in exam points</div></div>
+                <div class="val" style="font-size:1.65rem;">&plusmn;3.8 pts</div>
+              </div>
+              <div class="kpi rose" style="display:flex;align-items:center;justify-content:space-between;text-align:left;padding:12px 16px;">
+                <div><div class="lbl" style="margin:0;">R&sup2; After One Outlier</div><div style="font-size:0.78rem;color:var(--subtle);">Squared error gives outliers huge pull</div></div>
+                <div class="val" style="font-size:1.65rem;">0.488</div>
+              </div>
+            </div>
+            <div class="ctrl-panel">
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;">
+                <label style="font-size:0.9rem;font-weight:700;cursor:pointer;display:flex;align-items:center;gap:8px;">
+                  <input type="checkbox" id="outlierToggle" checked onchange="drawOutlierSlide()" style="width:16px;height:16px;accent-color:var(--rose);">
+                  Show Outlier at (10 hrs, <span id="outlierScoreTxt">15</span> pts)
+                </label>
+              </div>
+              <input type="range" id="outlierSlider" min="0" max="100" step="5" value="15" oninput="drawOutlierSlide()" style="accent-color:var(--rose);">
+              <div id="outlierLiveStats" style="font-size:0.84rem;font-weight:700;color:var(--rose);">
+                With Outlier: slope = 5.18 | R&sup2; = 0.488 | RMSE = &plusmn;14.8 pts
+              </div>
+            </div>
+          </div>
+          <div>
+            <canvas id="canvasOutlier" width="580" height="360"></canvas>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 13: OPEN GOOGLE COLAB PLAYGROUND -->
+      <section class="slide slide-section" data-title="Time to Experiment">
+        <div class="kicker">OPEN GOOGLE COLAB PLAYGROUND</div>
+        <h1>Time to Experiment!</h1>
+        <p class="subtitle">Run <strong>scikit-learn</strong>, drag the <code>y = mx + b</code> and parabola sliders, watch <code>R&sup2;</code> react to outliers, and train a brand-new Lemonade Stand predictor on your own numbers.</p>
+        <div class="grid-3" style="margin-bottom:24px;">
+          <div class="card" style="background:rgba(255,255,255,0.1);border-color:rgba(255,255,255,0.2);color:#fff;">
+            <h3 style="color:#5eead4;">1. Run All Cells</h3>
+            <p style="color:#e2e8f0;">Click <strong>File &rarr; Save a copy in Drive</strong>, then run <strong>Runtime &rarr; Run all</strong>.</p>
+          </div>
+          <div class="card" style="background:rgba(255,255,255,0.1);border-color:rgba(255,255,255,0.2);color:#fff;">
+            <h3 style="color:#7dd3fc;">2. Test the Sliders</h3>
+            <p style="color:#e2e8f0;">Beat MSE &lt; 16 by hand, roll the parabola marble from both sides, and toggle the outlier.</p>
+          </div>
+          <div class="card" style="background:rgba(255,255,255,0.1);border-color:rgba(255,255,255,0.2);color:#fff;">
+            <h3 style="color:#fde68a;">3. Build Your Own</h3>
+            <p style="color:#e2e8f0;">Edit the Part 5 <strong>Lemonade Stand</strong> arrays with your own real-life numbers!</p>
+          </div>
+        </div>
+        <div class="btn-row">
+          <a class="btn btn-hero" href="https://colab.research.google.com/drive/1poZhI4HcTbBy03GSttC1KWs1MWI3d4fh" target="_blank" rel="noopener">Open ml_fundamentals_8th_grade.ipynb in Colab &rarr;</a>
+          <button class="btn btn-outline" style="background:rgba(255,255,255,0.1);color:#fff;border-color:rgba(255,255,255,0.3);padding:12px 18px;" type="button" onclick="goTo(0)">Restart Deck</button>
+        </div>
+      </section>
+
+    </div>
+  </div>
+
+  <!-- Bottom Navigation Bar -->
+  <footer class="nav-bar">
+    <div class="nav-title">
+      <span>ML &amp; Linear Regression (8th Grade)</span>
+      <span style="color:#475569;">|</span>
+      <span id="navSlideName" style="color:#5eead4;font-weight:600;">Machine Learning Foundations</span>
+    </div>
+    <div class="dots" id="navDots"></div>
+    <div class="nav-controls">
+      <button class="nav-btn" id="prevBtn" type="button" onclick="step(-1)">&larr; Prev</button>
+      <span class="slide-counter" id="slideCounter">1 / 13</span>
+      <button class="nav-btn" id="nextBtn" type="button" onclick="step(1)">Next &rarr;</button>
+      <button class="nav-btn" type="button" onclick="toggleFullscreen()" title="Fullscreen">&#x26F6;</button>
+    </div>
+  </footer>
+</div>
+
+<script>
+const DATA = [[1.0, 31.7352], [1.375, 31.6903], [1.75, 38.0396], [2.125, 44.7911], [2.5, 39.6963], [2.875, 42.5089], [3.25, 53.4815], [3.625, 52.641], [4.0, 49.8874], [4.375, 57.254], [4.75, 55.5396], [5.125, 58.3417], [5.5, 64.3388], [5.875, 57.4527], [6.25, 61.1129], [6.625, 69.1572], [7.0, 69.9423], [7.375, 78.7266], [7.75, 76.0389], [8.125, 76.5821], [8.5, 92.3454], [8.875, 87.5465], [9.25, 91.6789], [9.625, 87.7761], [10.0, 94.5503]];
+const OPT_M = 6.858628;
+const OPT_B = 24.791760;
+const OPT_R2 = 0.958805;
+const Y_MEAN = 62.514214;
+const SS_TOT = 8969.127648;
+
+const slides = Array.from(document.querySelectorAll('.slide'));
+let current = 0;
+
+// Build navigation dots
+const dotsWrap = document.getElementById('navDots');
+slides.forEach((s, i) => {
+  const b = document.createElement('button');
+  b.className = 'nav-dot' + (i === 0 ? ' active' : '');
+  b.title = (i + 1) + '. ' + s.dataset.title;
+  b.onclick = () => goTo(i);
+  dotsWrap.appendChild(b);
+});
+
+function goTo(idx) {
+  if (idx < 0 || idx >= slides.length) return;
+  slides[current].classList.remove('active');
+  dotsWrap.children[current].classList.remove('active');
+  current = idx;
+  slides[current].classList.add('active');
+  dotsWrap.children[current].classList.add('active');
+  document.getElementById('slideCounter').textContent = (current + 1) + ' / ' + slides.length;
+  document.getElementById('navSlideName').textContent = slides[current].dataset.title;
+  document.getElementById('prevBtn').disabled = current === 0;
+  document.getElementById('nextBtn').disabled = current === slides.length - 1;
+  document.getElementById('progressFill').style.width = ((current + 1) / slides.length * 100) + '%';
+
+  // Redraw active canvas visuals
+  if (current === 6) drawIntroScatter();
+  if (current === 8) drawAlgebraSlide();
+  if (current === 9) drawParabolaSlide();
+  if (current === 10) drawR2Slide();
+  if (current === 11) drawOutlierSlide();
+}
+
+function step(delta) { goTo(current + delta); }
+
+document.addEventListener('keydown', (e) => {
+  if (e.target.tagName === 'INPUT') return;
+  if (e.key === 'ArrowRight' || e.key === 'PageDown' || e.key === ' ') { e.preventDefault(); step(1); }
+  if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); step(-1); }
+});
+
+function toggleFullscreen() {
+  if (!document.fullscreenElement) document.documentElement.requestFullscreen().catch(() => {});
+  else document.exitFullscreen().catch(() => {});
+}
+
+// --- Slide 2: Traditional vs ML Toggle ---
+function setMode(mode) {
+  document.getElementById('modeTrad').classList.toggle('active', mode === 'trad');
+  document.getElementById('modeML').classList.toggle('active', mode === 'ml');
+  const box = document.getElementById('modeOutput');
+  if (mode === 'trad') {
+    box.innerHTML = '<strong>Hand-Written Rule:</strong> <code>if hours &lt; 4: return 45; elif hours &lt; 7: return 65; else: return 85</code> &rarr; Typical miss: <strong style="color:var(--amber);">&plusmn;8.2 exam points</strong>. Clunky staircase jumps!';
+  } else {
+    box.innerHTML = '<strong>scikit-learn ML:</strong> Feed 25 past students into <code>LinearRegression().fit(X, y)</code> &rarr; Automatically discovers <code>Score = 6.86 * Hours + 24.79</code> &rarr; Typical miss drops to <strong style="color:var(--teal);">&plusmn;3.8 exam points</strong>!';
+  }
+}
+setMode('trad');
+
+// --- Slide 3: History Timeline ---
+const ERAS = [
+  '<strong>1805 &mdash; Method of Least Squares:</strong> Adrien-Marie Legendre and Carl Friedrich Gauss invented Least Squares to predict comet and planet orbits from noisy telescope observations &mdash; the exact same Linear Regression math we run in Python today!',
+  '<strong>1959 &mdash; Checkers AI:</strong> IBM researcher Arthur Samuel wrote a checkers program that improved by playing itself and coined the phrase <em>"machine learning"</em> &mdash; giving computers the ability to learn without being explicitly programmed.',
+  '<strong>2012 &mdash; Deep Learning Breakthrough:</strong> AlexNet used multi-layer neural networks on GPUs to slash image-recognition errors, sparking the modern computer-vision and speech-AI wave.',
+  '<strong>2017&ndash;Now &mdash; Transformers &amp; Everyday AI:</strong> The Transformer architecture enabled modern Large Language Models that read, reason, translate, and help write Python code every day.'
+];
+function selectEra(idx, el) {
+  document.querySelectorAll('.timeline-card').forEach(c => c.classList.remove('selected'));
+  el.classList.add('selected');
+  document.getElementById('eraDetail').innerHTML = ERAS[idx];
+}
+
+// --- Slide 8: Live Predict Simulator ---
+function updateLivePredict() {
+  const h = parseFloat(document.getElementById('predHoursSlider').value);
+  const score = OPT_M * h + OPT_B;
+  document.getElementById('predHoursVal').textContent = h.toFixed(1) + ' hrs';
+  document.getElementById('predResultBox').textContent = `model.predict([[${h.toFixed(1)}]]) -> ${score.toFixed(1)} pts`;
+  const warn = document.getElementById('predWarning');
+  if (score > 100) {
+    warn.innerHTML = '<strong style="color:var(--rose);">Extrapolation alert!</strong> Past 10 hrs, the straight line predicts &gt;100 pts even though exams cap at 100.';
+  } else if (h < 1) {
+    warn.innerHTML = '<strong style="color:var(--amber);">At 0 hours:</strong> the line predicts the y-intercept (<code>b = 24.79 pts</code>).';
+  } else {
+    warn.innerHTML = 'Inside our training range (1&ndash;10 hrs): reliable interpolation.';
+  }
+}
+
+// --- Shared Canvas Plot Helper ---
+function drawAxes(ctx, W, H, pad, xMin, xMax, yMin, yMax, xLabel, yLabel) {
+  const sx = x => pad.l + (x - xMin) / (xMax - xMin) * (W - pad.l - pad.r);
+  const sy = y => H - pad.b - (y - yMin) / (yMax - yMin) * (H - pad.t - pad.b);
+
+  ctx.clearRect(0, 0, W, H);
+  ctx.fillStyle = '#ffffff';
+  ctx.fillRect(0, 0, W, H);
+
+  ctx.strokeStyle = '#e2e8f0';
+  ctx.lineWidth = 1;
+  ctx.font = '12px -apple-system, sans-serif';
+  ctx.fillStyle = '#64748b';
+
+  const xStep = (xMax - xMin) <= 12 ? 2 : Math.ceil((xMax - xMin) / 6);
+  for (let x = Math.ceil(xMin); x <= xMax; x += xStep) {
+    const px = sx(x);
+    ctx.beginPath(); ctx.moveTo(px, pad.t); ctx.lineTo(px, H - pad.b); ctx.stroke();
+    ctx.textAlign = 'center';
+    ctx.fillText(x, px, H - pad.b + 18);
+  }
+  const yStep = yMax > 200 ? 200 : 20;
+  for (let y = yMin; y <= yMax; y += yStep) {
+    const py = sy(y);
+    ctx.beginPath(); ctx.moveTo(pad.l, py); ctx.lineTo(W - pad.r, py); ctx.stroke();
+    ctx.textAlign = 'right';
+    ctx.fillText(y, pad.l - 8, py + 4);
+  }
+
+  ctx.strokeStyle = '#334155';
+  ctx.lineWidth = 1.6;
+  ctx.beginPath();
+  ctx.moveTo(pad.l, pad.t);
+  ctx.lineTo(pad.l, H - pad.b);
+  ctx.lineTo(W - pad.r, H - pad.b);
+  ctx.stroke();
+
+  ctx.fillStyle = '#0f172a';
+  ctx.font = 'bold 13px -apple-system, sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText(xLabel, pad.l + (W - pad.l - pad.r) / 2, H - 8);
+  ctx.save();
+  ctx.translate(16, pad.t + (H - pad.t - pad.b) / 2);
+  ctx.rotate(-Math.PI / 2);
+  ctx.fillText(yLabel, 0, 0);
+  ctx.restore();
+
+  return { sx, sy };
+}
+
+// --- Slide 7: Intro Scatter ---
+function drawIntroScatter() {
+  const c = document.getElementById('canvasIntro');
+  const ctx = c.getContext('2d');
+  const pad = { l: 54, r: 20, t: 24, b: 44 };
+  const { sx, sy } = drawAxes(ctx, c.width, c.height, pad, 0, 11, 0, 108, 'Study Hours (x)', 'Exam Score (y)');
+  DATA.forEach(([x, y]) => {
+    ctx.beginPath();
+    ctx.arc(sx(x), sy(y), 5.5, 0, Math.PI * 2);
+    ctx.fillStyle = '#0284c7';
+    ctx.fill();
+    ctx.strokeStyle = '#ffffff';
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+  });
+}
+
+// --- Slide 9: Interactive y = mx + b + Residuals ---
+function drawAlgebraSlide() {
+  const m = parseFloat(document.getElementById('algMSlider').value);
+  const b = parseFloat(document.getElementById('algBSlider').value);
+  document.getElementById('algMVal').textContent = m.toFixed(2);
+  document.getElementById('algBVal').textContent = b.toFixed(2);
+
+  let sumSq = 0;
+  DATA.forEach(([x, y]) => { const e = (m * x + b) - y; sumSq += e * e; });
+  const mse = sumSq / DATA.length;
+  const rmse = Math.sqrt(mse);
+  const r2 = 1 - (sumSq / SS_TOT);
+  document.getElementById('algMsePill').textContent = 'MSE: ' + mse.toFixed(1);
+  document.getElementById('algRmsePill').textContent = 'RMSE: ±' + rmse.toFixed(1) + ' pts';
+  document.getElementById('algR2Pill').textContent = 'R²: ' + r2.toFixed(3);
+
+  const c = document.getElementById('canvasAlgebra');
+  const ctx = c.getContext('2d');
+  const pad = { l: 54, r: 20, t: 26, b: 44 };
+  const { sx, sy } = drawAxes(ctx, c.width, c.height, pad, 0, 11, 0, 110, 'Study Hours (x)', 'Exam Score (y)');
+
+  ctx.save();
+  ctx.setLineDash([4, 4]);
+  ctx.strokeStyle = '#e11d48';
+  ctx.lineWidth = 1.6;
+  DATA.forEach(([x, y]) => {
+    const yp = Math.max(0, Math.min(110, m * x + b));
+    ctx.beginPath();
+    ctx.moveTo(sx(x), sy(y));
+    ctx.lineTo(sx(x), sy(yp));
+    ctx.stroke();
+  });
+  ctx.restore();
+
+  ctx.strokeStyle = '#0d9488';
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  ctx.moveTo(sx(0), sy(b));
+  ctx.lineTo(sx(11), sy(m * 11 + b));
+  ctx.stroke();
+
+  DATA.forEach(([x, y]) => {
+    ctx.beginPath();
+    ctx.arc(sx(x), sy(y), 5, 0, Math.PI * 2);
+    ctx.fillStyle = '#0f172a';
+    ctx.fill();
+  });
+
+  ctx.fillStyle = '#0f172a';
+  ctx.font = 'bold 13px -apple-system, sans-serif';
+  ctx.textAlign = 'left';
+  ctx.fillText(`y = ${m.toFixed(2)}x + ${b.toFixed(2)}`, pad.l + 12, pad.t + 16);
+}
+function snapBestFit() {
+  document.getElementById('algMSlider').value = OPT_M.toFixed(2);
+  document.getElementById('algBSlider').value = OPT_B.toFixed(2);
+  drawAlgebraSlide();
+}
+function tryBadFit() {
+  document.getElementById('algMSlider').value = 3.0;
+  document.getElementById('algBSlider').value = 40.0;
+  drawAlgebraSlide();
+}
+
+// --- Slide 10: Parabola Vertex Marble Simulator ---
+function mseForM(m) {
+  let s = 0;
+  for (let i = 0; i < DATA.length; i++) {
+    const e = (m * DATA[i][0] + OPT_B) - DATA[i][1];
+    s += e * e;
+  }
+  return s / DATA.length;
+}
+
+let marbleM = 2.2, marbleStep = 0.7, marblePath = [2.2], rollTimer = null;
+
+function resetMarble(startM) {
+  if (rollTimer) { clearInterval(rollTimer); rollTimer = null; }
+  marbleM = startM;
+  marbleStep = 0.7;
+  marblePath = [startM];
+  drawParabolaSlide();
+}
+
+function stepMarble() {
+  const cur = mseForM(marbleM);
+  const left = mseForM(marbleM - marbleStep);
+  const right = mseForM(marbleM + marbleStep);
+  if (left < cur && left <= right) {
+    marbleM -= marbleStep;
+  } else if (right < cur) {
+    marbleM += marbleStep;
+  } else {
+    marbleStep *= 0.5;
+  }
+  marblePath.push(marbleM);
+  drawParabolaSlide();
+}
+
+function autoRollMarble() {
+  if (rollTimer) clearInterval(rollTimer);
+  let count = 0;
+  rollTimer = setInterval(() => {
+    stepMarble();
+    count++;
+    if (count >= 16 || Math.abs(marbleM - OPT_M) < 0.02) {
+      clearInterval(rollTimer);
+      rollTimer = null;
+    }
+  }, 140);
+}
+
+function drawParabolaSlide() {
+  const c = document.getElementById('canvasParabola');
+  const ctx = c.getContext('2d');
+  const pad = { l: 58, r: 20, t: 26, b: 44 };
+  const { sx, sy } = drawAxes(ctx, c.width, c.height, pad, 1.5, 12.2, 0, 1100, 'Slope (m)', 'MSE Loss');
+
+  ctx.strokeStyle = '#0f172a';
+  ctx.lineWidth = 2.6;
+  ctx.beginPath();
+  for (let m = 1.5; m <= 12.2; m += 0.1) {
+    const px = sx(m), py = sy(Math.min(1100, mseForM(m)));
+    if (m === 1.5) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+  }
+  ctx.stroke();
+
+  ctx.strokeStyle = '#e11d48';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  marblePath.forEach((m, i) => {
+    const px = sx(m), py = sy(Math.min(1100, mseForM(m)));
+    if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+  });
+  ctx.stroke();
+
+  marblePath.forEach((m) => {
+    ctx.beginPath();
+    ctx.arc(sx(m), sy(Math.min(1100, mseForM(m))), 4, 0, Math.PI * 2);
+    ctx.fillStyle = '#e11d48';
+    ctx.fill();
+  });
+
+  const vx = sx(OPT_M), vy = sy(mseForM(OPT_M));
+  ctx.beginPath();
+  ctx.arc(vx, vy, 8, 0, Math.PI * 2);
+  ctx.fillStyle = '#facc15';
+  ctx.fill();
+  ctx.strokeStyle = '#0f172a';
+  ctx.lineWidth = 2;
+  ctx.stroke();
+
+  const mx = sx(marbleM), my = sy(Math.min(1100, mseForM(marbleM)));
+  ctx.beginPath();
+  ctx.arc(mx, my, 7.5, 0, Math.PI * 2);
+  ctx.fillStyle = '#0d9488';
+  ctx.fill();
+  ctx.strokeStyle = '#ffffff';
+  ctx.lineWidth = 2;
+  ctx.stroke();
+
+  ctx.fillStyle = '#0f172a';
+  ctx.font = 'bold 12px -apple-system, sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText(`Vertex: m = ${OPT_M.toFixed(2)} (MSE = ${mseForM(OPT_M).toFixed(1)})`, vx, vy - 14);
+
+  document.getElementById('marbleStatus').textContent =
+    `Marble at m = ${marbleM.toFixed(2)} | MSE = ${mseForM(marbleM).toFixed(1)} (Step ${marblePath.length - 1})`;
+}
+
+// --- Slide 11: Interactive R^2 Visualizer ---
+let r2Mode = 'best';
+const R2_PRESETS = {
+  best:  { m: OPT_M, b: OPT_B, color: '#0d9488', label: 'ML Best-Fit Line (y = 6.86x + 24.79)', btn: 'r2BtnBest' },
+  rough: { m: 3.0,   b: 40.0,  color: '#0284c7', label: 'Rough Guess Line (y = 3.00x + 40.00)', btn: 'r2BtnRough' },
+  mean:  { m: 0.0,   b: Y_MEAN,color: '#d97706', label: 'Dumb Baseline: Always Guess Mean (62.5)', btn: 'r2BtnMean' },
+  bad:   { m: -2.0,  b: 75.0,  color: '#e11d48', label: 'Wrong Slope Line (y = -2.00x + 75.00)', btn: 'r2BtnBad' }
+};
+
+function setR2Mode(mode) {
+  r2Mode = mode;
+  Object.values(R2_PRESETS).forEach(p => {
+    document.getElementById(p.btn).classList.remove('active-choice');
+  });
+  document.getElementById(R2_PRESETS[mode].btn).classList.add('active-choice');
+  drawR2Slide();
+}
+
+function drawR2Slide() {
+  const preset = R2_PRESETS[r2Mode];
+  let ssRes = 0;
+  DATA.forEach(([x, y]) => {
+    const e = (preset.m * x + preset.b) - y;
+    ssRes += e * e;
+  });
+  const r2 = 1 - (ssRes / SS_TOT);
+
+  const calcBox = document.getElementById('r2CalcBox');
+  const ssResFmt = Math.round(ssRes).toLocaleString();
+  const ssTotFmt = Math.round(SS_TOT).toLocaleString();
+  if (r2Mode === 'best') {
+    calcBox.style.color = 'var(--teal-dark)';
+    calcBox.innerHTML = `R&sup2; = 1 &minus; (${ssResFmt} / ${ssTotFmt}) = <strong>${r2.toFixed(3)}</strong> &rarr; Eliminates 95.9% of squared error vs. guessing the average!`;
+  } else if (r2Mode === 'rough') {
+    calcBox.style.color = '#0369a1';
+    calcBox.innerHTML = `R&sup2; = 1 &minus; (${ssResFmt} / ${ssTotFmt}) = <strong>${r2.toFixed(3)}</strong> &rarr; Better than average, but leaves lots of room to improve.`;
+  } else if (r2Mode === 'mean') {
+    calcBox.style.color = '#92400e';
+    calcBox.innerHTML = `R&sup2; = 1 &minus; (${ssResFmt} / ${ssTotFmt}) = <strong>0.000</strong> &rarr; Error equals the baseline, so R&sup2; is zero!`;
+  } else {
+    calcBox.style.color = 'var(--rose)';
+    calcBox.innerHTML = `R&sup2; = 1 &minus; (${ssResFmt} / ${ssTotFmt}) = <strong>${r2.toFixed(2)}</strong> &rarr; Negative! This line is worse than just guessing the average.`;
+  }
+
+  const c = document.getElementById('canvasR2');
+  const ctx = c.getContext('2d');
+  const pad = { l: 54, r: 20, t: 28, b: 44 };
+  const { sx, sy } = drawAxes(ctx, c.width, c.height, pad, 0, 11, 0, 110, 'Study Hours (x)', 'Exam Score (y)');
+
+  // Always show flat Mean Baseline as dashed amber reference
+  ctx.save();
+  ctx.setLineDash([6, 5]);
+  ctx.strokeStyle = '#d97706';
+  ctx.lineWidth = 2.2;
+  ctx.beginPath();
+  ctx.moveTo(sx(0), sy(Y_MEAN));
+  ctx.lineTo(sx(11), sy(Y_MEAN));
+  ctx.stroke();
+  ctx.restore();
+
+  // Draw residual error bars for active model
+  ctx.save();
+  ctx.setLineDash([3, 3]);
+  ctx.strokeStyle = preset.color;
+  ctx.lineWidth = 1.7;
+  DATA.forEach(([x, y]) => {
+    const yp = Math.max(0, Math.min(110, preset.m * x + preset.b));
+    ctx.beginPath();
+    ctx.moveTo(sx(x), sy(y));
+    ctx.lineTo(sx(x), sy(yp));
+    ctx.stroke();
+  });
+  ctx.restore();
+
+  // Draw active line
+  ctx.strokeStyle = preset.color;
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  ctx.moveTo(sx(0), sy(Math.max(0, Math.min(110, preset.b))));
+  ctx.lineTo(sx(11), sy(Math.max(0, Math.min(110, preset.m * 11 + preset.b))));
+  ctx.stroke();
+
+  // Data points
+  DATA.forEach(([x, y]) => {
+    ctx.beginPath();
+    ctx.arc(sx(x), sy(y), 4.8, 0, Math.PI * 2);
+    ctx.fillStyle = '#0f172a';
+    ctx.fill();
+  });
+
+  // Clean legend inside canvas
+  ctx.font = 'bold 12px -apple-system, sans-serif';
+  ctx.textAlign = 'left';
+  ctx.fillStyle = '#b45309';
+  ctx.fillText(`--- Mean Baseline (y = ${Y_MEAN.toFixed(1)}, SS_tot = ${ssTotFmt})`, pad.l + 10, pad.t + 14);
+  ctx.fillStyle = preset.color;
+  ctx.fillText(`___ ${preset.label}  [SS_res = ${ssResFmt}]`, pad.l + 10, pad.t + 32);
+}
+
+// --- Slide 12: Outlier Sensitivity ---
+function olsFit(points) {
+  const n = points.length;
+  let sx = 0, sy = 0;
+  points.forEach(([x, y]) => { sx += x; sy += y; });
+  const mx = sx / n, my = sy / n;
+  let num = 0, den = 0;
+  points.forEach(([x, y]) => { num += (x - mx) * (y - my); den += (x - mx) * (x - mx); });
+  const m = num / den;
+  const b = my - m * mx;
+  let ssRes = 0, ssTot = 0;
+  points.forEach(([x, y]) => {
+    const yp = m * x + b;
+    ssRes += (y - yp) ** 2;
+    ssTot += (y - my) ** 2;
+  });
+  return { m, b, r2: 1 - ssRes / ssTot, rmse: Math.sqrt(ssRes / n) };
+}
+
+function drawOutlierSlide() {
+  const showOut = document.getElementById('outlierToggle').checked;
+  const outY = parseFloat(document.getElementById('outlierSlider').value);
+  document.getElementById('outlierScoreTxt').textContent = outY.toFixed(0);
+
+  const pts = showOut ? DATA.concat([[10.0, outY]]) : DATA;
+  const fit = olsFit(pts);
+
+  const statsEl = document.getElementById('outlierLiveStats');
+  if (showOut) {
+    statsEl.style.color = 'var(--rose)';
+    statsEl.textContent = `With Outlier: slope = ${fit.m.toFixed(2)} | R² = ${fit.r2.toFixed(3)} | RMSE = ±${fit.rmse.toFixed(1)} pts`;
+  } else {
+    statsEl.style.color = 'var(--teal)';
+    statsEl.textContent = `Clean Data: slope = ${fit.m.toFixed(2)} | R² = ${fit.r2.toFixed(3)} | RMSE = ±${fit.rmse.toFixed(1)} pts`;
+  }
+
+  const c = document.getElementById('canvasOutlier');
+  const ctx = c.getContext('2d');
+  const pad = { l: 54, r: 20, t: 24, b: 44 };
+  const { sx, sy } = drawAxes(ctx, c.width, c.height, pad, 0, 11, 0, 110, 'Study Hours (x)', 'Exam Score (y)');
+
+  ctx.save();
+  ctx.setLineDash([6, 5]);
+  ctx.strokeStyle = '#64748b';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(sx(0), sy(OPT_B));
+  ctx.lineTo(sx(11), sy(OPT_M * 11 + OPT_B));
+  ctx.stroke();
+  ctx.restore();
+
+  ctx.strokeStyle = showOut ? '#e11d48' : '#0d9488';
+  ctx.lineWidth = 2.8;
+  ctx.beginPath();
+  ctx.moveTo(sx(0), sy(fit.b));
+  ctx.lineTo(sx(11), sy(fit.m * 11 + fit.b));
+  ctx.stroke();
+
+  DATA.forEach(([x, y]) => {
+    ctx.beginPath();
+    ctx.arc(sx(x), sy(y), 4.8, 0, Math.PI * 2);
+    ctx.fillStyle = '#0284c7';
+    ctx.fill();
+  });
+
+  if (showOut) {
+    const ox = sx(10.0), oy = sy(outY);
+    ctx.strokeStyle = '#e11d48';
+    ctx.lineWidth = 3.5;
+    ctx.beginPath();
+    ctx.moveTo(ox - 7, oy - 7); ctx.lineTo(ox + 7, oy + 7);
+    ctx.moveTo(ox + 7, oy - 7); ctx.lineTo(ox - 7, oy + 7);
+    ctx.stroke();
+  }
+
+  ctx.fillStyle = '#334155';
+  ctx.font = 'bold 12px -apple-system, sans-serif';
+  ctx.textAlign = 'left';
+  ctx.fillText('--- Clean Fit (m=6.86)', pad.l + 10, pad.t + 16);
+  ctx.fillStyle = showOut ? '#e11d48' : '#0d9488';
+  ctx.fillText(`___ Active Fit (m=${fit.m.toFixed(2)})`, pad.l + 10, pad.t + 34);
+}
+
+// Initialize
+goTo(0);
+</script>
+</body>
+</html>

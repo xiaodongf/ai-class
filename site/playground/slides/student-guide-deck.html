@@ -1,0 +1,936 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Student Project Deck — Chat-GP-Teen Python Studio &amp; Gomoku Arena</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --surface-2: #0b1220;
+      --border: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #6366f1;
+      --accent-soft: rgba(99, 102, 241, 0.16);
+      --emerald: #10b981;
+      --emerald-soft: rgba(16, 185, 129, 0.16);
+      --amber: #f59e0b;
+      --amber-soft: rgba(245, 158, 11, 0.16);
+      --rose: #f43f5e;
+      --cyan: #06b6d4;
+      --code-bg: #020617;
+    }
+
+    body.light {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --surface-2: #f8fafc;
+      --border: #cbd5e1;
+      --text: #0f172a;
+      --muted: #475569;
+      --accent: #4f46e5;
+      --accent-soft: rgba(79, 70, 229, 0.1);
+      --emerald: #059669;
+      --emerald-soft: rgba(5, 150, 105, 0.1);
+      --amber: #d97706;
+      --amber-soft: rgba(217, 119, 6, 0.12);
+      --rose: #e11d48;
+      --cyan: #0891b2;
+      --code-bg: #0f172a;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+    }
+
+    /* Top Control Bar */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 20px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      font-size: 13px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+    }
+
+    .brand-logo {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      background: var(--accent);
+      color: #fff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      font-weight: 800;
+    }
+
+    .controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 12px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: border-color 0.15s, background 0.15s;
+    }
+
+    .btn:hover:not(:disabled) { border-color: var(--accent); }
+    .btn:disabled { opacity: 0.4; cursor: default; }
+    .btn-primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    select.slide-jump {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 5px 10px;
+      font-size: 12px;
+      cursor: pointer;
+    }
+
+    /* Progress Bar */
+    .progress-track {
+      height: 3px;
+      background: var(--border);
+      width: 100%;
+    }
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--accent), var(--emerald));
+      transition: width 0.25s ease;
+    }
+
+    /* Stage */
+    .stage {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px 20px 32px;
+    }
+
+    .slide {
+      display: none;
+      width: 100%;
+      max-width: 1060px;
+      min-height: 580px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 40px 48px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.25);
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 24px;
+      animation: fadeIn 0.22s ease;
+    }
+
+    .slide.active { display: flex; }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .slide-kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--emerald);
+      margin-bottom: 10px;
+    }
+
+    .pill {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .pill-accent { background: var(--accent-soft); color: var(--accent); }
+    .pill-emerald { background: var(--emerald-soft); color: var(--emerald); }
+    .pill-amber { background: var(--amber-soft); color: var(--amber); }
+
+    h1 {
+      margin: 0 0 12px;
+      font-size: 40px;
+      line-height: 1.15;
+      letter-spacing: -0.02em;
+    }
+
+    h2 {
+      margin: 0 0 10px;
+      font-size: 30px;
+      line-height: 1.2;
+      letter-spacing: -0.015em;
+    }
+
+    h3 {
+      margin: 0 0 8px;
+      font-size: 17px;
+      font-weight: 700;
+    }
+
+    .subtitle {
+      font-size: 17px;
+      color: var(--muted);
+      line-height: 1.55;
+      margin: 0;
+      max-width: 780px;
+    }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+
+    @media (max-width: 820px) {
+      .slide { padding: 24px 22px; min-height: auto; }
+      h1 { font-size: 28px; }
+      h2 { font-size: 23px; }
+      .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; }
+    }
+
+    .card {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px 20px;
+    }
+
+    .card p, .card li {
+      font-size: 14px;
+      color: var(--muted);
+      line-height: 1.55;
+    }
+
+    .card strong { color: var(--text); }
+
+    ul.clean {
+      margin: 8px 0 0;
+      padding-left: 18px;
+    }
+    ul.clean li { margin-bottom: 6px; }
+
+    pre {
+      margin: 0;
+      background: var(--code-bg);
+      color: #e2e8f0;
+      border: 1px solid #1e293b;
+      border-radius: 12px;
+      padding: 16px 18px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 13px;
+      line-height: 1.55;
+      overflow-x: auto;
+    }
+
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.9em;
+      background: var(--accent-soft);
+      color: var(--text);
+      padding: 1px 6px;
+      border-radius: 5px;
+    }
+
+    pre code { background: none; padding: 0; color: inherit; }
+
+    .kw { color: #818cf8; font-weight: 600; }
+    .fn { color: #38bdf8; }
+    .str { color: #34d399; }
+    .num { color: #fbbf24; }
+    .cm { color: #64748b; font-style: italic; }
+
+    .flow-row {
+      display: flex;
+      align-items: stretch;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .flow-step {
+      flex: 1;
+      min-width: 170px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      position: relative;
+    }
+    .flow-num {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background: var(--accent);
+      color: #fff;
+      font-size: 12px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 10px;
+    }
+
+    .slide-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-top: 1px solid var(--border);
+      padding-top: 14px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .hero-board {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px;
+    }
+
+    .checklist-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 16px;
+      font-size: 14px;
+    }
+
+    .check-badge {
+      min-width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      background: var(--emerald-soft);
+      color: var(--emerald);
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+    }
+
+    /* Print to PDF: 1 slide per landscape page */
+    @media print {
+      @page { size: landscape; margin: 0.4in; }
+      body { background: #ffffff !important; color: #0f172a !important; }
+      .topbar, .progress-track { display: none !important; }
+      .stage { display: block; padding: 0; }
+      .slide {
+        display: flex !important;
+        page-break-after: always;
+        break-after: page;
+        box-shadow: none;
+        min-height: 92vh;
+        max-width: 100%;
+        border: 1px solid #cbd5e1;
+      }
+      .slide:last-child { page-break-after: auto; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-logo">Py</span>
+      <span>Chat-GP-Teen Python Studio — Student Kickoff Deck</span>
+    </div>
+    <div class="controls">
+      <select id="slideJump" class="slide-jump" aria-label="Jump to slide"></select>
+      <button id="prevBtn" class="btn" type="button">← Prev</button>
+      <button id="nextBtn" class="btn btn-primary" type="button">Next →</button>
+      <button id="themeBtn" class="btn" type="button">Light / Dark</button>
+      <button class="btn" type="button" onclick="window.print()">Print / PDF</button>
+    </div>
+  </header>
+
+  <div class="progress-track">
+    <div id="progressFill" class="progress-fill" style="width: 8.3%"></div>
+  </div>
+
+  <main class="stage">
+
+    <!-- SLIDE 1: TITLE -->
+    <section class="slide active" data-title="1. Welcome">
+      <div class="grid-2" style="align-items: center; flex: 1;">
+        <div>
+          <div class="slide-kicker">Student Project Kickoff · Python + Game AI</div>
+          <h1>Chat-GP-Teen Python Studio &amp; Gomoku Arena</h1>
+          <p class="subtitle">
+            Practice real Python right in your browser, design your own board-scoring Gomoku AI, play against it live, and compete in a class tournament!
+          </p>
+          <div style="margin-top: 22px; display: flex; flex-wrap: wrap; gap: 8px;">
+            <span class="pill pill-emerald">Zero Installs (Browser Python 3.12)</span>
+            <span class="pill pill-accent">Colab-Style Notebooks</span>
+            <span class="pill pill-amber">Human vs. AI &amp; Class Tournament</span>
+          </div>
+        </div>
+        <div class="hero-board">
+          <svg viewBox="0 0 260 260" width="250" height="250" aria-label="Gomoku board illustration">
+            <rect x="6" y="6" width="248" height="248" rx="16" fill="#e6ba73" stroke="#9a6b2f" stroke-width="3"/>
+            <g stroke="#5c3d16" stroke-width="1.2" opacity="0.85">
+              <line x1="30" y1="30" x2="230" y2="30"/><line x1="30" y1="70" x2="230" y2="70"/>
+              <line x1="30" y1="110" x2="230" y2="110"/><line x1="30" y1="150" x2="230" y2="150"/>
+              <line x1="30" y1="190" x2="230" y2="190"/><line x1="30" y1="230" x2="230" y2="230"/>
+              <line x1="30" y1="30" x2="30" y2="230"/><line x1="70" y1="30" x2="70" y2="230"/>
+              <line x1="110" y1="30" x2="110" y2="230"/><line x1="150" y1="30" x2="150" y2="230"/>
+              <line x1="190" y1="30" x2="190" y2="230"/><line x1="230" y1="30" x2="230" y2="230"/>
+            </g>
+            <!-- Winning diagonal line -->
+            <line x1="50" y1="50" x2="210" y2="210" stroke="#10b981" stroke-width="7" stroke-linecap="round" opacity="0.65"/>
+            <!-- Black 5-in-a-row -->
+            <circle cx="50" cy="50" r="14" fill="#18181b"/><circle cx="90" cy="90" r="14" fill="#18181b"/>
+            <circle cx="130" cy="130" r="14" fill="#18181b"/><circle cx="170" cy="170" r="14" fill="#18181b"/>
+            <circle cx="210" cy="210" r="14" fill="#18181b"/>
+            <circle cx="50" cy="50" r="4" fill="#22c55e"/><circle cx="90" cy="90" r="4" fill="#22c55e"/>
+            <circle cx="130" cy="130" r="4" fill="#22c55e"/><circle cx="170" cy="170" r="4" fill="#22c55e"/>
+            <circle cx="210" cy="210" r="4" fill="#22c55e"/>
+            <!-- White stones -->
+            <circle cx="130" cy="90" r="14" fill="#f8fafc" stroke="#64748b" stroke-width="1.5"/>
+            <circle cx="90" cy="130" r="14" fill="#f8fafc" stroke="#64748b" stroke-width="1.5"/>
+            <circle cx="170" cy="130" r="14" fill="#f8fafc" stroke="#64748b" stroke-width="1.5"/>
+            <circle cx="130" cy="170" r="14" fill="#f8fafc" stroke="#64748b" stroke-width="1.5"/>
+            <!-- Heatmap hint cell -->
+            <rect x="195" y="95" width="30" height="30" rx="6" fill="rgba(79,70,229,0.78)"/>
+            <text x="210" y="114" text-anchor="middle" fill="#fff" font-size="11" font-weight="700">+3.5k</text>
+          </svg>
+        </div>
+      </div>
+      <div class="slide-footer">
+        <span>Use ← / → arrow keys or Spacebar to navigate</span>
+        <span>Slide 1 / 12</span>
+      </div>
+    </section>
+
+    <!-- SLIDE 2: WHAT IS THIS PLATFORM? -->
+    <section class="slide" data-title="2. What You Can Build">
+      <div>
+        <div class="slide-kicker">Platform Overview</div>
+        <h2>One Playground: From First Script to Game AI</h2>
+        <p class="subtitle">Everything runs inside your web browser using Python 3.12 (Pyodide) — works on Chromebooks, Macs, and Windows.</p>
+      </div>
+      <div class="grid-3">
+        <div class="card">
+          <span class="pill pill-emerald">Track A · Small Tasks</span>
+          <h3 style="margin-top: 10px;">8 Quick Colab Notebooks</h3>
+          <p>Warm up with variables, loops, functions, and dictionaries:</p>
+          <ul class="clean">
+            <li>Story Generator &amp; Bill Splitter</li>
+            <li>Number Guessing &amp; Rock-Paper-Scissors</li>
+            <li>Password Checker, Flashcards &amp; Caesar Cipher</li>
+          </ul>
+        </div>
+        <div class="card">
+          <span class="pill pill-accent">Track B · Medium Projects</span>
+          <h3 style="margin-top: 10px;">Multi-File Apps &amp; Charts</h3>
+          <p>Split code across real <code>.py</code> modules, JSON/CSV data, and unit tests:</p>
+          <ul class="clean">
+            <li><strong>09. Expense Tracker</strong> (JSON + tests)</li>
+            <li><strong>10. Sports Data Explorer</strong> (<code>pandas</code> + <code>matplotlib</code> charts)</li>
+          </ul>
+        </div>
+        <div class="card" style="border-color: var(--emerald);">
+          <span class="pill pill-amber">Track C · Capstones</span>
+          <h3 style="margin-top: 10px;">11. RPG &amp; 12. Gomoku Arena</h3>
+          <p>Work inside a full package tree with an interactive visual arena:</p>
+          <ul class="clean">
+            <li>Write your own Gomoku scoring AI</li>
+            <li>Play live against your AI + inspect its heatmap</li>
+            <li>Upload &amp; battle classmates in a tournament!</li>
+          </ul>
+        </div>
+      </div>
+      <div class="slide-footer">
+        <span>Chat-GP-Teen Python Studio</span>
+        <span>Slide 2 / 12</span>
+      </div>
+    </section>
+
+    <!-- SLIDE 3: START IN 60 SECONDS WITH ANTIGRAVITY -->
+    <section class="slide" data-title="3. Start with Antigravity">
+      <div>
+        <div class="slide-kicker">Quick Start · Antigravity + GitHub</div>
+        <h2>How to Start with Antigravity &amp; Our Shared Repo</h2>
+        <p class="subtitle">Everyone clones the same GitHub repository and adds their own file—zero merge conflicts!</p>
+      </div>
+      <div class="flow-row">
+        <div class="flow-step">
+          <div class="flow-num">1</div>
+          <h3>Clone / Pull in Antigravity</h3>
+          <p style="font-size: 13px; color: var(--muted);">
+            Open Antigravity and pull our shared repo:<br/><br/>
+            <code>github.com/xiaodongf/chat-gp-teen-coding</code><br/><br/>
+            Always run <code>git pull --rebase</code> first!
+          </p>
+        </div>
+        <div class="flow-step">
+          <div class="flow-num">2</div>
+          <h3>Launch Playground</h3>
+          <p style="font-size: 13px; color: var(--muted);">
+            Run locally in terminal:<br/><br/>
+            <code>npm install</code> (first time)<br/>
+            <code>npm run dev</code><br/><br/>
+            Then open <code>http://localhost:5173</code> in your browser.
+          </p>
+        </div>
+        <div class="flow-step">
+          <div class="flow-num">3</div>
+          <h3>Create Your File</h3>
+          <p style="font-size: 13px; color: var(--muted);">
+            Create your own uniquely named strategy file:<br/><br/>
+            <code>submissions/gomoku/&lt;your_name&gt;_strategy.py</code><br/><br/>
+            (e.g., <code>alice_strategy.py</code>).
+          </p>
+        </div>
+        <div class="flow-step">
+          <div class="flow-num">4</div>
+          <h3>Play, Test &amp; Push</h3>
+          <p style="font-size: 13px; color: var(--muted);">
+            Test your AI live in the <strong>Gomoku Arena</strong>, validate with Python, and ask Antigravity to push your file to GitHub!
+          </p>
+        </div>
+      </div>
+      <div class="slide-footer">
+        <span>Tip: Every .py file in submissions/gomoku/ automatically appears in everyone's Gomoku Arena!</span>
+        <span>Slide 3 / 12</span>
+      </div>
+    </section>
+
+    <!-- SLIDE 4: WORKSPACE MAP -->
+    <section class="slide" data-title="4. Workspace Tour">
+      <div>
+        <div class="slide-kicker">Interface Guide</div>
+        <h2>Tour of the 3-Pane Workspace</h2>
+        <p class="subtitle">Simple tasks hide extra panels; medium &amp; large projects unlock full coding tools.</p>
+      </div>
+      <div class="grid-3">
+        <div class="card">
+          <h3>📁 Left: File Explorer</h3>
+          <ul class="clean">
+            <li>Browse <code>main.ipynb</code>, Python modules (<code>.py</code>), data files, and <code>tests/</code>.</li>
+            <li>Create new files (<strong>+</strong>) or upload local files.</li>
+            <li><strong>Auto-Reload:</strong> Editing any <code>.py</code> file automatically reloads imports on the next run!</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>⚡ Center: Editor &amp; Arena</h3>
+          <ul class="clean">
+            <li>Switch tabs at the top between <strong>Gomoku Arena</strong>, <strong>main.ipynb</strong>, and <strong>strategies/my_strategy.py</strong>.</li>
+            <li>Inline <code>input()</code> prompt bars, rich HTML tables, and <code>matplotlib</code> charts.</li>
+            <li>Hit <strong>⏹ Stop</strong> anytime if you accidentally write an infinite loop!</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>🧪 Right: Power Drawer</h3>
+          <ul class="clean">
+            <li><strong>Vars:</strong> Inspect live Python variables &amp; shapes.</li>
+            <li><strong>Tests:</strong> One-click unit test runner (<code>PASS</code>/<code>FAIL</code>).</li>
+            <li><strong>Submits:</strong> View revision history (<code>v1</code>, <code>v2</code>) &amp; restore anytime.</li>
+            <li><strong>Snaps:</strong> Save named checkpoints before big refactors.</li>
+          </ul>
+        </div>
+      </div>
+      <div class="slide-footer">
+        <span>Use the top-left and top-right panel icons to collapse or expand sidebars anytime.</span>
+        <span>Slide 4 / 12</span>
+      </div>
+    </section>
+
+    <!-- SLIDE 5: GOMOKU PROJECT STRUCTURE -->
+    <section class="slide" data-title="5. Inside Gomoku">
+      <div>
+        <div class="slide-kicker">Project 12 · Gomoku Strategy Arena</div>
+        <h2>What's Already Built vs. What You Write</h2>
+        <p class="subtitle">We built the game rules, board UI, move loop, and bots—so you focus 100% on AI strategy!</p>
+      </div>
+      <div class="grid-2">
+        <div class="card">
+          <span class="pill pill-accent">Already Built for You</span>
+          <h3 style="margin-top: 10px;">Engine, Rules, Bots &amp; Board UI</h3>
+          <ul class="clean">
+            <li><code>gomoku/board.py</code> — 15×15 &amp; 9×9 grid, 5-in-a-row win check, line iterator.</li>
+            <li><code>gomoku/strategy.py</code> — <code>BaseStrategy</code> with the main move loop &amp; random tie-breaking.</li>
+            <li><code>gomoku/bots.py</code> — 3 sparring bots you can play against (and study!).</li>
+            <li><code>Gomoku Arena</code> tab — Clickable wooden board, Score Heatmap, Replays &amp; Tournament.</li>
+          </ul>
+        </div>
+        <div class="card" style="border-color: var(--emerald);">
+          <span class="pill pill-emerald">Your Playground</span>
+          <h3 style="margin-top: 10px;"><code>submissions/gomoku/&lt;name&gt;_strategy.py</code></h3>
+          <p>Only <strong>one file &amp; one class</strong> to own and push:</p>
+          <ul class="clean">
+            <li>Copy starter from <code>strategies/my_strategy.py</code> into <code>submissions/gomoku/&lt;your_name&gt;_strategy.py</code></li>
+            <li>Inherit from <code>BaseStrategy</code></li>
+            <li>Return your name in <code>get_student_name(self)</code></li>
+            <li>Implement your board scoring in <code>score_board(self, board, player)</code></li>
+          </ul>
+        </div>
+      </div>
+      <div class="slide-footer">
+        <span>Freestyle Gomoku rules: 5 or more consecutive stones horizontally, vertically, or diagonally wins!</span>
+        <span>Slide 5 / 12</span>
+      </div>
+    </section>
+
+    <!-- SLIDE 6: HOW CHOOSE_MOVE WORKS -->
+    <section class="slide" data-title="6. How the AI Decides">
+      <div>
+        <div class="slide-kicker">The Main Move Loop</div>
+        <h2>How Your Strategy Picks a Move</h2>
+        <p class="subtitle">You don't have to write the search loop—<code>BaseStrategy.choose_move()</code> runs this automatically on every AI turn:</p>
+      </div>
+      <div class="flow-row">
+        <div class="flow-step">
+          <div class="flow-num">1</div>
+          <h3>Find Empty Squares</h3>
+          <p style="font-size: 13px; color: var(--muted);">Lists every legal empty intersection <code>(r, c)</code> on the board.</p>
+        </div>
+        <div class="flow-step">
+          <div class="flow-num">2</div>
+          <h3>Simulate Move</h3>
+          <p style="font-size: 13px; color: var(--muted);">Makes a fresh safe copy of the board and places your stone at <code>(r, c)</code>.</p>
+        </div>
+        <div class="flow-step" style="border-color: var(--emerald);">
+          <div class="flow-num" style="background: var(--emerald);">3</div>
+          <h3>Call YOUR <code>score_board()</code></h3>
+          <p style="font-size: 13px; color: var(--muted);">Rates how good that resulting board layout is for <code>player</code> (higher = better).</p>
+        </div>
+        <div class="flow-step">
+          <div class="flow-num">4</div>
+          <h3>Pick Highest (Random Tie)</h3>
+          <p style="font-size: 13px; color: var(--muted);">Finds the max score. If multiple layouts tie for the best score, picks one <strong>randomly</strong>!</p>
+        </div>
+      </div>
+      <div class="card">
+        <strong>Why random tie-breaking is cool:</strong> Even if you return <code>0.0</code> for every board, your bot immediately plays valid random moves—and when two moves look equally good, your AI stays unpredictable!
+      </div>
+      <div class="slide-footer">
+        <span>Every score_board() call receives a defensive copy of Board so mutations never corrupt the real game.</span>
+        <span>Slide 6 / 12</span>
+      </div>
+    </section>
+
+    <!-- SLIDE 7: STARTER CODE & BOARD HELPERS -->
+    <section class="slide" data-title="7. Strategy API">
+      <div>
+        <div class="slide-kicker">Code Contract</div>
+        <h2>Your Strategy Class &amp; <code>Board</code> Helpers</h2>
+      </div>
+      <div class="grid-2" style="align-items: start;">
+        <pre><code><span class="kw">from</span> gomoku.board <span class="kw">import</span> BLACK, WHITE, EMPTY, Board
+<span class="kw">from</span> gomoku.strategy <span class="kw">import</span> BaseStrategy
+
+<span class="kw">class</span> <span class="fn">MyStrategy</span>(BaseStrategy):
+    <span class="kw">def</span> <span class="fn">get_student_name</span>(self) -&gt; str:
+        <span class="kw">return</span> <span class="str">"Alice"</span>  <span class="cm"># Shown in Arena!</span>
+
+    <span class="kw">def</span> <span class="fn">score_board</span>(self, board: Board, player: int) -&gt; float:
+        opponent = WHITE <span class="kw">if</span> player == BLACK <span class="kw">else</span> BLACK
+
+        <span class="cm"># Always take an immediate win!</span>
+        <span class="kw">if</span> board.<span class="fn">check_winner</span>() == player:
+            <span class="kw">return</span> <span class="num">1_000_000.0</span>
+
+        <span class="cm"># Scan every row, column &amp; diagonal:</span>
+        score = <span class="num">0.0</span>
+        <span class="kw">for</span> line <span class="kw">in</span> board.<span class="fn">iter_lines</span>():
+            <span class="cm"># TODO: reward your streaks &amp; penalize opponent threats!</span>
+            <span class="kw">pass</span>
+        <span class="kw">return</span> score</code></pre>
+
+        <div class="card">
+          <h3>Handy <code>Board</code> Helpers</h3>
+          <ul class="clean">
+            <li><code>board.size</code> — <code>15</code> or <code>9</code></li>
+            <li><code>board.grid</code> — 2D list of <code>EMPTY (0)</code>, <code>BLACK (1)</code>, <code>WHITE (2)</code></li>
+            <li><code>board.get(r, c)</code> — value at row <code>r</code>, column <code>c</code></li>
+            <li><code>board.last_move</code> — <code>(r, c)</code> of the move being tested!</li>
+            <li><code>board.empty_cells()</code> — all remaining open squares</li>
+            <li><code>board.check_winner()</code> — returns <code>0</code>, <code>BLACK</code>, or <code>WHITE</code></li>
+            <li><code>board.iter_lines()</code> — yields every row, column, and diagonal of length ≥ 5!</li>
+          </ul>
+        </div>
+      </div>
+      <div class="slide-footer">
+        <span>Tip: Use board.iter_lines() so you don't have to wrestle with tricky diagonal index loops!</span>
+        <span>Slide 7 / 12</span>
+      </div>
+    </section>
+
+    <!-- SLIDE 8: STRATEGY IDEAS LADDER -->
+    <section class="slide" data-title="8. Strategy Ideas">
+      <div>
+        <div class="slide-kicker">Level Up Your AI</div>
+        <h2>4-Level Strategy Design Ladder</h2>
+        <p class="subtitle">Start simple, beat one built-in bot at a time, and watch your AI get smarter!</p>
+      </div>
+      <div class="grid-2">
+        <div class="card">
+          <span class="pill pill-emerald">Level 1 · Beats RandomStrategy</span>
+          <h3 style="margin-top: 8px;">Win Check + Center Bonus</h3>
+          <p>Give <code>+1,000,000</code> if <code>board.check_winner() == player</code>, and add a small bonus for playing near the center of the board.</p>
+        </div>
+        <div class="card">
+          <span class="pill pill-accent">Level 2 · Beats CenterStrategy</span>
+          <h3 style="margin-top: 8px;">Count Consecutive Runs</h3>
+          <p>Scan <code>board.iter_lines()</code> and award exponentially more points for longer runs of your stones: 2-in-a-row (<code>+20</code>), 3-in-a-row (<code>+500</code>), 4-in-a-row (<code>+10,000</code>).</p>
+        </div>
+        <div class="card">
+          <span class="pill pill-amber">Level 3 · Beats GreedyLineStrategy</span>
+          <h3 style="margin-top: 8px;">Open Ends &amp; Threat Blocking</h3>
+          <p>A run of 3 with <strong>both ends empty</strong> (<code>_XXX_</code>) is way deadlier than a blocked 3 (<code>OXXX_</code>)! Subtract big points whenever <code>opponent</code> has an unblocked 3 or 4 so your AI blocks automatically.</p>
+        </div>
+        <div class="card">
+          <span class="pill pill-accent">Level 4 · Tournament Champion</span>
+          <h3 style="margin-top: 8px;">Gapped Patterns, Forks &amp; Speed</h3>
+          <p>Detect split threats like <code>XX_X</code>, reward moves that create <strong>two threats at once</strong> (forks), and set <code>candidate_radius = 2</code> if you want super-fast 15×15 execution!</p>
+        </div>
+      </div>
+      <div class="slide-footer">
+        <span>Remember: Blocking an opponent's 4-in-a-row should outweigh building your own 3-in-a-row!</span>
+        <span>Slide 8 / 12</span>
+      </div>
+    </section>
+
+    <!-- SLIDE 9: DEBUGGING WITH HEATMAP & TESTS -->
+    <section class="slide" data-title="9. Heatmap & Tests">
+      <div>
+        <div class="slide-kicker">Play &amp; Debug Like a Pro</div>
+        <h2>Human vs. AI + Score Heatmap Debugger</h2>
+        <p class="subtitle">Ever wonder <em>why</em> your AI made a weird move? Turn on the Score Heatmap to see inside its brain!</p>
+      </div>
+      <div class="grid-3">
+        <div class="card">
+          <h3>🔥 Show AI Scores</h3>
+          <p>In <strong>Human vs. AI</strong> mode, toggle <strong>Show AI Scores</strong>. Every empty square shows the score your <code>score_board()</code> returned—green highlights the top-scoring move(s)!</p>
+          <p>Hover any cell to read the exact raw number.</p>
+        </div>
+        <div class="card">
+          <h3>⏱️ Speed &amp; Safety</h3>
+          <p>Each move shows its exact timing in milliseconds:</p>
+          <ul class="clean">
+            <li><strong>Green:</strong> fast &amp; snappy (<code>&lt; 2000ms</code>)</li>
+            <li><strong>Yellow warning:</strong> slow (<code>&gt; 2s</code>)</li>
+            <li><strong>Hard limit:</strong> <code>5.0s</code> timeout per move in Arena matches</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>🧪 Run Unit Tests</h3>
+          <p>Open the right drawer → <strong>Tests</strong> → <strong>Run Tests</strong> to run <code>tests/test_gomoku.py</code>.</p>
+          <p>Verifies 4-axis wins, random tie-breaking, board copy safety, and your <code>MyStrategy</code> contract in &lt;50ms.</p>
+        </div>
+      </div>
+      <div class="slide-footer">
+        <span>Tip: Switch to 9×9 Quick mode while prototyping, then stress-test on 15×15!</span>
+        <span>Slide 9 / 12</span>
+      </div>
+    </section>
+
+    <!-- SLIDE 10: UPLOAD VIA GITHUB & CLASS TOURNAMENT -->
+    <section class="slide" data-title="10. Upload & Tournament">
+      <div>
+        <div class="slide-kicker">Compete with Classmates via GitHub</div>
+        <h2>Push Your Strategy in Antigravity &amp; Battle Everyone</h2>
+      </div>
+      <div class="grid-2">
+        <div class="card">
+          <h3>1. Upload to Shared GitHub Repo</h3>
+          <ul class="clean">
+            <li>Save your strategy class in <code>submissions/gomoku/&lt;your_name&gt;_strategy.py</code> with <code>get_student_name()</code> returning your name.</li>
+            <li>Validate before pushing: <code>python3 scripts/check_gomoku_submissions.py</code></li>
+            <li>In Antigravity, commit &amp; push ONLY your file:<br/>
+              <code>git pull --rebase &amp;&amp; git add submissions/gomoku/&lt;your_name&gt;_strategy.py &amp;&amp; git commit -m "Add Alice strategy" &amp;&amp; git push</code>
+            </li>
+            <li>Every committed file is <strong>auto-loaded</strong> into everyone's Gomoku Arena as <code>(GitHub Repo)</code>!</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>2. Watch Matches &amp; Class Tournament</h3>
+          <ul class="clean">
+            <li>Run <code>git pull</code> to pull all classmates' latest strategies automatically.</li>
+            <li><strong>Strategy vs. Strategy:</strong> Pick any two classmates or bots, watch live at Fast/Normal/Slow speed, pause, or step move-by-move!</li>
+            <li><strong>Class Tournament:</strong> Select all repo strategies, run Round-Robin (swapping Black &amp; White), climb the Leaderboard (<strong>W=3, D=1</strong>), and click <strong>Replay →</strong> on any game!</li>
+          </ul>
+        </div>
+      </div>
+      <div class="slide-footer">
+        <span>Bonus: You can also test rapid edits in the browser with "Upload Strategy to Arena" before pushing to GitHub!</span>
+        <span>Slide 10 / 12</span>
+      </div>
+    </section>
+
+    <!-- SLIDE 11: GOLDEN GIT RULES FOR SHARED REPO -->
+    <section class="slide" data-title="11. Shared Repo Rules">
+      <div>
+        <div class="slide-kicker">Antigravity + GitHub Best Practices</div>
+        <h2>5 Golden Rules for Our Shared Repo</h2>
+        <p class="subtitle">Follow these rules so everyone can edit, push, and update code anytime with zero merge conflicts!</p>
+      </div>
+      <div class="grid-3">
+        <div class="card">
+          <h3>🔄 Always Pull First</h3>
+          <p>Before coding and before pushing, run <code>git pull --rebase</code> (or tell Antigravity: <em>"pull latest changes first"</em>) so you have your classmates' newest strategies.</p>
+        </div>
+        <div class="card">
+          <h3>📁 Own Your File Only</h3>
+          <p>Only create or edit <strong>your own file</strong>:</p>
+          <ul class="clean">
+            <li>Gomoku: <code>submissions/gomoku/&lt;name&gt;_strategy.py</code></li>
+            <li>Other tasks: <code>submissions/tasks/&lt;name&gt;/</code></li>
+          </ul>
+          <p>Never edit <code>gomoku/</code> engine code or classmates' files!</p>
+        </div>
+        <div class="card">
+          <h3>✅ Validate &amp; Keep Iterating</h3>
+          <p>Run <code>python3 scripts/check_gomoku_submissions.py</code> before every push.</p>
+          <p>Want to improve your AI later? Just edit your file, re-validate, commit, and push—your updated version automatically replaces the old one!</p>
+        </div>
+      </div>
+      <div class="slide-footer">
+        <span>Stuck on Git? Ask Antigravity: "validate my gomoku strategy and push only my file to main."</span>
+        <span>Slide 11 / 12</span>
+      </div>
+    </section>
+
+    <!-- SLIDE 12: KICKOFF CHECKLIST -->
+    <section class="slide" data-title="12. Mission Checklist">
+      <div>
+        <div class="slide-kicker">Ready, Set, Code!</div>
+        <h2>Your First-Day Mission Checklist</h2>
+        <p class="subtitle">Follow these 5 milestones to go from cloning the repo to competing in the Class Tournament:</p>
+      </div>
+      <div style="display: flex; flex-direction: column; gap: 10px;">
+        <div class="checklist-item">
+          <span class="check-badge">1</span>
+          <div><strong>Clone &amp; launch in Antigravity:</strong> Pull <code>chat-gp-teen-coding</code>, run <code>npm install &amp;&amp; npm run dev</code>, and play a test match in <strong>12. Gomoku Strategy Arena</strong>.</div>
+        </div>
+        <div class="checklist-item">
+          <span class="check-badge">2</span>
+          <div><strong>Create your strategy file:</strong> Add <code>submissions/gomoku/&lt;your_name&gt;_strategy.py</code> inheriting from <code>BaseStrategy</code> with your real name in <code>get_student_name()</code>.</div>
+        </div>
+        <div class="checklist-item">
+          <span class="check-badge">3</span>
+          <div><strong>Beat <code>CenterStrategy</code>:</strong> Use <code>board.iter_lines()</code> inside <code>score_board()</code> to reward 2-, 3-, and 4-in-a-row runs and inspect your <strong>Score Heatmap</strong>.</div>
+        </div>
+        <div class="checklist-item">
+          <span class="check-badge">4</span>
+          <div><strong>Challenge <code>GreedyLineStrategy</code>:</strong> Add open-end scoring and strong opponent threat blocking, then test head-to-head in <strong>Strategy vs. Strategy</strong>.</div>
+        </div>
+        <div class="checklist-item">
+          <span class="check-badge">5</span>
+          <div><strong>Validate &amp; push via Antigravity:</strong> Run <code>python3 scripts/check_gomoku_submissions.py</code>, push your file to GitHub, <code>git pull</code> classmates' code, and run the <strong>Class Tournament</strong>!</div>
+        </div>
+      </div>
+      <div class="slide-footer">
+        <span>Have fun experimenting—may the smartest score_board() win!</span>
+        <span>Slide 12 / 12</span>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    const slides = Array.from(document.querySelectorAll('.slide'));
+    const jump = document.getElementById('slideJump');
+    const prevBtn = document.getElementById('prevBtn');
+    const nextBtn = document.getElementById('nextBtn');
+    const themeBtn = document.getElementById('themeBtn');
+    const progressFill = document.getElementById('progressFill');
+
+    let current = 0;
+
+    slides.forEach((slide, i) => {
+      const opt = document.createElement('option');
+      opt.value = String(i);
+      opt.textContent = slide.dataset.title || `Slide ${i + 1}`;
+      jump.appendChild(opt);
+    });
+
+    function showSlide(index) {
+      current = Math.max(0, Math.min(slides.length - 1, index));
+      slides.forEach((s, i) => s.classList.toggle('active', i === current));
+      jump.value = String(current);
+      prevBtn.disabled = current === 0;
+      nextBtn.disabled = current === slides.length - 1;
+      progressFill.style.width = `${((current + 1) / slides.length) * 100}%`;
+      if (window.location.hash !== `#${current + 1}`) {
+        history.replaceState(null, '', `#${current + 1}`);
+      }
+    }
+
+    prevBtn.addEventListener('click', () => showSlide(current - 1));
+    nextBtn.addEventListener('click', () => showSlide(current + 1));
+    jump.addEventListener('change', (e) => showSlide(Number(e.target.value)));
+    themeBtn.addEventListener('click', () => document.body.classList.toggle('light'));
+
+    document.addEventListener('keydown', (e) => {
+      if (e.target && ['INPUT', 'TEXTAREA', 'SELECT'].includes(e.target.tagName)) return;
+      if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'PageDown') {
+        e.preventDefault();
+        showSlide(current + 1);
+      } else if (e.key === 'ArrowLeft' || e.key === 'PageUp') {
+        e.preventDefault();
+        showSlide(current - 1);
+      } else if (e.key === 'Home') {
+        showSlide(0);
+      } else if (e.key === 'End') {
+        showSlide(slides.length - 1);
+      }
+    });
+
+    const hashNum = parseInt(window.location.hash.replace('#', ''), 10);
+    showSlide(Number.isFinite(hashNum) && hashNum >= 1 ? hashNum - 1 : 0);
+
+    // Sync light/dark theme when embedded inside ai-class modal viewer
+    window.addEventListener('message', (event) => {
+      if (event.data && event.data.type === 'aiclass-theme') {
+        document.body.classList.toggle('light', event.data.theme === 'light');
+      }
+    });
+  </script>
+</body>
+</html>

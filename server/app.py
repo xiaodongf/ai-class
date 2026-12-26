@@ -498,6 +498,10 @@ def create_app(
         if full_path.strip("/") == "unlock.html":
             return RedirectResponse(url="/unlock", status_code=302)
 
+        # Ensure /playground resolves with a trailing slash so relative Vite assets work.
+        if full_path == "playground":
+            return RedirectResponse(url="/playground/", status_code=302)
+
         target = _resolve_static_target(resolved_site_dir, f"/{full_path}")
         if target is None:
             return HTMLResponse(
@@ -515,6 +519,10 @@ def create_app(
         media_type, _ = mimetypes.guess_type(str(target))
         response = FileResponse(target, media_type=media_type)
         _apply_cache_headers(response, target)
+        # Enable SharedArrayBuffer (inline Python input() & KeyboardInterrupt) for the Pyodide playground.
+        if full_path.startswith("playground/"):
+            response.headers["Cross-Origin-Opener-Policy"] = "same-origin"
+            response.headers["Cross-Origin-Embedder-Policy"] = "credentialless"
         return response
 
     return app

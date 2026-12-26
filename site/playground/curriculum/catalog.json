@@ -1,0 +1,294 @@
+{
+  "version": "1.0.0",
+  "tracks": [
+    {
+      "id": "track-a-basics",
+      "title": "Track A \u2014 Python Fundamentals",
+      "subtitle": "Single-notebook Colab tasks covering variables, loops, functions, and data structures.",
+      "tier": "small"
+    },
+    {
+      "id": "track-b-multifile",
+      "title": "Track B \u2014 Multi-File Apps & Data",
+      "subtitle": "Modular Python projects with helper .py files, JSON/CSV datasets, charts, and tests.",
+      "tier": "medium"
+    },
+    {
+      "id": "track-c-capstone",
+      "title": "Track C \u2014 Large Capstone Projects",
+      "subtitle": "Full Python package trees with separated engine modules, data files, and test suites.",
+      "tier": "large"
+    }
+  ],
+  "projects": [
+    {
+      "id": "01-story-generator",
+      "title": "01. Interactive Story Generator",
+      "trackId": "track-a-basics",
+      "tier": "small",
+      "estimatedMinutes": 15,
+      "summary": "Build a funny Mad Libs story and character bio card using variables, f-strings, and input().",
+      "tags": [
+        "variables",
+        "strings",
+        "input"
+      ],
+      "packages": [],
+      "entryNotebook": "main.ipynb",
+      "files": [
+        "main.ipynb"
+      ],
+      "hasTests": false,
+      "basePath": "./curriculum/projects/01-story-generator"
+    },
+    {
+      "id": "02-bill-splitter",
+      "title": "02. Snack & Bill Splitter",
+      "trackId": "track-a-basics",
+      "tier": "small",
+      "estimatedMinutes": 20,
+      "summary": "Calculate restaurant tip percentages, split totals among friends, and validate bad inputs.",
+      "tags": [
+        "math",
+        "floats",
+        "conditionals"
+      ],
+      "packages": [],
+      "entryNotebook": "main.ipynb",
+      "files": [
+        "main.ipynb"
+      ],
+      "hasTests": false,
+      "basePath": "./curriculum/projects/02-bill-splitter"
+    },
+    {
+      "id": "03-number-guessing",
+      "title": "03. Number Guessing Game",
+      "trackId": "track-a-basics",
+      "tier": "small",
+      "estimatedMinutes": 20,
+      "summary": "Pick a secret random number, give high/low hints inside a while loop, and count attempts.",
+      "tags": [
+        "loops",
+        "random",
+        "input"
+      ],
+      "packages": [],
+      "entryNotebook": "main.ipynb",
+      "files": [
+        "main.ipynb"
+      ],
+      "hasTests": false,
+      "basePath": "./curriculum/projects/03-number-guessing"
+    },
+    {
+      "id": "04-rock-paper-scissors",
+      "title": "04. Rock, Paper, Scissors Arena",
+      "trackId": "track-a-basics",
+      "tier": "small",
+      "estimatedMinutes": 25,
+      "summary": "Play best-of-5 against the computer using lists, random.choice(), and a scoreboard.",
+      "tags": [
+        "lists",
+        "loops",
+        "game"
+      ],
+      "packages": [],
+      "entryNotebook": "main.ipynb",
+      "files": [
+        "main.ipynb"
+      ],
+      "hasTests": false,
+      "basePath": "./curriculum/projects/04-rock-paper-scissors"
+    },
+    {
+      "id": "05-password-toolkit",
+      "title": "05. Password Generator & Checker",
+      "trackId": "track-a-basics",
+      "tier": "small",
+      "estimatedMinutes": 25,
+      "summary": "Write reusable functions to generate random passwords and rate password strength.",
+      "tags": [
+        "functions",
+        "strings",
+        "security"
+      ],
+      "packages": [],
+      "entryNotebook": "main.ipynb",
+      "files": [
+        "main.ipynb"
+      ],
+      "hasTests": false,
+      "basePath": "./curriculum/projects/05-password-toolkit"
+    },
+    {
+      "id": "06-flashcard-quiz",
+      "title": "06. Trivia & Flashcard Quiz",
+      "trackId": "track-a-basics",
+      "tier": "small",
+      "estimatedMinutes": 30,
+      "summary": "Store questions in dictionaries, shuffle quiz order, track missed items, and grade scores.",
+      "tags": [
+        "dictionaries",
+        "lists",
+        "functions"
+      ],
+      "packages": [],
+      "entryNotebook": "main.ipynb",
+      "files": [
+        "main.ipynb"
+      ],
+      "hasTests": false,
+      "basePath": "./curriculum/projects/06-flashcard-quiz"
+    },
+    {
+      "id": "07-caesar-cipher",
+      "title": "07. Caesar Cipher Studio",
+      "trackId": "track-a-basics",
+      "tier": "small",
+      "estimatedMinutes": 30,
+      "summary": "Encrypt and decrypt secret messages using ASCII ord()/chr() and modulo wrap-around.",
+      "tags": [
+        "strings",
+        "modulo",
+        "algorithms"
+      ],
+      "packages": [],
+      "entryNotebook": "main.ipynb",
+      "files": [
+        "main.ipynb"
+      ],
+      "hasTests": false,
+      "basePath": "./curriculum/projects/07-caesar-cipher"
+    },
+    {
+      "id": "08-word-analyzer",
+      "title": "08. Story & Lyrics Word Analyzer",
+      "trackId": "track-a-basics",
+      "tier": "small",
+      "estimatedMinutes": 30,
+      "summary": "Clean punctuation, count word frequencies in a dictionary, and rank the top 5 words.",
+      "tags": [
+        "dictionaries",
+        "sorting",
+        "text"
+      ],
+      "packages": [],
+      "entryNotebook": "main.ipynb",
+      "files": [
+        "main.ipynb"
+      ],
+      "hasTests": false,
+      "basePath": "./curriculum/projects/08-word-analyzer"
+    },
+    {
+      "id": "09-expense-tracker",
+      "title": "09. Personal Expense Tracker",
+      "trackId": "track-b-multifile",
+      "tier": "medium",
+      "estimatedMinutes": 45,
+      "summary": "Multi-file project combining tracker.py, JSON storage, a Colab runner notebook, and unit tests.",
+      "tags": [
+        "multi-file",
+        "json",
+        "tests"
+      ],
+      "packages": [],
+      "entryNotebook": "main.ipynb",
+      "files": [
+        "main.ipynb",
+        "tracker.py",
+        "sample_expenses.json",
+        "tests/test_tracker.py"
+      ],
+      "hasTests": true,
+      "basePath": "./curriculum/projects/09-expense-tracker"
+    },
+    {
+      "id": "10-data-explorer",
+      "title": "10. Sports Data Explorer & Charts",
+      "trackId": "track-b-multifile",
+      "tier": "medium",
+      "estimatedMinutes": 50,
+      "summary": "Analyze CSV player stats with pandas, modular analysis.py, inline matplotlib charts, and tests.",
+      "tags": [
+        "pandas",
+        "matplotlib",
+        "csv",
+        "multi-file"
+      ],
+      "packages": [
+        "pandas",
+        "matplotlib"
+      ],
+      "entryNotebook": "main.ipynb",
+      "files": [
+        "main.ipynb",
+        "analysis.py",
+        "data/stats.csv",
+        "tests/test_analysis.py"
+      ],
+      "hasTests": true,
+      "basePath": "./curriculum/projects/10-data-explorer"
+    },
+    {
+      "id": "11-text-rpg-engine",
+      "title": "11. Modular Text RPG Engine",
+      "trackId": "track-c-capstone",
+      "tier": "large",
+      "estimatedMinutes": 90,
+      "summary": "Large package architecture (engine/, data/, tests/) with world loader, combat mechanics, and pytest suite.",
+      "tags": [
+        "capstone",
+        "oop",
+        "packages",
+        "tests"
+      ],
+      "packages": [],
+      "entryNotebook": "play.ipynb",
+      "files": [
+        "play.ipynb",
+        "engine/__init__.py",
+        "engine/world.py",
+        "engine/player.py",
+        "engine/combat.py",
+        "data/rooms.json",
+        "tests/test_world.py",
+        "tests/test_combat.py"
+      ],
+      "hasTests": true,
+      "basePath": "./curriculum/projects/11-text-rpg-engine"
+    },
+    {
+      "id": "12-gomoku-arena",
+      "title": "12. Gomoku Strategy Arena",
+      "trackId": "track-c-capstone",
+      "tier": "large",
+      "estimatedMinutes": 90,
+      "summary": "Inherit from BaseStrategy and write your own board-scoring AI! Play Human vs. AI with a Score Heatmap, upload your strategy, and battle classmates in a Round-Robin Tournament.",
+      "tags": [
+        "capstone",
+        "game-ai",
+        "oop",
+        "arena",
+        "tests"
+      ],
+      "packages": [],
+      "entryNotebook": "main.ipynb",
+      "files": [
+        "main.ipynb",
+        "strategies/__init__.py",
+        "strategies/my_strategy.py",
+        "gomoku/__init__.py",
+        "gomoku/board.py",
+        "gomoku/strategy.py",
+        "gomoku/bots.py",
+        "gomoku/engine.py",
+        "tests/test_gomoku.py"
+      ],
+      "hasTests": true,
+      "workspacePlugin": "gomoku-arena",
+      "basePath": "./curriculum/projects/12-gomoku-arena"
+    }
+  ]
+}

@@ -1,0 +1,22 @@
+[
+  {
+    "item": "Notebook & Pens",
+    "category": "School",
+    "amount": 9.25
+  },
+  {
+    "item": "Pizza Slice",
+    "category": "Snacks",
+    "amount": 4.5
+  },
+  {
+    "item": "Bus Pass",
+    "category": "Transit",
+    "amount": 15.0
+  },
+  {
+    "item": "Indie Game",
+    "category": "Fun",
+    "amount": 12.99
+  }
+]

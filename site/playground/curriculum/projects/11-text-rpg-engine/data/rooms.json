@@ -1,0 +1,32 @@
+{
+  "entrance": {
+    "title": "Mossy Gate",
+    "desc": "Ancient stone arches tower above a quiet forest trail.",
+    "exits": {
+      "north": "library",
+      "east": "armory"
+    }
+  },
+  "library": {
+    "title": "Starlit Library",
+    "desc": "Shelves of glowing Python scrolls float gently in mid-air.",
+    "exits": {
+      "south": "entrance",
+      "east": "observatory"
+    }
+  },
+  "armory": {
+    "title": "Clockwork Armory",
+    "desc": "Brass gears hum beside an enchanted bronze shield.",
+    "exits": {
+      "west": "entrance"
+    }
+  },
+  "observatory": {
+    "title": "Sky Observatory",
+    "desc": "A giant brass telescope points toward the constellations.",
+    "exits": {
+      "west": "library"
+    }
+  }
+}

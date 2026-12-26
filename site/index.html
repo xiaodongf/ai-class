@@ -39,6 +39,7 @@
       </a>
 
       <nav class="main-nav" aria-label="Primary">
+        <a href="#projects">Coding Projects</a>
         <a href="#lessons">Lessons</a>
         <a href="#resources">Resources</a>
       </nav>
@@ -76,7 +77,8 @@
             interactive slide decks and hands-on Google Colab notebooks.
           </p>
           <div class="hero-cta">
-            <a class="btn btn-primary" href="#lessons">Browse Lessons</a>
+            <a class="btn btn-primary" href="/playground/?project=12-gomoku-arena">Launch Gomoku Arena</a>
+            <a class="btn btn-secondary" href="#lessons">Browse Lessons</a>
             <a class="btn btn-secondary" href="#resources">Class Setup Guide</a>
           </div>
         </div>
@@ -109,6 +111,85 @@
             notebooks in <strong>Google Colab</strong> with one click.
           </p>
         </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         FEATURED CODING PROJECTS (Hand-editable — never overwritten by sync.py)
+         ===================================================================== -->
+    <section class="section" id="projects" aria-labelledby="projects-heading">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <h2 id="projects-heading">Interactive Python Studio &amp; Gomoku Arena</h2>
+            <p class="section-sub">
+              Practice Python directly in your browser and submit your own Gomoku AI strategy via Antigravity &amp; GitHub.
+            </p>
+          </div>
+        </div>
+
+        <article class="lesson-card">
+          <div class="lesson-card-header">
+            <div>
+              <div class="lesson-meta-row">
+                <span class="lesson-badge">Capstone Project</span>
+                <span class="lesson-date">In-Browser Python 3.12 · Multi-Student Arena</span>
+              </div>
+              <h3 class="lesson-title">Gomoku Strategy Arena &amp; Python Coding Playground</h3>
+            </div>
+          </div>
+          <p class="lesson-description">
+            Inherit from <code>BaseStrategy</code>, implement <code>get_student_name()</code> and <code>score_board(board, player)</code>, test live against humans with a Score Heatmap, and battle classmates in a Round-Robin Class Tournament.
+          </p>
+
+          <div class="resource-list">
+            <div class="resource-row">
+              <div class="resource-info">
+                <span class="resource-type resource-type-notebook">Arena</span>
+                <div>
+                  <span class="resource-name">Gomoku Strategy Arena (Interactive Playground)</span>
+                  <span class="resource-meta">Play Human vs. AI, inspect your Score Heatmap, run unit tests, and launch Round-Robin Class Tournaments.</span>
+                </div>
+              </div>
+              <div class="resource-actions">
+                <a class="btn btn-primary btn-sm" href="/playground/?project=12-gomoku-arena">Launch Gomoku Arena</a>
+                <a class="btn btn-secondary btn-sm" href="/playground/">All 12 Python Tasks</a>
+              </div>
+            </div>
+
+            <div class="resource-row">
+              <div class="resource-info">
+                <span class="resource-type resource-type-deck">Slides</span>
+                <div>
+                  <span class="resource-name">Student Project Kickoff Deck (12 Slides)</span>
+                  <span class="resource-meta">Step-by-step guide: syncing the GitHub repo in Antigravity, designing your Gomoku scoring AI, and pushing without merge conflicts.</span>
+                </div>
+              </div>
+              <div class="resource-actions">
+                <button
+                  type="button"
+                  class="btn btn-primary btn-sm"
+                  data-open-deck-url="/playground/slides/student-guide-deck.html"
+                  data-open-deck-title="Student Project Kickoff Deck — Python Studio &amp; Gomoku Arena"
+                >View Deck</button>
+                <a class="btn btn-secondary btn-sm" href="/playground/slides/student-guide-deck.html" target="_blank" rel="noopener noreferrer">Full Screen</a>
+              </div>
+            </div>
+
+            <div class="resource-row">
+              <div class="resource-info">
+                <span class="resource-type resource-type-deck">GitHub</span>
+                <div>
+                  <span class="resource-name">Shared Student Repository (Antigravity Sync)</span>
+                  <span class="resource-meta">Clone <code>xiaodongf/chat-gp-teen-coding</code> in Antigravity and push your own <code>submissions/gomoku/&lt;your_name&gt;_strategy.py</code>.</span>
+                </div>
+              </div>
+              <div class="resource-actions">
+                <a class="btn btn-secondary btn-sm" href="https://github.com/xiaodongf/chat-gp-teen-coding" target="_blank" rel="noopener noreferrer">Open GitHub Repo</a>
+              </div>
+            </div>
+          </div>
+        </article>
       </div>
     </section>
 

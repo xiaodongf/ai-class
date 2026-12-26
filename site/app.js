@@ -391,6 +391,16 @@
       });
     }
 
+    for (const btn of document.querySelectorAll("[data-open-deck-url]")) {
+      btn.addEventListener("click", () => {
+        const deckUrl = btn.getAttribute("data-open-deck-url");
+        const deckTitle = btn.getAttribute("data-open-deck-title") || "Slide Deck";
+        if (deckUrl) {
+          openViewer({ kind: "deck", title: deckTitle, url: deckUrl, fullUrl: deckUrl });
+        }
+      });
+    }
+
     const dialog = document.getElementById("viewer-dialog");
     const frame = document.getElementById("viewer-frame");
     const copyBtn = document.getElementById("viewer-copy-link");

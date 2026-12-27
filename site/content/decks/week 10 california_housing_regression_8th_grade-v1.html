@@ -245,6 +245,36 @@
     font-weight: 850; font-size: 0.86rem; display: inline-flex; align-items: center; justify-content: center;
   }
 
+  /* Open discussion questions */
+  .oq-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; flex: 1; align-items: stretch; }
+  .oq-card {
+    background: var(--bg); border: 1.5px solid var(--border); border-radius: 13px;
+    padding: 11px 13px; display: flex; flex-direction: column; gap: 6px;
+  }
+  .oq-card.teal { background: #f0fdfa; border-color: #99f6e4; }
+  .oq-card.blue { background: #f0f9ff; border-color: #bae6fd; }
+  .oq-card.indigo { background: #eef2ff; border-color: #c7d2fe; }
+  .oq-card.amber { background: #fffbeb; border-color: #fde68a; }
+  .oq-card.rose { background: #fff1f2; border-color: #fecdd3; }
+  .oq-card.green { background: #ecfdf5; border-color: #a7f3d0; }
+  .oq-card h3 { font-size: 0.89rem; font-weight: 800; color: var(--ink); line-height: 1.25; }
+  .oq-q { font-size: 0.8rem; color: var(--muted); line-height: 1.4; flex: 1; }
+  details.oq-clue {
+    margin-top: auto; border-top: 1px dashed #cbd5e1; padding-top: 6px;
+  }
+  details.oq-clue summary {
+    font-size: 0.75rem; font-weight: 800; color: var(--teal-dark); cursor: pointer;
+    list-style: none; display: inline-flex; align-items: center; gap: 5px;
+    min-height: 24px;
+  }
+  details.oq-clue summary::-webkit-details-marker { display: none; }
+  details.oq-clue summary::before { content: "\25B8"; font-size: 0.7rem; transition: transform 0.15s ease; }
+  details.oq-clue[open] summary::before { transform: rotate(90deg); }
+  details.oq-clue p {
+    margin-top: 5px; font-size: 0.76rem; color: var(--ink); line-height: 1.38;
+    background: #ffffff; border: 1px solid var(--border); border-radius: 8px; padding: 6px 8px;
+  }
+
   /* Receipt rows (Slide 17) */
   .receipt-list { display: flex; flex-direction: column; gap: 4px; font-size: 0.8rem; }
   .receipt-row { display: flex; justify-content: space-between; align-items: center; padding: 3px 6px; border-radius: 6px; }
@@ -281,7 +311,7 @@
 
   @media (max-width: 880px) {
     .slide { padding: 18px 16px; }
-    .grid-2, .grid-3, .split-45-55, .split-42-58, .split-50-50, .kpi-row, .bp-grid { grid-template-columns: 1fr; }
+    .grid-2, .grid-3, .split-45-55, .split-42-58, .split-50-50, .kpi-row, .bp-grid, .oq-grid { grid-template-columns: 1fr; }
     .dots { display: none; }
   }
 </style>
@@ -922,7 +952,70 @@ m2_scaled = <span class="fn">LinearRegression</span>().<span class="fn">fit</spa
         </div>
       </section>
 
-      <!-- SLIDE 20: WRAP-UP & 3 GUIDED COLAB CHALLENGES -->
+      <!-- SLIDE 20: PART 5 — OPEN QUESTIONS: THINK LIKE AN ML ENGINEER -->
+      <section class="slide" data-title="Open Questions: ML Thinking">
+        <div class="kicker">PART 05 &bull; CLASS DISCUSSION &bull; BUILDING ML WITH AI TOOLS</div>
+        <h2>Open Questions: Think Like an ML Engineer (Even With AI Helpers!)</h2>
+        <p class="lead">AI tools can write Python in seconds &mdash; <strong>your</strong> superpower is questioning the data, the metric, and the model&rsquo;s blind spots. Debate these 6 open questions before jumping into Colab:</p>
+        <div class="oq-grid">
+          <div class="oq-card rose">
+            <span class="pill rose">1. Audit the AI</span>
+            <h3>The &ldquo;Too Good to Be True&rdquo; Score</h3>
+            <p class="oq-q">An AI assistant writes your California Housing model and celebrates <strong>Test R&sup2; = 0.999</strong>. Before trusting it, what bug do you suspect first &mdash; and what 1 line of code checks it?</p>
+            <details class="oq-clue">
+              <summary>Reveal discussion clue</summary>
+              <p>Inspect <code>X_train.columns</code>! Did the AI accidentally leave <code>MedHouseVal</code> (the target in $100k!) inside <code>X</code>? Always distrust miracle scores.</p>
+            </details>
+          </div>
+          <div class="oq-card amber">
+            <span class="pill amber">2. Product Scope</span>
+            <h3>When Should a Model Say &ldquo;I Don&rsquo;t Know&rdquo;?</h3>
+            <p class="oq-q">We trained only on typical residential tracts (&le;15 rooms). If you shipped this as a real website, what should happen when someone enters a 132-room Lake Tahoe resort?</p>
+            <details class="oq-clue">
+              <summary>Reveal discussion clue</summary>
+              <p>Flag out-of-scope inputs and refuse to guess instead of silently outputting a wild price like <strong>$1.15M</strong> or <strong>&minus;$101k</strong>!</p>
+            </details>
+          </div>
+          <div class="oq-card indigo">
+            <span class="pill indigo">3. Time &amp; Drift</span>
+            <h3>1990 Data in a 2026 World</h3>
+            <p class="oq-q">Even Random Forest gets <strong>R&sup2; = 0.833</strong> on our 1990 Census test set. If you used it to price homes in 2026, why would it fail badly &mdash; even if you just multiplied by inflation?</p>
+            <details class="oq-clue">
+              <summary>Reveal discussion clue</summary>
+              <p>Neighborhoods change unevenly (Silicon Valley boomed far faster than inland towns!). High Test R&sup2; only guarantees accuracy on data from the <em>same era</em>.</p>
+            </details>
+          </div>
+          <div class="oq-card blue">
+            <span class="pill blue">4. Causation Trap</span>
+            <h3>Does Adding a Room Lower House Price?!</h3>
+            <p class="oq-q">In Model v2, <code>AveRooms</code> got a <strong>negative</strong> standardized weight (<code>&minus;$29.4k</code>) even though bigger homes sell for more. Would knocking down a room raise a home&rsquo;s value?</p>
+            <details class="oq-clue">
+              <summary>Reveal discussion clue</summary>
+              <p>No! Weights mean &ldquo;holding <code>AveBedrms</code> &amp; <code>MedInc</code> fixed.&rdquo; Linear weights measure <em>correlation inside a dataset</em>, not real-world cause-and-effect!</p>
+            </details>
+          </div>
+          <div class="oq-card teal">
+            <span class="pill">5. Hidden Bias</span>
+            <h3>Who Gets Hurt by the $500k Cap?</h3>
+            <p class="oq-q">Nearly 5% of California tracts were clipped flat at <code>$500k</code> in the census. If a real-estate app or bank relies on a model trained on capped labels, whose estimates are least fair?</p>
+            <details class="oq-clue">
+              <summary>Reveal discussion clue</summary>
+              <p>High-value coastal tracts are systematically under-priced, and error isn&rsquo;t equal across neighborhoods. Always ask: <em>&ldquo;Where is my data blind or cut off?&rdquo;</em></p>
+            </details>
+          </div>
+          <div class="oq-card green">
+            <span class="pill green">6. Steering AI</span>
+            <h3>Prompting Your AI Copilot With Guardrails</h3>
+            <p class="oq-q">Suppose you ask an AI tool to predict house prices for a brand-new city dataset. What <strong>3 non-negotiable rules</strong> should you put in your prompt so it doesn&rsquo;t fool you?</p>
+            <details class="oq-clue">
+              <summary>Reveal discussion clue</summary>
+              <p>(1) Split Train/Val/Test <em>before</em> scaling or imputing, (2) beat a 1-feature baseline on the <em>same</em> test set, and (3) show <code>df.shape</code> + the 5 worst test errors!</p>
+            </details>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 21: WRAP-UP & 3 GUIDED COLAB CHALLENGES -->
       <section class="slide slide-end" data-title="Summary & 3 Colab Challenges">
         <div class="kicker">SUMMARY &amp; YOUR HANDS-ON COLAB LAB</div>
         <h2 class="end-title">You Built a Real-World House Price Model!</h2>
@@ -959,7 +1052,7 @@ m2_scaled = <span class="fn">LinearRegression</span>().<span class="fn">fit</spa
     <nav class="dots" id="navDots" aria-label="Jump to slide"></nav>
     <div class="nav-controls">
       <button class="nav-btn" id="prevBtn" type="button" onclick="step(-1)">&larr; Prev</button>
-      <span class="slide-counter" id="slideCounter" aria-live="polite">1 / 20</span>
+      <span class="slide-counter" id="slideCounter" aria-live="polite">1 / 21</span>
       <button class="nav-btn" id="nextBtn" type="button" onclick="step(1)">Next &rarr;</button>
       <button class="nav-btn" type="button" onclick="toggleFullscreen()" aria-label="Toggle fullscreen">&#x26F6;</button>
     </div>

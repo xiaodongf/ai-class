@@ -88,10 +88,10 @@ file_overrides:
     summary: "Extend Linear Regression to 20,640 real California neighborhoods using pandas, Train/Test Splits, residual error maps, StandardScaler, and feature engineering."
   "week 10 california_housing_regression_8th_grade-v1.ipynb":
     title: "Week 10 Lab: Real-World California Housing Regression"
-    summary: "Hands-on Colab lab pairing with the 20-slide deck: interactive California maps, overfitting lab, StandardScaler, Balance-Point estimator, and 3 guided coding challenges."
+    summary: "Hands-on Colab lab pairing with the Class 10 deck: interactive California maps, overfitting lab, StandardScaler, Balance-Point estimator, and 3 guided coding challenges."
   "week 10 pandas_for_ml_california_housing_8th_grade-v1.html":
     title: "Class 10 Companion Deck: pandas for Machine Learning (California Housing)"
-    summary: "Deep-dive 20-slide interactive deck covering Series, DataFrame, .loc/.iloc, boolean masks, missing values, groupby(), merge(), encoding, leak-free Pipelines, and a live California Housing sandbox."
+    summary: "Deep-dive 21-slide interactive deck covering Series, DataFrame, .loc/.iloc, boolean masks, missing values, groupby(), merge(), encoding, leak-free Pipelines, ML thinking questions, and a live California Housing sandbox."
   "week 10 pandas_for_ml_california_housing_8th_grade-v1.ipynb":
     title: "Week 10 Companion Lab: Hands-On pandas for ML (California Housing)"
     summary: "Interactive Colab playground pairing with the pandas deck: explore all 20,640 California neighborhoods, compare NaN strategies, benchmark vectorized features, build ColumnTransformer Pipelines, and tackle 3 play quests."

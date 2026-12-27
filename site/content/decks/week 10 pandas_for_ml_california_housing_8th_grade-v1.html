@@ -314,6 +314,36 @@
   .bp-step h3 { font-size: 0.92rem; font-weight: 800; }
   .bp-step p { font-size: 0.81rem; color: var(--muted); line-height: 1.4; }
 
+  /* Open discussion questions */
+  .oq-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; flex: 1; align-items: stretch; }
+  .oq-card {
+    background: var(--bg); border: 1.5px solid var(--border); border-radius: 13px;
+    padding: 11px 13px; display: flex; flex-direction: column; gap: 6px;
+  }
+  .oq-card.teal { background: #f0fdfa; border-color: #99f6e4; }
+  .oq-card.blue { background: #f0f9ff; border-color: #bae6fd; }
+  .oq-card.indigo { background: #eef2ff; border-color: #c7d2fe; }
+  .oq-card.amber { background: #fffbeb; border-color: #fde68a; }
+  .oq-card.rose { background: #fff1f2; border-color: #fecdd3; }
+  .oq-card.green { background: #ecfdf5; border-color: #a7f3d0; }
+  .oq-card h3 { font-size: 0.89rem; font-weight: 800; color: var(--ink); line-height: 1.25; }
+  .oq-q { font-size: 0.79rem; color: var(--muted); line-height: 1.4; flex: 1; }
+  details.oq-clue {
+    margin-top: auto; border-top: 1px dashed #cbd5e1; padding-top: 6px;
+  }
+  details.oq-clue summary {
+    font-size: 0.74rem; font-weight: 800; color: var(--teal-dark); cursor: pointer;
+    list-style: none; display: inline-flex; align-items: center; gap: 5px;
+    min-block-size: 24px;
+  }
+  details.oq-clue summary::-webkit-details-marker { display: none; }
+  details.oq-clue summary::before { content: "\25B8"; font-size: 0.7rem; transition: transform 0.15s ease; }
+  details.oq-clue[open] summary::before { transform: rotate(90deg); }
+  details.oq-clue p {
+    margin-top: 5px; font-size: 0.75rem; color: var(--ink); line-height: 1.38;
+    background: #ffffff; border: 1px solid var(--border); border-radius: 8px; padding: 6px 8px;
+  }
+
   /* Split visual bar */
   .split-bar {
     height: 38px; border-radius: 10px; overflow: hidden; display: flex;
@@ -382,7 +412,7 @@
 
   @media (max-width: 920px) {
     .slide { padding: 16px 16px; }
-    .grid-2, .grid-3, .grid-4, .split-45-55, .split-42-58, .split-50-50, .kpi-row, .bp-grid, .quiz-grid-3, .flow-row { grid-template-columns: 1fr; }
+    .grid-2, .grid-3, .grid-4, .split-45-55, .split-42-58, .split-50-50, .kpi-row, .bp-grid, .oq-grid, .quiz-grid-3, .flow-row { grid-template-columns: 1fr; }
     .flow-arrow { transform: rotate(90deg); }
     .dots, .nav-slide-name { display: none; }
   }
@@ -1202,7 +1232,70 @@ preds = model.<span class="fn">predict</span>(X_test)</code></pre>
         <div class="quiz-grid-3" id="quizPage2"></div>
       </section>
 
-      <!-- SLIDE 20: WRAP-UP & HANDS-ON PLAY CHALLENGES -->
+      <!-- SLIDE 20: PART 6 — OPEN QUESTIONS: ML THINKING & AUDITING AI CODE -->
+      <section class="slide" data-title="Open Questions: ML Thinking">
+        <div class="kicker">PART 06 &bull; CLASS DISCUSSION &bull; DATA JUDGMENT WITH AI TOOLS</div>
+        <h2>Open Questions: Think Like a Data Scientist (Audit Your AI Copilot!)</h2>
+        <p class="lead">When an AI tool generates 50 lines of <code>pandas</code> for you, syntax is easy &mdash; <strong>data judgment</strong> is what separates a trustworthy model from a broken one. Debate these 6 questions:</p>
+        <div class="oq-grid">
+          <div class="oq-card amber">
+            <span class="pill amber">1. Missingness Bias</span>
+            <h3>When Does <code>dropna()</code> Quietly Bias Your Model?</h3>
+            <p class="oq-q">Suppose older California tracts are twice as likely to have missing <code>AveRooms</code>. What happens if you just run <code>df.dropna()</code> &mdash; and why can an <code>AveRooms_missing</code> 0/1 flag actually help?</p>
+            <details class="oq-clue">
+              <summary>Reveal discussion clue</summary>
+              <p>Dropping non-random blanks biases your dataset toward newer homes! Keeping rows with a median fill + <code>is_missing</code> flag lets the model learn whether missingness itself carries signal.</p>
+            </details>
+          </div>
+          <div class="oq-card rose">
+            <span class="pill rose">2. Silent Join Bug</span>
+            <h3>The Row-Explosion Merge Trap</h3>
+            <p class="oq-q">An AI runs <code>df = pd.merge(df, city_info, on="Region")</code> and suddenly your test score jumps higher! What sneaky bug might have happened, and what 1 check catches it?</p>
+            <details class="oq-clue">
+              <summary>Reveal discussion clue</summary>
+              <p>Duplicate keys in <code>city_info</code> double rows in <code>df</code> so identical districts land in <em>both</em> Train and Test! Check <code>len(df)</code> before/after or pass <code>validate="many_to_one"</code>.</p>
+            </details>
+          </div>
+          <div class="oq-card indigo">
+            <span class="pill indigo">3. Data Leakage</span>
+            <h3>Why Is <code>fillna(df.median())</code> Before Splitting Cheating?</h3>
+            <p class="oq-q">Your code runs with zero errors when you fill NaNs on the whole table before <code>train_test_split()</code>. What is conceptually wrong with letting test values touch that median?</p>
+            <details class="oq-clue">
+              <summary>Reveal discussion clue</summary>
+              <p>In production you never get to peek at future houses before predicting them! Every learned statistic (median, mean, SD, categories) must come strictly from <code>X_train</code>.</p>
+            </details>
+          </div>
+          <div class="oq-card teal">
+            <span class="pill">4. Feature Judgment</span>
+            <h3>3 Domain Features vs. 50 Random Ratios</h3>
+            <p class="oq-q">You could tell an AI: &ldquo;Generate 50 random column ratios and throw them all in!&rdquo; Why is inventing <strong>3 thoughtful features</strong> (like <code>DistToHubMi</code>) usually much better?</p>
+            <details class="oq-clue">
+              <summary>Reveal discussion clue</summary>
+              <p>Noisy columns fuel overfitting and hide why predictions change. Strong ML features come from understanding how the real world works, not blind brute force!</p>
+            </details>
+          </div>
+          <div class="oq-card blue">
+            <span class="pill blue">5. Skewed Averages</span>
+            <h3>Mean vs. Median &mdash; Which One Tells the Truth?</h3>
+            <p class="oq-q">In Bay Area and SoCal, the <strong>mean</strong> house price is tens of thousands higher than the <strong>median</strong>. If a family asks &ldquo;What&rsquo;s a typical home cost?&rdquo;, which number should you report?</p>
+            <details class="oq-clue">
+              <summary>Reveal discussion clue</summary>
+              <p>Luxury coastal outliers pull the <strong>mean</strong> up, while the <strong>median</strong> reflects the middle neighborhood &mdash; the same reason we prefer median imputation on skewed columns!</p>
+            </details>
+          </div>
+          <div class="oq-card green">
+            <span class="pill green">6. Pilot &amp; Copilot</span>
+            <h3>Your 6-Line Audit for Any AI-Written Notebook</h3>
+            <p class="oq-q">An AI hands you a 150-line ML notebook. Without memorizing every line of boilerplate, which <strong>quick <code>pandas</code> checks</strong> prove the pipeline is honest before you trust its score?</p>
+            <details class="oq-clue">
+              <summary>Reveal discussion clue</summary>
+              <p>Check <code>df.shape</code> before/after cleaning, <code>df.isna().sum()</code>, <code>X_train.columns</code> (no target leak!), confirm split runs before <code>.fit()</code>, compare Train vs. Test, and inspect the 5 worst misses!</p>
+            </details>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 21: WRAP-UP & HANDS-ON PLAY CHALLENGES -->
       <section class="slide slide-end" data-title="Cheat Sheet & Play Challenges">
         <div class="kicker">SUMMARY &bull; YOUR HANDS-ON CALIFORNIA HOUSING PLAYBOOK</div>
         <h2 class="end-title">You&rsquo;re Ready to Wrangle Real ML Data in <code>pandas</code>!</h2>
@@ -1240,7 +1333,7 @@ preds = model.<span class="fn">predict</span>(X_test)</code></pre>
     <nav class="dots" id="navDots" aria-label="Slide pagination"></nav>
     <div class="nav-controls">
       <button class="nav-btn" id="prevBtn" type="button">&larr; Prev</button>
-      <span class="slide-counter" id="slideCounter" aria-live="polite">1 / 20</span>
+      <span class="slide-counter" id="slideCounter" aria-live="polite">1 / 21</span>
       <button class="nav-btn" id="nextBtn" type="button">Next &rarr;</button>
       <button class="nav-btn" id="fsBtn" type="button" aria-label="Toggle fullscreen">&#x26F6;</button>
     </div>

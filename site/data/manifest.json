@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "synced_at": "2026-12-27T21:02:36Z",
+  "synced_at": "2026-12-27T22:31:32Z",
   "site": {
     "title": "Chat-GP-Teen · AI/ML Class",
     "tagline": "Hands-on AI & Machine Learning",
@@ -334,25 +334,25 @@
           "filename": "week 10 california_housing_regression_8th_grade-v1.html",
           "url": "/content/decks/week%2010%20california_housing_regression_8th_grade-v1.html",
           "multi_file": false,
-          "modified_time": "2026-12-27T00:54:40.419Z",
-          "size": 148079
+          "modified_time": "2026-12-27T22:31:16.805Z",
+          "size": 154638
         },
         {
           "id": "week-10-pandas-for-ml-california-housing-8th-grade-v1",
           "title": "Class 10 Companion Deck: pandas for Machine Learning (California Housing)",
-          "summary": "Deep-dive 20-slide interactive deck covering Series, DataFrame, .loc/.iloc, boolean masks, missing values, groupby(), merge(), encoding, leak-free Pipelines, and a live California Housing sandbox.",
+          "summary": "Deep-dive 21-slide interactive deck covering Series, DataFrame, .loc/.iloc, boolean masks, missing values, groupby(), merge(), encoding, leak-free Pipelines, ML thinking questions, and a live California Housing sandbox.",
           "filename": "week 10 pandas_for_ml_california_housing_8th_grade-v1.html",
           "url": "/content/decks/week%2010%20pandas_for_ml_california_housing_8th_grade-v1.html",
           "multi_file": false,
-          "modified_time": "2026-12-27T21:02:07.316Z",
-          "size": 151902
+          "modified_time": "2026-12-27T22:31:19.331Z",
+          "size": 158713
         }
       ],
       "notebooks": [
         {
           "id": "week-10-california-housing-regression-8th-grade-v1",
           "title": "Week 10 Lab: Real-World California Housing Regression",
-          "summary": "Hands-on Colab lab pairing with the 20-slide deck: interactive California maps, overfitting lab, StandardScaler, Balance-Point estimator, and 3 guided coding challenges.",
+          "summary": "Hands-on Colab lab pairing with the Class 10 deck: interactive California maps, overfitting lab, StandardScaler, Balance-Point estimator, and 3 guided coding challenges.",
           "filename": "week 10 california_housing_regression_8th_grade-v1.ipynb",
           "preview_url": null,
           "download_url": null,
@@ -370,8 +370,8 @@
           "download_url": null,
           "colab_url": "https://colab.research.google.com/drive/1hsS25qDNyLF4sCU3i2Sz_WeWWPqBtkmL",
           "github_url": null,
-          "modified_time": "2026-12-27T21:02:09.479Z",
-          "size": 50860
+          "modified_time": "2026-12-27T22:12:22.382Z",
+          "size": 633043
         }
       ]
     }

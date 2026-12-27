@@ -66,6 +66,7 @@ def test_gdrive_cli_source_retries_on_rate_limit_and_skips_google_docs():
         files, drafts, warnings = src.list_files(["_"])
 
     assert mock_run.call_count == 2
+    assert mock_run.call_args[0][0] == ["gdrive", "readonly", "ls", "root-id", "--max", "0", "--json"]
     assert mock_sleep.call_count == 1
     assert len(files) == 1
     assert files[0].source_id == "slide-1"

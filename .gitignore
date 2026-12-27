@@ -19,3 +19,6 @@ Thumbs.db
 *.swo
 .vscode/
 .idea/
+
+# Local lesson drafts (keeps `sync.py --publish --all` from pushing unreviewed work)
+drafts/

@@ -1,0 +1,1974 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Class 10: Real-World Linear Regression — Predicting California House Prices (8th Grade)</title>
+<style>
+  :root {
+    --bg: #f8fafc;
+    --surface: #ffffff;
+    --ink: #0f172a;
+    --muted: #475569;
+    --subtle: #64748b;
+    --border: #e2e8f0;
+    --teal: #0d9488;
+    --teal-soft: #ccfbf1;
+    --teal-dark: #115e59;
+    --blue: #0284c7;
+    --blue-soft: #e0f2fe;
+    --indigo: #4f46e5;
+    --indigo-soft: #eef2ff;
+    --amber: #d97706;
+    --amber-soft: #fef3c7;
+    --rose: #e11d48;
+    --rose-soft: #ffe4e6;
+    --green: #059669;
+    --green-soft: #dcfce7;
+    --code-bg: #0f172a;
+    --shadow: 0 12px 32px rgba(15, 23, 42, 0.08);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    height: 100%;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    background: #e2e8f0;
+    color: var(--ink);
+    overflow: hidden;
+  }
+  :where(button, input, a):focus-visible {
+    outline: 3px solid var(--teal);
+    outline-offset: 2px;
+  }
+  .app { display: flex; flex-direction: column; height: 100vh; width: 100vw; }
+  .progress-track { height: 4px; background: #cbd5e1; width: 100%; flex-shrink: 0; }
+  .progress-fill { height: 100%; background: linear-gradient(90deg, var(--teal), var(--indigo)); width: 5%; transition: width 0.3s ease; }
+  .stage { flex: 1; display: flex; align-items: center; justify-content: center; padding: 12px 18px; overflow: hidden; }
+  .deck {
+    width: 100%; max-width: 1160px; height: 100%; max-height: 700px;
+    background: var(--surface); border-radius: 18px; box-shadow: var(--shadow);
+    border: 1px solid #cbd5e1; position: relative; overflow: hidden;
+  }
+  .slide {
+    position: absolute; inset: 0; padding: 26px 40px 22px;
+    display: none; flex-direction: column; overflow-y: auto;
+    animation: fadeIn 0.22s ease;
+  }
+  .slide.active { display: flex; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+  @media (prefers-reduced-motion: reduce) {
+    .slide { animation: none; }
+    .progress-fill, .btn, .nav-dot { transition: none; }
+  }
+
+  .slide-hero {
+    background: linear-gradient(135deg, #0f172a 0%, #1e293b 48%, #0f766e 100%);
+    color: #fff; justify-content: center;
+  }
+  .slide-end {
+    background: linear-gradient(135deg, #0f172a 0%, #312e81 55%, #0d9488 100%);
+    color: #fff; justify-content: center;
+  }
+  .kicker {
+    font-size: 0.74rem; font-weight: 800; letter-spacing: 0.1em;
+    text-transform: uppercase; color: var(--teal); margin-bottom: 5px;
+  }
+  .slide-hero .kicker, .slide-end .kicker { color: #5eead4; }
+  h1, .end-title { font-size: clamp(1.95rem, 3.4vw, 2.85rem); font-weight: 850; line-height: 1.12; letter-spacing: -0.02em; margin-bottom: 12px; }
+  h2 { font-size: clamp(1.36rem, 2.2vw, 1.9rem); font-weight: 800; line-height: 1.18; letter-spacing: -0.015em; margin-bottom: 11px; color: var(--ink); }
+  .slide-hero h2, .slide-end h2 { color: #fff; }
+  .subtitle { font-size: clamp(0.95rem, 1.4vw, 1.15rem); color: #cbd5e1; max-width: 780px; line-height: 1.5; margin-bottom: 20px; }
+  .lead { font-size: 0.9rem; color: var(--muted); margin-top: -6px; margin-bottom: 12px; line-height: 1.42; }
+
+  code {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.88em;
+    background: #f1f5f9;
+    padding: 1px 5px;
+    border-radius: 4px;
+    color: #0f172a;
+  }
+  .slide-hero code, .slide-end code, .eq-box.dark code {
+    background: rgba(255, 255, 255, 0.14);
+    color: #5eead4;
+  }
+
+  /* Layouts */
+  .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; flex: 1; align-items: stretch; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+  .split-45-55 { display: grid; grid-template-columns: 0.95fr 1.25fr; gap: 18px; flex: 1; align-items: start; }
+  .split-42-58 { display: grid; grid-template-columns: 0.88fr 1.32fr; gap: 18px; flex: 1; align-items: start; }
+  .split-50-50 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; flex: 1; align-items: start; }
+
+  .card {
+    background: var(--bg); border: 1.5px solid var(--border); border-radius: 13px;
+    padding: 13px 16px; display: flex; flex-direction: column; gap: 6px;
+  }
+  .card.teal { background: #f0fdfa; border-color: #99f6e4; }
+  .card.blue { background: #f0f9ff; border-color: #bae6fd; }
+  .card.indigo { background: #eef2ff; border-color: #c7d2fe; }
+  .card.amber { background: #fffbeb; border-color: #fde68a; }
+  .card.rose { background: #fff1f2; border-color: #fecdd3; }
+  .card.green { background: #ecfdf5; border-color: #a7f3d0; }
+  .card h3 { font-size: 0.98rem; font-weight: 800; color: var(--ink); }
+  .card p, .card li { font-size: 0.86rem; color: var(--muted); line-height: 1.42; }
+  .card ul { padding-left: 17px; display: flex; flex-direction: column; gap: 4px; }
+
+  .pill {
+    display: inline-block; width: fit-content; font-size: 0.68rem; font-weight: 800;
+    text-transform: uppercase; letter-spacing: 0.06em; padding: 3px 9px;
+    border-radius: 999px; background: var(--teal-soft); color: var(--teal-dark);
+  }
+  .pill.blue { background: var(--blue-soft); color: #0369a1; }
+  .pill.indigo { background: var(--indigo-soft); color: #3730a3; }
+  .pill.amber { background: var(--amber-soft); color: #92400e; }
+  .pill.rose { background: var(--rose-soft); color: #9f1239; }
+  .pill.green { background: var(--green-soft); color: #065f46; }
+
+  .hero-pills { display: flex; flex-wrap: wrap; gap: 9px; margin-bottom: 22px; }
+  .hero-pill {
+    background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.22);
+    color: #f1f5f9; padding: 6px 13px; border-radius: 999px; font-size: 0.82rem; font-weight: 600;
+  }
+
+  /* Quiz styles */
+  .quiz-header {
+    display: flex; align-items: center; justify-content: space-between;
+    flex-wrap: wrap; gap: 10px; margin-bottom: 10px;
+  }
+  .score-badge {
+    background: #0f172a; color: #5eead4; font-weight: 800; font-size: 0.82rem;
+    padding: 5px 13px; border-radius: 999px; display: inline-flex; align-items: center; gap: 8px;
+  }
+  .q-card {
+    background: #fff; border: 1.5px solid var(--border); border-radius: 13px;
+    padding: 13px 15px; display: flex; flex-direction: column; gap: 7px;
+  }
+  .q-prompt { font-size: 0.91rem; font-weight: 800; color: var(--ink); line-height: 1.36; }
+  .q-opts { display: flex; flex-direction: column; gap: 6px; }
+  .q-opt {
+    text-align: left; background: var(--bg); border: 1.5px solid var(--border);
+    padding: 7px 11px; border-radius: 9px; font-family: inherit; font-size: 0.83rem;
+    color: var(--ink); cursor: pointer; display: flex; align-items: flex-start; gap: 8px;
+    transition: all 0.14s ease; min-height: 34px;
+  }
+  .q-opt:hover:not(:disabled) { border-color: var(--blue); background: #f0f9ff; }
+  .q-opt.correct { background: var(--green-soft) !important; border-color: var(--green) !important; color: #065f46 !important; font-weight: 700; }
+  .q-opt.wrong { background: var(--rose-soft) !important; border-color: var(--rose) !important; color: #9f1239 !important; }
+  .q-fb { font-size: 0.8rem; line-height: 1.4; padding: 7px 10px; border-radius: 8px; display: none; }
+  .q-fb.show { display: block; }
+  .q-fb.ok { background: #ecfdf5; border: 1px solid #a7f3d0; color: #065f46; }
+  .q-fb.no { background: #fff1f2; border: 1px solid #fecdd3; color: #9f1239; }
+
+  /* Equations & Code */
+  .eq-box {
+    background: #ffffff; border: 2px dashed var(--teal); border-radius: 11px;
+    padding: 9px 13px; font-size: 0.96rem; font-weight: 800; color: var(--ink);
+    text-align: center;
+  }
+  .eq-box.dark { background: #0f172a; color: #5eead4; border-style: solid; border-color: #14b8a6; }
+
+  pre.code {
+    background: var(--code-bg); color: #e2e8f0; border-radius: 11px;
+    padding: 11px 13px; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.77rem; line-height: 1.52; overflow-x: auto; border: 1px solid #1e293b;
+  }
+  .kw { color: #7dd3fc; } .fn { color: #fde047; } .num { color: #6ee7b7; }
+  .str { color: #fda4af; } .cm { color: #94a3b8; font-style: italic; }
+  .hl { display: inline-block; width: calc(100% + 26px); vertical-align: top; background: rgba(20, 184, 166, 0.22); margin: 0 -13px; padding: 0 13px; border-left: 3px solid #2dd4bf; }
+
+  /* Controls & Buttons */
+  .ctrl-panel {
+    background: var(--bg); border: 1.5px solid var(--border); border-radius: 12px;
+    padding: 11px 13px; display: flex; flex-direction: column; gap: 8px;
+  }
+  .slider-row { display: flex; flex-direction: column; gap: 2px; }
+  .slider-head { display: flex; justify-content: space-between; font-size: 0.82rem; font-weight: 700; color: var(--ink); }
+  input[type="range"] { width: 100%; accent-color: var(--teal); cursor: pointer; }
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    padding: 6px 12px; border-radius: 8px; font-family: inherit; font-size: 0.8rem;
+    font-weight: 700; border: 1.5px solid transparent; cursor: pointer; text-decoration: none;
+    transition: all 0.14s ease; min-height: 30px;
+  }
+  .btn-teal { background: var(--teal); color: #fff; } .btn-teal:hover:not(:disabled) { background: var(--teal-dark); }
+  .btn-blue { background: var(--blue); color: #fff; } .btn-blue:hover:not(:disabled) { background: #0369a1; }
+  .btn-indigo { background: var(--indigo); color: #fff; } .btn-indigo:hover:not(:disabled) { background: #3730a3; }
+  .btn-outline { background: #fff; color: var(--ink); border-color: #cbd5e1; }
+  .btn-outline:hover:not(:disabled) { background: #f1f5f9; }
+  .btn-outline.active-choice { background: #0f172a; color: #5eead4; border-color: #0f172a; }
+  .btn-outline.active-choice:hover:not(:disabled) { background: #1e293b; color: #5eead4; }
+  .btn-hero { background: #14b8a6; color: #042f2e; font-size: 0.94rem; padding: 10px 18px; }
+  .btn-hero:hover { background: #2dd4bf; }
+  .btn:disabled { opacity: 0.4; cursor: not-allowed; }
+  .btn-row { display: flex; flex-wrap: wrap; gap: 6px; }
+
+  canvas {
+    width: 100%; height: auto; display: block; background: #fff;
+    border: 1.5px solid var(--border); border-radius: 12px;
+  }
+
+  /* KPI & Tables */
+  .kpi-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+  .kpi {
+    background: var(--bg); border: 1.5px solid var(--border); border-radius: 10px;
+    padding: 8px 10px; text-align: center;
+  }
+  .kpi .val { font-size: 1.28rem; font-weight: 850; color: var(--teal); line-height: 1.15; }
+  .kpi.rose .val { color: var(--rose); }
+  .kpi.indigo .val { color: var(--indigo); }
+  .kpi.amber .val { color: var(--amber); }
+  .kpi .lbl { font-size: 0.72rem; color: var(--muted); font-weight: 700; margin-top: 2px; }
+
+  table.cmp { width: 100%; border-collapse: collapse; font-size: 0.81rem; background: #fff; border-radius: 10px; overflow: hidden; border: 1.5px solid var(--border); }
+  table.cmp th, table.cmp td { padding: 6px 10px; text-align: left; border-bottom: 1px solid var(--border); }
+  table.cmp th { background: #0f172a; color: #f8fafc; font-weight: 700; font-size: 0.76rem; }
+  table.cmp tr:last-child td { border-bottom: none; }
+  .win { color: var(--teal-dark); font-weight: 800; }
+
+  /* Split visual bar (Slide 10) */
+  .split-bar {
+    height: 44px; border-radius: 11px; overflow: hidden; display: flex;
+    border: 2px solid #0f172a; font-weight: 800; font-size: 0.85rem; color: #fff;
+  }
+  .split-train { width: 80%; background: linear-gradient(90deg, #0d9488, #0284c7); display: flex; align-items: center; justify-content: center; }
+  .split-test { width: 20%; background: linear-gradient(90deg, #e11d48, #be123c); display: flex; align-items: center; justify-content: center; border-left: 2px solid #fff; }
+
+  /* Blueprint grid (Slide 18) */
+  .bp-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 13px; flex: 1; }
+  .bp-step {
+    background: var(--bg); border: 1.5px solid var(--border); border-radius: 13px;
+    padding: 13px 15px; display: flex; flex-direction: column; gap: 6px; position: relative;
+  }
+  .bp-num {
+    width: 28px; height: 28px; border-radius: 8px; background: #0f172a; color: #5eead4;
+    font-weight: 850; font-size: 0.86rem; display: inline-flex; align-items: center; justify-content: center;
+  }
+
+  /* Receipt rows (Slide 17) */
+  .receipt-list { display: flex; flex-direction: column; gap: 4px; font-size: 0.8rem; }
+  .receipt-row { display: flex; justify-content: space-between; align-items: center; padding: 3px 6px; border-radius: 6px; }
+  .receipt-row.pos { background: #ecfdf5; color: #065f46; font-weight: 700; }
+  .receipt-row.neg { background: #fff1f2; color: #9f1239; font-weight: 700; }
+  .receipt-row.base { background: #f1f5f9; color: #334155; font-weight: 700; }
+
+  /* Footer nav */
+  .nav-bar {
+    height: 54px; background: #0f172a; color: #e2e8f0;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 20px; flex-shrink: 0;
+  }
+  .nav-title { font-size: 0.82rem; font-weight: 700; color: #cbd5e1; display: flex; align-items: center; gap: 9px; }
+  .nav-controls { display: flex; align-items: center; gap: 8px; }
+  .nav-btn {
+    background: rgba(255,255,255,0.1); color: #fff; border: 1px solid rgba(255,255,255,0.18);
+    padding: 5px 12px; border-radius: 8px; font-family: inherit; font-size: 0.81rem; font-weight: 700; cursor: pointer;
+    min-height: 30px;
+  }
+  .nav-btn:hover:not(:disabled) { background: rgba(255,255,255,0.2); }
+  .nav-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+  .slide-counter { font-size: 0.82rem; font-weight: 700; color: #94a3b8; min-width: 58px; text-align: center; }
+  .dots { display: flex; gap: 2px; align-items: center; }
+  .nav-dot {
+    width: 18px; height: 24px; background: transparent; border: none; cursor: pointer;
+    display: inline-flex; align-items: center; justify-content: center; padding: 0;
+  }
+  .nav-dot::after {
+    content: ""; width: 7px; height: 7px; border-radius: 50%; background: #475569; transition: all 0.2s;
+  }
+  .nav-dot.active::after { background: #2dd4bf; transform: scale(1.35); }
+  .nav-dot:hover::after { background: #94a3b8; }
+
+  @media (max-width: 880px) {
+    .slide { padding: 18px 16px; }
+    .grid-2, .grid-3, .split-45-55, .split-42-58, .split-50-50, .kpi-row, .bp-grid { grid-template-columns: 1fr; }
+    .dots { display: none; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="progress-track" aria-hidden="true"><div class="progress-fill" id="progressFill"></div></div>
+
+  <main class="stage">
+    <div class="deck" id="deck">
+
+      <!-- SLIDE 1: HERO TITLE -->
+      <section class="slide slide-hero active" data-title="Real-World Linear Regression">
+        <div class="kicker">CHAT-GP-TEEN &bull; AI/ML MASTERCLASS &bull; CLASS 10 (8TH GRADE)</div>
+        <h1>Linear Regression in the Real World<br><span style="color:#5eead4;">Predicting California House Prices</span></h1>
+        <p class="subtitle">Last week we unpacked the algebra behind <code>.fit()</code> and upgraded from 1 feature to 2 features on 25 toy students. Today we tackle a <strong>real 20,640-neighborhood dataset</strong> with <code>pandas</code>, <strong>Train/Test Splits</strong>, a <strong>California Error Map</strong>, <code>StandardScaler</code>, and <strong>Feature Engineering</strong>!</p>
+        <div class="hero-pills">
+          <span class="hero-pill">Part 1: 10-Question Class 9 Quiz</span>
+          <span class="hero-pill">Part 2: Real CA Data &amp; Pandas</span>
+          <span class="hero-pill">Part 3: Train/Test &amp; Overfitting</span>
+          <span class="hero-pill">Part 4: Error Map &amp; StandardScaler</span>
+          <span class="hero-pill">Part 5: Feature Eng &amp; Live App</span>
+        </div>
+        <div class="btn-row">
+          <button class="btn btn-hero" type="button" onclick="goTo(1)">Start 10-Question Quiz &rarr;</button>
+          <button class="btn btn-outline" style="background:rgba(255,255,255,0.1);color:#fff;border-color:rgba(255,255,255,0.3);padding:10px 16px;" type="button" onclick="goTo(6)">Jump to California Data</button>
+          <button class="btn btn-outline" style="background:rgba(255,255,255,0.1);color:#fff;border-color:rgba(255,255,255,0.3);padding:10px 16px;" type="button" onclick="goTo(9)">Jump to Train/Test Split</button>
+        </div>
+      </section>
+
+      <!-- SLIDE 2: QUIZ PAGE 1 (Q1 & Q2) -->
+      <section class="slide" data-title="Warm-Up Quiz (Q1–Q2)">
+        <div class="quiz-header">
+          <div>
+            <div class="kicker" style="margin-bottom:2px;">PART 01 &bull; 10-QUESTION CLASS 9 RECAP</div>
+            <h2 style="margin-bottom:0;">Quick Check: Algebra &amp; MSE Vertex (1&ndash;2 of 10)</h2>
+          </div>
+          <div class="score-badge" aria-live="polite">
+            <span>Quiz Score:</span>
+            <span class="quizScoreDisplay" style="color:#fff;">0 / 10 (0 answered)</span>
+            <button class="btn btn-outline" style="padding:2px 9px;font-size:0.72rem;min-height:24px;" type="button" onclick="resetQuiz()">Reset</button>
+          </div>
+        </div>
+        <div class="grid-2" id="quizPage1"></div>
+      </section>
+
+      <!-- SLIDE 3: QUIZ PAGE 2 (Q3 & Q4) -->
+      <section class="slide" data-title="Warm-Up Quiz (Q3–Q4)">
+        <div class="quiz-header">
+          <div>
+            <div class="kicker" style="margin-bottom:2px;">PART 01 &bull; 10-QUESTION CLASS 9 RECAP</div>
+            <h2 style="margin-bottom:0;">Quick Check: Balance Point &amp; Gradient Descent (3&ndash;4 of 10)</h2>
+          </div>
+          <div class="score-badge" aria-live="polite">
+            <span>Quiz Score:</span>
+            <span class="quizScoreDisplay" style="color:#fff;">0 / 10 (0 answered)</span>
+            <button class="btn btn-outline" style="padding:2px 9px;font-size:0.72rem;min-height:24px;" type="button" onclick="resetQuiz()">Reset</button>
+          </div>
+        </div>
+        <div class="grid-2" id="quizPage2"></div>
+      </section>
+
+      <!-- SLIDE 4: QUIZ PAGE 3 (Q5 & Q6) -->
+      <section class="slide" data-title="Warm-Up Quiz (Q5–Q6)">
+        <div class="quiz-header">
+          <div>
+            <div class="kicker" style="margin-bottom:2px;">PART 01 &bull; 10-QUESTION CLASS 9 RECAP</div>
+            <h2 style="margin-bottom:0;">Quick Check: Learning Rate &amp; 3D Planes (5&ndash;6 of 10)</h2>
+          </div>
+          <div class="score-badge" aria-live="polite">
+            <span>Quiz Score:</span>
+            <span class="quizScoreDisplay" style="color:#fff;">0 / 10 (0 answered)</span>
+            <button class="btn btn-outline" style="padding:2px 9px;font-size:0.72rem;min-height:24px;" type="button" onclick="resetQuiz()">Reset</button>
+          </div>
+        </div>
+        <div class="grid-2" id="quizPage3"></div>
+      </section>
+
+      <!-- SLIDE 5: QUIZ PAGE 4 (Q7 & Q8) -->
+      <section class="slide" data-title="Warm-Up Quiz (Q7–Q8)">
+        <div class="quiz-header">
+          <div>
+            <div class="kicker" style="margin-bottom:2px;">PART 01 &bull; 10-QUESTION CLASS 9 RECAP</div>
+            <h2 style="margin-bottom:0;">Quick Check: Multi-Feature Math &amp; Binary 0/1 (7&ndash;8 of 10)</h2>
+          </div>
+          <div class="score-badge" aria-live="polite">
+            <span>Quiz Score:</span>
+            <span class="quizScoreDisplay" style="color:#fff;">0 / 10 (0 answered)</span>
+            <button class="btn btn-outline" style="padding:2px 9px;font-size:0.72rem;min-height:24px;" type="button" onclick="resetQuiz()">Reset</button>
+          </div>
+        </div>
+        <div class="grid-2" id="quizPage4"></div>
+      </section>
+
+      <!-- SLIDE 6: QUIZ PAGE 5 (Q9 & Q10) -->
+      <section class="slide" data-title="Warm-Up Quiz (Q9–Q10)">
+        <div class="quiz-header">
+          <div>
+            <div class="kicker" style="margin-bottom:2px;">PART 01 &bull; 10-QUESTION CLASS 9 RECAP</div>
+            <h2 style="margin-bottom:0;">Quick Check: The Two Class 9 Traps! (9&ndash;10 of 10)</h2>
+          </div>
+          <div class="score-badge" aria-live="polite">
+            <span>Quiz Score:</span>
+            <span class="quizScoreDisplay" style="color:#fff;">0 / 10 (0 answered)</span>
+            <button class="btn btn-outline" style="padding:2px 9px;font-size:0.72rem;min-height:24px;" type="button" onclick="resetQuiz()">Reset</button>
+          </div>
+        </div>
+        <div class="grid-2" id="quizPage5"></div>
+      </section>
+
+      <!-- SLIDE 7: PART 2 — WELCOME TO THE REAL WORLD -->
+      <section class="slide" data-title="Real World: 20,640 CA Neighborhoods">
+        <div class="kicker">PART 02 &bull; FROM TOY CLASSROOM DATA TO REAL ESTATE</div>
+        <h2>Welcome to the Real World: 20,640 California Neighborhoods</h2>
+        <div class="split-45-55">
+          <div style="display:flex;flex-direction:column;gap:10px;">
+            <div class="card">
+              <span class="pill blue">Class 9 Toy Lab</span>
+              <ul>
+                <li><strong>25 rows</strong>, 2 clean features (Study + Sleep)</li>
+                <li>Every weight was positive; easy to draw in 3D</li>
+                <li>Sky-high <code>R&sup2; = 0.965</code> right away</li>
+              </ul>
+            </div>
+            <div class="card teal">
+              <span class="pill">Class 10 Real Data (1990 US Census)</span>
+              <ul>
+                <li><strong>20,640 California districts</strong>, <strong>8 features</strong> (impossible to plot in 9D!)</li>
+                <li>Wildly different units (income vs. population vs. GPS coordinates)</li>
+                <li><strong>Real quirks:</strong> 992 districts capped at <code>$500k</code>, plus bizarre 141-room outliers (likely vacation-home areas)!</li>
+              </ul>
+            </div>
+            <div class="card amber" style="padding:10px 14px;">
+              <p><strong>1990 Dollar Note:</strong> <code>MedHouseVal</code> is in <code>$100k</code> units, so we multiply by 100 to read <code>$k</code> (median = <strong>$180k</strong>). These are <strong>1990 prices</strong>, far below today&rsquo;s California prices!</p>
+            </div>
+          </div>
+          <div>
+            <table class="cmp">
+              <thead>
+                <tr>
+                  <th scope="col">Feature</th>
+                  <th scope="col">What It Measures</th>
+                  <th scope="col">Range (Min &ndash; Max)</th>
+                  <th scope="col">Corr. w/ Price</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr style="background:#f0fdfa;"><td><strong><code>MedInc</code></strong></td><td>Median income ($10k units)</td><td>0.5 &ndash; 15.0 ($5k&ndash;$150k)</td><td class="win">+0.688</td></tr>
+                <tr><td><strong><code>HouseAge</code></strong></td><td>Median age of homes (years)</td><td>1 &ndash; 52 yrs</td><td>+0.106</td></tr>
+                <tr><td><strong><code>AveRooms</code></strong></td><td>Avg rooms per household</td><td>0.8 &ndash; 141.9 (outliers!)</td><td>+0.152</td></tr>
+                <tr><td><strong><code>AveBedrms</code></strong></td><td>Avg bedrooms per household</td><td>0.3 &ndash; 34.1</td><td>&minus;0.047</td></tr>
+                <tr><td><strong><code>Population</code></strong></td><td>Total people in district</td><td>3 &ndash; 35,682</td><td>&minus;0.025</td></tr>
+                <tr><td><strong><code>AveOccup</code></strong></td><td>Avg people per household</td><td>0.7 &ndash; 1,243.3 (glitch!)</td><td>&minus;0.024</td></tr>
+                <tr><td><strong><code>Latitude</code></strong></td><td>North&ndash;South GPS (&deg;N)</td><td>32.5&deg; &ndash; 42.0&deg;</td><td style="color:var(--rose);font-weight:700;">&minus;0.144</td></tr>
+                <tr><td><strong><code>Longitude</code></strong></td><td>West&ndash;East GPS (&deg;W)</td><td>&minus;124.4&deg; &ndash; &minus;114.3&deg;</td><td>&minus;0.046</td></tr>
+                <tr style="background:#eef2ff;"><td><strong><code>Price_k</code> (y)</strong></td><td>Median home value ($1,000s)</td><td>$15k &ndash; $500k (capped!)</td><td><strong>Target</strong></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 8: PART 2 — MEET PANDAS IN 5 LINES -->
+      <section class="slide" data-title="Meet pandas in 5 Lines">
+        <div class="kicker">PART 02 &bull; NEW TOOL FOR REAL TABULAR DATA</div>
+        <h2>Meet <code>pandas</code> in 5 Lines (Spreadsheets Inside Python)</h2>
+        <p class="lead">In Class 9 we stacked 2 NumPy arrays with <code>np.column_stack()</code>. With 8+ named features, a <code>pandas</code> <strong>DataFrame</strong> keeps column names attached so you never mix up column #3 and column #5!</p>
+        <div class="split-50-50">
+          <div>
+            <pre class="code"><span class="kw">import</span> pandas <span class="kw">as</span> pd
+<span class="kw">from</span> sklearn.datasets <span class="kw">import</span> fetch_california_housing
+
+<span class="cm"># 1. Load real dataset directly as a pandas DataFrame!</span>
+<span class="hl">data = <span class="fn">fetch_california_housing</span>(as_frame=<span class="kw">True</span>)</span>
+<span class="hl">df = data.frame.<span class="fn">copy</span>()</span>
+df[<span class="str">"Price_k"</span>] = df[<span class="str">"MedHouseVal"</span>] * <span class="num">100</span>
+
+<span class="cm"># 2. Peek at the top 5 rows &amp; check summary stats</span>
+<span class="hl">df.<span class="fn">head</span>()          <span class="cm"># First 5 neighborhoods</span></span>
+<span class="hl">df.<span class="fn">describe</span>()      <span class="cm"># Spots max AveRooms = 141.9!</span></span>
+
+<span class="cm"># 3. Select feature columns by name (no index guessing!)</span>
+features = [<span class="str">"MedInc"</span>, <span class="str">"HouseAge"</span>, <span class="str">"AveRooms"</span>, ...]
+X = df[features]
+y = df[<span class="str">"Price_k"</span>]
+
+<span class="cm"># 4. Filter extreme outliers with a readable boolean mask</span>
+<span class="hl">mask = (df[<span class="str">"AveRooms"</span>] &lt;= <span class="num">15</span>) &amp; (df[<span class="str">"AveOccup"</span>] &lt;= <span class="num">10</span>) &amp; (df[<span class="str">"AveBedrms"</span>] &lt;= <span class="num">5</span>)</span>
+<span class="hl">df_clean = df[mask].<span class="fn">copy</span>()   <span class="cm"># .copy() avoids pandas warnings</span></span>
+
+<span class="cm"># 5. Engineer a brand-new column in 1 line!</span>
+<span class="hl">df_clean[<span class="str">"BedroomsPerRoom"</span>] = df_clean[<span class="str">"AveBedrms"</span>] / df_clean[<span class="str">"AveRooms"</span>]</span></pre>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:10px;">
+            <div class="card teal">
+              <span class="pill">Output Preview: df.head(3)</span>
+              <table class="cmp" style="font-size:0.75rem;margin-top:4px;">
+                <thead>
+                  <tr>
+                    <th scope="col">MedInc</th>
+                    <th scope="col">Age</th>
+                    <th scope="col">Rooms</th>
+                    <th scope="col">Lat</th>
+                    <th scope="col">Lon</th>
+                    <th scope="col">Price_k</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr><td>8.33</td><td>41</td><td>6.98</td><td>37.88</td><td>&minus;122.23</td><td class="win">$452.6k</td></tr>
+                  <tr><td>8.30</td><td>21</td><td>6.24</td><td>37.86</td><td>&minus;122.22</td><td class="win">$358.5k</td></tr>
+                  <tr><td>7.26</td><td>52</td><td>8.29</td><td>37.85</td><td>&minus;122.24</td><td class="win">$352.1k</td></tr>
+                </tbody>
+              </table>
+              <p style="font-size:0.8rem;">Those first 3 rows are right in <strong>Berkeley / SF Bay Area</strong> (<code>37.88&deg;N, 122.23&deg;W</code>)!</p>
+            </div>
+            <div class="card blue">
+              <span class="pill blue">Why scikit-learn Loves DataFrames</span>
+              <p>You can pass <code>X = df[features]</code> straight into <code>model.fit(X, y)</code> &mdash; no <code>.reshape()</code> or <code>np.column_stack()</code> needed!</p>
+            </div>
+            <div class="card amber">
+              <span class="pill amber">Always Check Data Before Modeling!</span>
+              <p>One glance at <code>df.describe()</code> immediately catches <code>max(AveRooms) = 141.9</code>, <code>max(AveOccup) = 1,243</code>, and <code>max(Price_k) = 500.0</code>.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 9: PART 2 — EXPLORE REAL CALIFORNIA DATA (INTERACTIVE CANVAS) -->
+      <section class="slide" data-title="Explore California Data & Quirks">
+        <div class="kicker">PART 02 &bull; EXPLORATORY DATA ANALYSIS (EDA)</div>
+        <h2>Explore Real California Data: Map, Trends &amp; Real-World Quirks</h2>
+        <div class="split-42-58">
+          <div style="display:flex;flex-direction:column;gap:10px;">
+            <div class="ctrl-panel">
+              <strong style="font-size:0.84rem;">Choose an Exploration View:</strong>
+              <div class="btn-row" role="group" aria-label="Exploration chart views">
+                <button class="btn btn-outline active-choice" id="edaMapBtn" aria-pressed="true" type="button" onclick="setEdaMode('map')">1. CA Price Map</button>
+                <button class="btn btn-outline" id="edaIncBtn" aria-pressed="false" type="button" onclick="setEdaMode('inc')">2. Income &amp; $500k Cap</button>
+                <button class="btn btn-outline" id="edaLatBtn" aria-pressed="false" type="button" onclick="setEdaMode('lat')">3. Latitude (Negative)</button>
+                <button class="btn btn-outline" id="edaOutBtn" aria-pressed="false" type="button" onclick="setEdaMode('out')">4. Room Outliers</button>
+              </div>
+            </div>
+            <div class="card teal" id="edaInsightCard"></div>
+            <div class="kpi-row" style="grid-template-columns:1fr 1fr;">
+              <div class="kpi">
+                <div class="val">992</div>
+                <div class="lbl">Districts Capped at $500k (4.8%)</div>
+              </div>
+              <div class="kpi rose">
+                <div class="val">145</div>
+                <div class="lbl">Extreme Atypical Districts (0.7%)</div>
+              </div>
+            </div>
+          </div>
+          <div>
+            <canvas id="canvasEda" width="620" height="405" role="img" aria-label="Interactive California Housing data exploration scatter plot"></canvas>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 10: PART 3 — THE GOLDEN RULE: TRAIN / TEST SPLIT -->
+      <section class="slide" data-title="The Golden Rule: Train / Test Split">
+        <div class="kicker">PART 03 &bull; PAYING OFF CLASS 9 TRAP 2</div>
+        <h2>The Golden Rule of Real ML: Train / Test Split (80% / 20%)</h2>
+        <p class="lead">If a teacher gives you the <strong>exact same 20 questions</strong> on the final exam that you already memorized on the practice sheet, does a 100% prove you actually learned?</p>
+        <div class="split-bar" style="margin-bottom:14px;">
+          <div class="split-train">80% Training Set &mdash; 16,512 Districts (Model Learns Here)</div>
+          <div class="split-test">20% Test &mdash; 4,128 (Locked!)</div>
+        </div>
+        <div class="split-50-50">
+          <div>
+            <pre class="code"><span class="kw">import</span> numpy <span class="kw">as</span> np
+<span class="kw">from</span> sklearn.model_selection <span class="kw">import</span> train_test_split
+<span class="kw">from</span> sklearn.linear_model <span class="kw">import</span> LinearRegression
+<span class="kw">from</span> sklearn.metrics <span class="kw">import</span> mean_squared_error, r2_score
+
+<span class="cm"># Split BEFORE fitting anything!</span>
+<span class="hl">X_train, X_test, y_train, y_test = <span class="fn">train_test_split</span>(</span>
+<span class="hl">    X, y, test_size=<span class="num">0.2</span>, random_state=<span class="num">42</span></span>
+<span class="hl">)</span>
+
+<span class="cm"># 1. Learn weights ONLY from Training districts</span>
+model = <span class="fn">LinearRegression</span>()
+model.<span class="fn">fit</span>(X_train, y_train)
+
+<span class="cm"># 2. Grade honestly on UNSEEN Test districts!</span>
+<span class="hl">test_preds = model.<span class="fn">predict</span>(X_test)</span>
+test_rmse = np.<span class="fn">sqrt</span>(<span class="fn">mean_squared_error</span>(y_test, test_preds))
+test_r2   = <span class="fn">r2_score</span>(y_test, test_preds)</pre>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:10px;">
+            <div class="card teal">
+              <span class="pill">What Goes Where?</span>
+              <ul>
+                <li><strong>Training Set (80%):</strong> Like study flashcards. The model calls <code>.fit(X_train, y_train)</code> to discover weights.</li>
+                <li><strong>Test Set (20%):</strong> Locked in a vault! Only touched at grading time via <code>.predict(X_test)</code>.</li>
+              </ul>
+            </div>
+            <div class="card rose">
+              <span class="pill rose">Why <code>random_state=42</code>?</span>
+              <p>Shuffles rows randomly (so Test isn't all Northern California!), while locking the shuffle so every student in class gets the <strong>exact same split</strong>.</p>
+            </div>
+            <div class="card indigo">
+              <span class="pill indigo">Real-World Metric Check</span>
+              <p><strong>RMSE</strong> punishes big misses harder; <strong>MAE</strong> (Mean Absolute Error) is the plain average dollar miss. Always report Test metrics!</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 11: PART 3 — BUSTING CLASS 9's OVERFITTING TRAP LIVE -->
+      <section class="slide" data-title="Busting Overfitting Live!">
+        <div class="kicker">PART 03 &bull; CATCHING FAKE IMPROVEMENTS</div>
+        <h2>Busting Class 9&rsquo;s Overfitting Trap With Random Junk Columns</h2>
+        <div class="split-42-58">
+          <div style="display:flex;flex-direction:column;gap:10px;">
+            <div class="ctrl-panel">
+              <div class="slider-row">
+                <div class="slider-head">
+                  <label for="junkSlider">Add Random Junk Columns</label>
+                  <span id="junkVal" style="color:var(--rose);">0 junk cols</span>
+                </div>
+                <input type="range" id="junkSlider" min="0" max="60" step="3" value="0" oninput="drawOverfitSlide()">
+              </div>
+              <div class="btn-row" role="group" aria-label="Dataset size mode">
+                <button class="btn btn-outline active-choice" id="ovMiniBtn" aria-pressed="true" type="button" onclick="setOverfitMode('mini')">Small Sample (150 districts)</button>
+                <button class="btn btn-outline" id="ovFullBtn" aria-pressed="false" type="button" onclick="setOverfitMode('full')">Full Dataset (20,495)</button>
+              </div>
+              <div class="btn-row">
+                <button class="btn btn-teal" type="button" onclick="setJunkCols(0)">0 Junk</button>
+                <button class="btn btn-indigo" type="button" onclick="setJunkCols(30)">+30 Junk</button>
+                <button class="btn btn-outline" style="border-color:var(--rose);color:var(--rose);" type="button" onclick="setJunkCols(60)">+60 Junk!</button>
+              </div>
+            </div>
+            <div class="kpi-row">
+              <div class="kpi"><div class="val" id="ovTrR2">0.677</div><div class="lbl">Train R&sup2;</div></div>
+              <div class="kpi rose"><div class="val" id="ovTeR2">0.630</div><div class="lbl">Test R&sup2;</div></div>
+              <div class="kpi amber"><div class="val" id="ovTeRmse">$62.6k</div><div class="lbl">Test RMSE</div></div>
+            </div>
+            <div class="card rose" id="ovInsight" aria-live="polite"></div>
+          </div>
+          <div>
+            <canvas id="canvasOverfit" width="620" height="400" role="img" aria-label="Train R-squared versus Test R-squared as random junk features are added"></canvas>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 12: PART 4 — BASELINE VS FULL 8-FEATURE MODEL -->
+      <section class="slide" data-title="Baseline vs. 8-Feature Model">
+        <div class="kicker">PART 04 &bull; TRAINING ON REAL CALIFORNIA DATA</div>
+        <h2>Baseline (1 Feature) vs. Full Model (All 8 Features)</h2>
+        <div class="split-50-50" style="flex:0 0 auto;margin-bottom:12px;">
+          <div>
+            <div style="font-size:0.78rem;font-weight:800;color:var(--muted);text-transform:uppercase;margin-bottom:5px;">Model v1: 1-Feature Baseline (MedInc Only)</div>
+            <pre class="code"><span class="cm"># Always start with a simple 1-feature baseline!</span>
+m1 = <span class="fn">LinearRegression</span>()
+m1.<span class="fn">fit</span>(X_train[[<span class="str">"MedInc"</span>]], y_train)
+
+preds_1 = m1.<span class="fn">predict</span>(X_test[[<span class="str">"MedInc"</span>]])
+<span class="cm"># Learned line: Price_k = 41.93 * MedInc + 44.46</span>
+<span class="cm"># Test R^2 = 0.459  |  Test RMSE = +/-$84.2k</span></pre>
+          </div>
+          <div>
+            <div style="font-size:0.78rem;font-weight:800;color:var(--teal-dark);text-transform:uppercase;margin-bottom:5px;">Model v2: All 8 Raw California Features</div>
+            <pre class="code"><span class="cm"># Exact same .fit() — now fitting an 8-feature hyperplane!</span>
+m2 = <span class="fn">LinearRegression</span>()
+<span class="hl">m2.<span class="fn">fit</span>(X_train, y_train)   <span class="cm"># shape (16512, 8)</span></span>
+
+preds_2 = m2.<span class="fn">predict</span>(X_test)
+<span class="cm"># Test R^2 = 0.576  |  Test RMSE = +/-$74.6k</span></pre>
+          </div>
+        </div>
+        <table class="cmp" style="margin-bottom:12px;">
+          <thead>
+            <tr>
+              <th scope="col">Model Version (Same 4,128 Test Districts)</th>
+              <th scope="col">Input Shape</th>
+              <th scope="col">Train R&sup2;</th>
+              <th scope="col">Test R&sup2;</th>
+              <th scope="col">Test RMSE</th>
+              <th scope="col">Test MAE</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>v1: Baseline</strong> (<code>MedInc</code> only)</td>
+              <td><code>(16512, 1)</code></td>
+              <td>0.477</td>
+              <td>0.459</td>
+              <td>&plusmn;$84.2k</td>
+              <td>$63.0k</td>
+            </tr>
+            <tr style="background:#f0fdfa;">
+              <td><strong class="win">v2: All 8 Raw Features</strong></td>
+              <td><code>(16512, 8)</code></td>
+              <td>0.613</td>
+              <td class="win">0.576 (+0.117!)</td>
+              <td class="win">&plusmn;$74.6k (&minus;$9.6k)</td>
+              <td class="win">$53.3k</td>
+            </tr>
+          </tbody>
+        </table>
+        <div class="card amber" style="padding:11px 16px;">
+          <h3>Wait &mdash; Why Only <code>R&sup2; = 0.576</code> When Class 9 Got <code>0.965</code>?!</h3>
+          <p>Welcome to real-world data science! Even worse, Model v2 predicted <strong>negative prices</strong> on 15 neighborhoods (down to <strong>&minus;$101.4k</strong>!) and <strong>$1,150k</strong> on one district! Let&rsquo;s become <strong>Error Detectives</strong> and inspect where the model failed.</p>
+        </div>
+      </section>
+
+      <!-- SLIDE 13: PART 4 — PLOTTING AN 8-FEATURE MODEL: ACTUAL VS PREDICTED -->
+      <section class="slide" data-title="Actual vs. Predicted Diagnostics">
+        <div class="kicker">PART 04 &bull; VISUALIZING HIGH-DIMENSIONAL MODELS</div>
+        <h2>How Do You Plot 8 Features? Actual vs. Predicted!</h2>
+        <div class="split-42-58">
+          <div style="display:flex;flex-direction:column;gap:9px;">
+            <p style="font-size:0.84rem;color:var(--muted);line-height:1.42;">We can&rsquo;t draw a 9D graph &mdash; so ML engineers plot <strong>Actual Price (x)</strong> vs. <strong>Predicted Price (y)</strong>. A perfect model puts every dot right on the <strong>45&deg; diagonal</strong>!</p>
+            <div class="ctrl-panel">
+              <strong style="font-size:0.82rem;">Zoom &amp; Diagnostic Highlights:</strong>
+              <div class="btn-row">
+                <button class="btn btn-outline active-choice" id="apNormalBtn" aria-pressed="true" type="button" onclick="setApZoom('normal')">Normal View ($0&ndash;$550k)</button>
+                <button class="btn btn-outline" id="apWideBtn" aria-pressed="false" type="button" onclick="setApZoom('wide')">Show $1.15M Glitch!</button>
+              </div>
+              <label style="font-size:0.81rem;font-weight:700;display:flex;align-items:center;gap:7px;cursor:pointer;">
+                <input type="checkbox" id="apCapCheck" checked onchange="drawActPredSlide()" style="width:15px;height:15px;accent-color:var(--amber);">
+                Highlight $500k Census Cap &amp; Negative Predictions
+              </label>
+              <strong style="font-size:0.79rem;margin-top:2px;">Inspect a Test District (or click any dot):</strong>
+              <div class="btn-row">
+                <button class="btn btn-outline" style="font-size:0.74rem;padding:4px 8px;" type="button" onclick="selectSpecialDistrict('resort')">Tahoe-Area Glitch</button>
+                <button class="btn btn-outline" style="font-size:0.74rem;padding:4px 8px;" type="button" onclick="selectSpecialDistrict('neg')">Negative Price!</button>
+                <button class="btn btn-outline" style="font-size:0.74rem;padding:4px 8px;" type="button" onclick="selectSpecialDistrict('sf')">Berkeley $500k Miss</button>
+              </div>
+            </div>
+            <div class="card blue" id="apDetailCard" aria-live="polite" style="padding:10px 13px;"></div>
+          </div>
+          <div>
+            <canvas id="canvasActPred" width="620" height="405" style="cursor:crosshair;" role="img" aria-label="Actual versus Predicted house price scatter plot on the test set"></canvas>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 14: PART 4 — CALIFORNIA ERROR MAP -->
+      <section class="slide" data-title="California Residual Error Map">
+        <div class="kicker">PART 04 &bull; GEOGRAPHIC ERROR DETECTIVE</div>
+        <h2>California Error Map: Where Does Our Flat Plane Miss?</h2>
+        <div class="split-42-58">
+          <div style="display:flex;flex-direction:column;gap:10px;">
+            <div class="ctrl-panel">
+              <strong style="font-size:0.83rem;">Filter Test Residual Errors:</strong>
+              <div class="btn-row" role="group" aria-label="Residual error map filter">
+                <button class="btn btn-outline active-choice" id="emAllBtn" aria-pressed="true" type="button" onclick="setErrMapFilter('all')">All Test Districts</button>
+                <button class="btn btn-outline" id="emUnderBtn" aria-pressed="false" type="button" onclick="setErrMapFilter('under')">Under-Predicted (&gt;$100k low)</button>
+                <button class="btn btn-outline" id="emOverBtn" aria-pressed="false" type="button" onclick="setErrMapFilter('over')">Over-Predicted (&gt;$100k high)</button>
+              </div>
+            </div>
+            <div class="card teal">
+              <span class="pill">Green Dots = Model Guessed Too Low</span>
+              <p>Biggest misses: <strong>Malibu / coastal LA</strong> (average <strong>+$122k</strong> too low) and <strong>coastal San Diego</strong> (+$44k). Beach prices jump far higher than a flat North/West tilt can predict!</p>
+            </div>
+            <div class="card rose">
+              <span class="pill rose">Red Dots = Model Guessed Too High</span>
+              <p>Fewer and more scattered: only <strong>122</strong> big over-guesses vs. <strong>355</strong> big under-guesses. The Central Valley averages just <strong>$11k</strong> too high.</p>
+            </div>
+            <div class="card indigo" style="padding:10px 13px;">
+              <p><strong>Big Clue for Upgrading:</strong> What if we give Linear Regression a feature measuring <strong>distance to SF, LA, and San Diego</strong>?</p>
+            </div>
+          </div>
+          <div>
+            <canvas id="canvasErrorMap" width="620" height="405" role="img" aria-label="Map of California colored by model residual prediction errors"></canvas>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 15: PART 4 — STANDARD SCALER & FAIR FEATURE IMPORTANCE -->
+      <section class="slide" data-title="Solving Trap 1: StandardScaler">
+        <div class="kicker">PART 04 &bull; PAYING OFF CLASS 9 TRAP 1 (FEATURE UNITS)</div>
+        <h2>Which Feature Really Matters Most? Enter <code>StandardScaler</code>!</h2>
+        <div class="split-42-58">
+          <div style="display:flex;flex-direction:column;gap:9px;">
+            <div class="ctrl-panel">
+              <strong style="font-size:0.83rem;">Compare Feature Weights:</strong>
+              <div class="btn-row" role="group" aria-label="Weight scaling toggle">
+                <button class="btn btn-outline active-choice" id="wtRawBtn" aria-pressed="true" type="button" onclick="setWeightMode('raw')">Raw Weights ($k / unit)</button>
+                <button class="btn btn-teal" id="wtScaledBtn" aria-pressed="false" type="button" onclick="setWeightMode('scaled')">Standardized ($k / +1 SD)</button>
+              </div>
+            </div>
+            <div class="card amber" id="wtExplainCard" aria-live="polite"></div>
+            <pre class="code"><span class="kw">from</span> sklearn.preprocessing <span class="kw">import</span> StandardScaler
+
+scaler = <span class="fn">StandardScaler</span>()
+<span class="cm"># Fit ruler ONLY on Train (never peek at Test!)</span>
+<span class="hl">X_train_s = scaler.<span class="fn">fit_transform</span>(X_train)</span>
+<span class="hl">X_test_s  = scaler.<span class="fn">transform</span>(X_test)</span>
+m2_scaled = <span class="fn">LinearRegression</span>().<span class="fn">fit</span>(X_train_s, y_train)</pre>
+          </div>
+          <div>
+            <canvas id="canvasWeights" width="620" height="400" role="img" aria-label="Comparison of raw versus standardized linear regression feature weights"></canvas>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 16: PART 5 — DIAGNOSE TO IMPROVE: CLEANING & FEATURE ENGINEERING -->
+      <section class="slide" data-title="Diagnose → Improve: Feature Engineering">
+        <div class="kicker">PART 05 &bull; TURNING CLUES INTO A BETTER MODEL</div>
+        <h2>Diagnose &rarr; Improve: Decide the Scope &amp; Engineer Smart Features</h2>
+        <div class="split-45-55">
+          <div style="display:flex;flex-direction:column;gap:9px;">
+            <div class="card teal" style="padding:11px 14px;">
+              <span class="pill">Step 1: Decide Who the Model Serves</span>
+              <p>Our model is for <strong>typical residential districts</strong>, so we remove 145 atypical ones (0.7%: <code>AveRooms &gt; 15</code>, <code>AveOccup &gt; 10</code>, <code>AveBedrms &gt; 5</code>) <strong>before</strong> splitting, then re-score <strong>every</strong> model on the same new test set. A real app would flag inputs like these instead of predicting.</p>
+            </div>
+            <div class="card indigo" style="padding:11px 14px;">
+              <span class="pill indigo">Step 2: Engineer 4 Domain Features</span>
+              <ul>
+                <li><code>BedroomsPerRoom</code> = <code>AveBedrms / AveRooms</code> (home layout)</li>
+                <li><code>RoomsPerPerson</code> = <code>AveRooms / AveOccup</code> (living space!)</li>
+                <li><code>DistToHubMi</code> = miles to nearest hub (<strong>SF, LA, or San Diego</strong>)</li>
+                <li><code>CoastalHubScore</code> = <code>exp(&minus;DistToHubMi / 50)</code> (coastal boost!)</li>
+              </ul>
+            </div>
+            <div class="ctrl-panel" style="padding:9px 12px;">
+              <div class="btn-row" role="group" aria-label="Metric comparison mode">
+                <button class="btn btn-outline active-choice" id="impR2Btn" aria-pressed="true" type="button" onclick="setImproveMetric('r2')">Test R&sup2; (Higher = Better)</button>
+                <button class="btn btn-outline" id="impRmseBtn" aria-pressed="false" type="button" onclick="setImproveMetric('rmse')">Test RMSE ($k, Lower = Better)</button>
+              </div>
+              <p style="font-size:0.79rem;color:var(--teal-dark);font-weight:700;">All 3 bars use the <strong>same 4,099 test districts</strong>: RMSE <span style="white-space:nowrap;">&plusmn;$83.6k</span> &rarr; <span style="white-space:nowrap;">&plusmn;$64.8k</span>.</p>
+              <p style="font-size:0.77rem;color:var(--rose);font-weight:700;">Trap: cleaning only the <em>training</em> rows and grading on the old test set <em>drops</em> R&sup2; to 0.383 (because the old test set still has the 132-room glitch). Cleaning is a scope decision, not a free boost!</p>
+            </div>
+          </div>
+          <div>
+            <canvas id="canvasImprove" width="600" height="400" role="img" aria-label="Bar chart comparing 1-feature, 8-feature, and engineered linear models on the same residential test set"></canvas>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 17: PART 5 — LIVE CALIFORNIA NEIGHBORHOOD ESTIMATOR -->
+      <section class="slide" data-title="Live CA Neighborhood Estimator">
+        <div class="kicker">PART 05 &bull; INTERACTIVE MINI PRICE ESTIMATOR</div>
+        <h2>Live California Estimator &amp; Balance-Point Price Receipt</h2>
+        <div class="split-45-55">
+          <div style="display:flex;flex-direction:column;gap:8px;">
+            <div class="ctrl-panel" style="gap:7px;padding:10px 12px;">
+              <strong style="font-size:0.8rem;">1. Pick a City (loads illustrative typical inputs, not real records):</strong>
+              <div class="btn-row" id="cityPresetRow"></div>
+              <div class="slider-row">
+                <div class="slider-head"><label for="estInc">Median Income (<code>MedInc</code>)</label><span id="estIncVal" style="color:var(--teal);">$65k</span></div>
+                <input type="range" id="estInc" min="1.5" max="11.0" step="0.1" value="6.5" oninput="drawEstimatorSlide()">
+              </div>
+              <div class="slider-row">
+                <div class="slider-head"><label for="estRooms">Avg Rooms (<code>AveRooms</code>)</label><span id="estRoomsVal" style="color:var(--blue);">5.2</span></div>
+                <input type="range" id="estRooms" min="3.0" max="8.5" step="0.1" value="5.2" oninput="drawEstimatorSlide()">
+              </div>
+              <div class="slider-row">
+                <div class="slider-head"><label for="estOccup">People / Home (<code>AveOccup</code>)</label><span id="estOccupVal" style="color:var(--indigo);">2.4</span></div>
+                <input type="range" id="estOccup" min="1.5" max="5.0" step="0.1" value="2.4" oninput="drawEstimatorSlide()">
+              </div>
+              <div class="slider-row">
+                <div class="slider-head"><label for="estAge">House Age (<code>HouseAge</code>)</label><span id="estAgeVal" style="color:var(--amber);">42 yrs</span></div>
+                <input type="range" id="estAge" min="5" max="52" step="1" value="42" oninput="drawEstimatorSlide()">
+              </div>
+            </div>
+            <div class="eq-box dark" id="estPredBox" style="font-size:1.05rem;padding:10px;"></div>
+            <div class="card" style="padding:9px 12px;gap:4px;">
+              <strong style="font-size:0.78rem;color:var(--muted);">Itemized Receipt vs. CA Average Balance Point ($207.3k):</strong>
+              <div class="receipt-list" id="estReceiptList"></div>
+            </div>
+          </div>
+          <div>
+            <canvas id="canvasReceipt" width="600" height="408" role="img" aria-label="California neighborhood price breakdown waterfall chart"></canvas>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 18: PART 5 — THE 6-STEP REAL-WORLD ML WORKFLOW -->
+      <section class="slide" data-title="The 6-Step Real-World ML Blueprint">
+        <div class="kicker">PART 05 &bull; YOUR REUSABLE PLAYBOOK</div>
+        <h2>The 6-Step Real-World ML Workflow (Works on Any Dataset!)</h2>
+        <p class="lead">Whether you&rsquo;re predicting house prices, used car values, NBA stats, or energy bills, professional ML engineers follow this exact 6-step loop:</p>
+        <div class="bp-grid">
+          <div class="bp-step">
+            <span class="bp-num">1</span>
+            <h3>Explore First</h3>
+            <p>Load into <code>pandas</code>, inspect <code>df.head()</code> &amp; <code>df.describe()</code>, and plot the data to spot units, caps, and crazy outliers.</p>
+          </div>
+          <div class="bp-step" style="background:#fff1f2;border-color:#fecdd3;">
+            <span class="bp-num" style="background:var(--rose);color:#fff;">2</span>
+            <h3>Split Before Fitting</h3>
+            <p>Lock away 20% with <code>train_test_split()</code> as an honest final exam. Tuning features? Carve a <strong>validation</strong> slice out of training instead.</p>
+          </div>
+          <div class="bp-step" style="background:#f0f9ff;border-color:#bae6fd;">
+            <span class="bp-num" style="background:var(--blue);color:#fff;">3</span>
+            <h3>Build a Baseline</h3>
+            <p>Start simple (1 feature like <code>MedInc</code>) to get a benchmark score you must beat before adding complexity.</p>
+          </div>
+          <div class="bp-step" style="background:#f0fdfa;border-color:#99f6e4;">
+            <span class="bp-num" style="background:var(--teal);color:#fff;">4</span>
+            <h3>Scale &amp; Train</h3>
+            <p>Fit <code>StandardScaler</code> on Train only to compare feature importance fairly, then call <code>model.fit(X_train, y_train)</code>.</p>
+          </div>
+          <div class="bp-step" style="background:#fffbeb;border-color:#fde68a;">
+            <span class="bp-num" style="background:var(--amber);color:#fff;">5</span>
+            <h3>Diagnose Mistakes</h3>
+            <p>Plot <strong>Actual vs. Predicted</strong> and <strong>Residual Error Maps</strong> to discover <em>where</em> and <em>why</em> the model misses.</p>
+          </div>
+          <div class="bp-step" style="background:#eef2ff;border-color:#c7d2fe;">
+            <span class="bp-num" style="background:var(--indigo);color:#fff;">6</span>
+            <h3>Scope, Engineer &amp; Repeat</h3>
+            <p>Decide which inputs the model serves, craft domain features (like <code>DistToHubMi</code>), and keep only changes that beat the <strong>validation</strong> score. Open the Test Set once, at the end!</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 19: PART 5 — WHY STRAIGHT PLANES HIT A CEILING → CLASS 11 SNEAK PEEK -->
+      <section class="slide" data-title="Linear Ceiling → Class 11 Sneak Peek">
+        <div class="kicker">PART 05 &bull; LOOKING AHEAD TO CLASS 11</div>
+        <h2>Why Straight Planes Hit a Ceiling &rarr; Meet Decision Trees!</h2>
+        <div class="split-45-55">
+          <div style="display:flex;flex-direction:column;gap:10px;">
+            <div class="card amber">
+              <span class="pill amber">Where Linear Regression Maxes Out</span>
+              <p>Even after scoping to residential districts and adding 4 engineered features, our flat hyperplane tops out at <strong>Test R&sup2; = 0.683 (&plusmn;$64.8k)</strong>. Why? Real neighborhoods have sharp <strong>local boundaries</strong> (one block closer to the beach or a different school district changes prices nonlinearly!).</p>
+            </div>
+            <div class="card green">
+              <span class="pill green">Class 11 Sneak Peek: Random Forests!</span>
+              <p>Instead of one giant flat sheet across all of California, a <strong>Decision Tree / Random Forest</strong> asks smart Yes/No questions (<em>&ldquo;Near the coast?&rdquo; &rarr; &ldquo;Income &gt; $60k?&rdquo;</em>) to carve California into local price pockets.</p>
+              <p style="margin-top:4px;">On the <strong>same 4,099 test districts</strong>, it jumps to <strong>Test R&sup2; = 0.833 (&plusmn;$47.1k)</strong>!</p>
+            </div>
+            <div class="ctrl-panel" style="padding:9px 12px;">
+              <div class="btn-row" role="group" aria-label="Leaderboard metric toggle">
+                <button class="btn btn-outline active-choice" id="brR2Btn" aria-pressed="true" type="button" onclick="setBridgeMetric('r2')">Compare Test R&sup2;</button>
+                <button class="btn btn-outline" id="brRmseBtn" aria-pressed="false" type="button" onclick="setBridgeMetric('rmse')">Compare Test RMSE ($k)</button>
+              </div>
+              <p style="font-size:0.78rem;color:var(--muted);">Bonus clue: Random Forest gets <strong>0.976 Train R&sup2;</strong> vs. <strong>0.833 Test R&sup2;</strong> &mdash; proving why Train/Test Split stays essential forever!</p>
+            </div>
+          </div>
+          <div>
+            <canvas id="canvasBridge" width="600" height="400" role="img" aria-label="Leaderboard comparing linear regression versions against a Random Forest sneak peek"></canvas>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 20: WRAP-UP & 3 GUIDED COLAB CHALLENGES -->
+      <section class="slide slide-end" data-title="Summary & 3 Colab Challenges">
+        <div class="kicker">SUMMARY &amp; YOUR HANDS-ON COLAB LAB</div>
+        <h2 class="end-title">You Built a Real-World House Price Model!</h2>
+        <p class="subtitle">Open today&rsquo;s Colab notebook to run all 5 interactive walkthrough sections, then complete the <strong>3 guided coding challenges</strong> (each comes with starter code and a collapsible solution hint!).</p>
+        <div class="grid-3" style="margin-bottom:20px;">
+          <div class="card" style="background:rgba(255,255,255,0.1);border-color:rgba(255,255,255,0.22);color:#fff;">
+            <h3 style="color:#5eead4;">Challenge 1: Neighborhood App</h3>
+            <p style="color:#e2e8f0;">Finish <code>predict_neighborhood()</code> to compute engineered features for any California city (try Santa Monica or Tahoe!), flag inputs outside the model&rsquo;s scope, and predict its price.</p>
+          </div>
+          <div class="card" style="background:rgba(255,255,255,0.1);border-color:rgba(255,255,255,0.22);color:#fff;">
+            <h3 style="color:#7dd3fc;">Challenge 2: Feature Shootout</h3>
+            <p style="color:#e2e8f0;">Invent a brand-new feature (like <code>DistToSiliconValley</code> or <code>IncomePerPerson</code>) &mdash; or drop a weak one &mdash; and try to beat the <strong>validation</strong> benchmark (&plusmn;$63.7k). Touch the test set only once, at the end!</p>
+          </div>
+          <div class="card" style="background:rgba(255,255,255,0.1);border-color:rgba(255,255,255,0.22);color:#fff;">
+            <h3 style="color:#fde68a;">Challenge 3: The $500k Cap</h3>
+            <p style="color:#e2e8f0;">Remove the capped <code>$500k</code> rows and re-train. RMSE drops (<strong>$64.8k &rarr; $57.0k</strong>) but R&sup2; falls (<strong>0.683 &rarr; 0.666</strong>). Is the model really better? Investigate!</p>
+          </div>
+        </div>
+        <div class="btn-row">
+          <button class="btn btn-hero" type="button" onclick="goTo(0)">Restart Deck</button>
+          <button class="btn btn-outline" style="background:rgba(255,255,255,0.1);color:#fff;border-color:rgba(255,255,255,0.3);padding:10px 18px;" type="button" onclick="goTo(1)">Retake 10-Question Quiz</button>
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <footer class="nav-bar">
+    <div class="nav-title">
+      <span>Class 10: Real-World Linear Regression (8th Grade)</span>
+      <span style="color:#475569;" aria-hidden="true">|</span>
+      <span id="navSlideName" style="color:#5eead4;font-weight:600;">Real-World Linear Regression</span>
+    </div>
+    <nav class="dots" id="navDots" aria-label="Jump to slide"></nav>
+    <div class="nav-controls">
+      <button class="nav-btn" id="prevBtn" type="button" onclick="step(-1)">&larr; Prev</button>
+      <span class="slide-counter" id="slideCounter" aria-live="polite">1 / 20</span>
+      <button class="nav-btn" id="nextBtn" type="button" onclick="step(1)">Next &rarr;</button>
+      <button class="nav-btn" type="button" onclick="toggleFullscreen()" aria-label="Toggle fullscreen">&#x26F6;</button>
+    </div>
+  </footer>
+</div>
+
+<script>
+// === EXACT VERIFIED CALIFORNIA HOUSING DATA (from sklearn.datasets.fetch_california_housing) ===
+// eda_points: [lon, lat, medinc, averooms, aveoccup, age, price_k]
+const EDA_PTS = [[-117.27,34.39,4.22,6.4,3.4,6.0,125.7],[-122.3,37.98,3.65,4.8,2.3,25.0,164.3],[-122.55,38.07,6.72,7.4,2.8,5.0,345.0],[-117.92,33.62,6.58,5.8,2.3,35.0,458.5],[-121.74,39.15,2.8,5.8,3.0,20.0,71.2],[-122.44,37.79,15.0,8.0,2.7,52.0,500.0],[-118.4,34.02,3.12,3.4,1.8,19.0,300.0],[-118.16,33.94,3.94,5.1,3.0,25.0,232.9],[-118.42,34.03,5.09,5.7,2.9,45.0,427.3],[-122.13,37.43,5.21,5.3,2.3,40.0,438.4],[-118.32,34.02,2.0,4.9,3.3,47.0,114.2],[-122.08,37.87,2.92,4.8,1.4,24.0,102.7],[-117.8,33.92,4.63,6.4,2.5,16.0,277.5],[-118.3,33.75,4.23,5.6,3.1,19.0,416.1],[-119.75,34.44,1.84,4.3,2.1,28.0,327.3],[-121.9,37.67,7.26,7.5,3.1,15.0,332.4],[-118.35,34.09,2.54,3.4,2.0,35.0,236.1],[-121.15,38.21,4.04,6.0,3.1,18.0,174.2],[-117.88,33.83,6.47,6.7,3.3,22.0,241.2],[-121.98,37.37,5.09,5.0,3.1,35.0,217.5],[-120.61,35.1,2.4,5.1,3.3,14.0,142.1],[-118.43,34.13,8.3,6.6,2.3,37.0,500.0],[-118.31,33.96,3.71,4.8,2.7,47.0,140.3],[-118.39,34.22,5.08,5.2,3.7,35.0,186.8],[-122.65,38.48,5.51,6.7,2.9,17.0,231.8],[-121.96,37.31,7.05,6.3,2.7,26.0,365.5],[-121.27,38.67,3.89,4.8,2.1,15.0,128.7],[-122.09,37.37,5.3,6.4,2.3,34.0,442.1],[-117.93,34.04,4.93,5.7,4.1,23.0,181.0],[-121.29,38.63,3.32,5.9,2.6,24.0,213.0],[-117.87,33.89,6.42,7.2,3.4,19.0,275.0],[-117.87,33.63,10.83,6.8,2.1,9.0,500.0],[-119.73,36.83,5.08,6.8,3.2,14.0,111.4],[-117.85,33.8,4.33,5.5,5.0,40.0,194.1],[-119.43,36.59,1.77,4.4,4.1,15.0,63.3],[-124.13,40.79,3.58,5.8,2.5,32.0,92.8],[-118.31,33.95,4.0,4.9,3.5,44.0,133.5],[-121.85,37.36,3.05,3.0,3.4,15.0,159.6],[-120.66,35.1,2.1,5.9,2.6,19.0,268.3],[-121.42,37.74,2.83,5.8,2.4,38.0,152.5],[-117.95,33.83,5.06,5.3,3.1,35.0,216.7],[-115.49,32.67,1.13,3.9,3.3,29.0,84.7],[-122.03,37.33,7.49,6.6,2.8,23.0,412.3],[-118.24,33.95,0.97,4.1,3.8,21.0,107.6],[-119.68,37.19,2.82,6.1,2.9,10.0,96.1],[-121.48,39.1,2.6,5.2,2.6,19.0,92.4],[-120.45,34.63,4.93,6.7,2.7,25.0,180.1],[-117.22,32.87,3.35,4.4,2.3,14.0,171.0],[-117.25,34.16,3.72,6.2,2.7,37.0,116.6],[-122.02,37.94,4.12,5.4,2.2,19.0,267.1],[-122.04,37.99,3.89,5.6,2.9,38.0,139.9],[-118.35,33.87,3.62,4.1,2.4,28.0,257.0],[-119.18,34.16,3.96,4.4,3.6,27.0,186.0],[-118.42,33.92,5.06,5.9,2.7,41.0,346.0],[-115.39,32.76,6.26,6.1,2.6,16.0,146.3],[-118.32,34.04,2.53,3.7,3.3,39.0,172.7],[-118.49,34.24,5.29,6.1,2.8,35.0,244.2],[-118.22,34.05,1.94,2.8,4.1,43.0,139.3],[-119.46,36.61,3.62,5.5,2.9,13.0,108.3],[-119.05,34.35,2.24,3.0,4.4,39.0,146.6],[-119.84,36.83,7.42,8.3,2.7,17.0,229.7],[-119.71,34.43,2.2,3.4,2.0,18.0,255.0],[-117.68,33.52,5.75,6.4,2.7,5.0,322.8],[-122.03,37.98,3.45,5.8,2.3,44.0,148.9],[-118.13,33.82,5.54,5.7,2.9,44.0,232.2],[-118.29,34.08,2.4,3.2,3.5,25.0,173.9],[-117.08,32.63,2.28,4.8,2.9,28.0,146.3],[-118.31,33.94,3.77,5.7,3.0,40.0,153.8],[-122.46,40.52,5.21,6.3,3.2,13.0,146.5],[-118.18,33.78,1.56,3.6,3.2,52.0,162.5],[-122.04,37.96,2.91,4.2,2.5,16.0,106.3],[-118.91,34.28,5.22,5.7,3.1,6.0,280.2],[-118.49,34.03,4.18,4.7,1.7,30.0,435.1],[-117.86,33.75,1.8,3.7,4.1,5.0,154.2],[-122.17,37.75,1.62,3.8,2.8,38.0,85.1],[-122.46,37.71,2.48,3.7,3.5,44.0,214.3],[-117.33,34.06,1.05,4.3,3.1,42.0,67.0],[-118.38,34.19,2.44,3.5,4.1,37.0,176.3],[-121.81,38.84,2.85,5.3,3.6,37.0,275.0],[-122.24,37.75,4.95,6.1,2.6,45.0,247.1],[-117.21,34.49,3.63,5.9,3.0,14.0,116.2],[-120.97,37.69,3.86,5.7,2.9,14.0,174.4],[-121.4,37.74,4.15,5.7,2.6,20.0,322.4],[-119.4,35.06,2.92,5.0,2.8,21.0,52.1],[-118.42,34.23,5.66,5.6,3.5,33.0,186.7],[-118.45,34.26,4.84,5.5,3.1,35.0,195.6],[-120.02,36.8,2.16,5.2,4.3,25.0,55.3],[-118.11,33.83,4.27,6.0,3.2,36.0,220.9],[-117.89,33.94,4.72,5.0,2.7,20.0,227.0],[-122.03,37.62,3.89,6.4,3.1,35.0,209.5],[-118.3,33.74,2.42,5.0,2.5,40.0,255.0],[-117.09,32.61,3.65,4.6,3.2,21.0,113.0],[-117.88,33.89,4.5,5.2,1.9,16.0,173.3],[-122.28,37.78,2.58,4.0,2.9,29.0,173.4],[-115.52,32.77,2.24,5.2,3.5,18.0,79.2],[-121.45,38.56,4.63,6.9,2.2,52.0,233.8],[-118.15,34.7,3.96,6.0,2.6,36.0,116.3],[-118.03,33.91,4.24,5.8,4.4,35.0,164.1],[-117.96,33.65,5.74,6.3,2.7,24.0,289.8],[-118.24,34.16,9.58,8.0,2.7,52.0,406.2],[-122.25,37.46,7.11,7.0,2.7,33.0,443.3],[-117.33,34.09,2.93,4.5,3.9,29.0,84.5],[-118.97,35.36,1.57,4.5,3.9,31.0,46.7],[-122.86,38.61,3.4,4.6,2.6,52.0,183.3],[-118.05,34.15,8.2,8.2,3.0,32.0,500.0],[-117.65,34.07,1.45,4.2,2.0,35.0,113.2],[-116.96,32.79,2.61,4.4,3.4,19.0,123.8],[-117.89,33.86,3.3,3.9,3.4,28.0,193.8],[-118.29,34.06,1.56,1.8,3.2,42.0,70.0],[-118.11,33.95,6.43,6.5,2.6,34.0,452.3],[-118.32,33.86,6.44,5.3,2.9,34.0,252.3],[-122.18,38.29,8.01,7.2,2.4,18.0,393.0],[-122.05,37.9,4.81,5.3,2.1,32.0,321.2],[-118.91,36.79,3.79,20.2,2.3,19.0,78.6],[-118.35,34.17,2.04,5.0,2.1,47.0,225.0],[-117.27,33.03,3.98,5.7,3.6,25.0,215.8],[-122.21,37.48,2.85,4.1,3.3,39.0,247.2],[-122.07,37.36,7.5,7.8,2.8,21.0,500.0],[-121.25,38.72,5.22,7.4,3.4,15.0,162.7],[-122.08,37.39,3.21,4.5,2.2,46.0,334.3],[-121.8,38.01,2.72,5.8,2.6,44.0,110.2],[-118.18,33.86,3.67,4.5,2.7,43.0,161.3],[-122.47,37.72,3.21,4.6,2.2,47.0,350.0],[-122.39,37.73,2.22,4.9,2.8,46.0,195.1],[-117.08,32.57,2.57,4.3,3.1,9.0,88.3],[-122.4,37.73,3.45,4.5,3.0,45.0,225.4],[-121.79,37.33,6.68,6.1,3.7,13.0,277.8],[-118.57,34.17,3.19,5.5,2.4,31.0,500.0],[-120.96,37.67,4.3,6.6,2.4,18.0,163.2],[-121.7,38.1,3.34,5.4,2.4,19.0,89.7],[-117.09,32.91,7.05,7.4,3.1,16.0,282.2],[-121.83,36.62,2.77,4.6,2.7,33.0,161.8],[-121.29,36.9,5.83,6.5,3.1,17.0,374.2],[-117.91,33.76,3.85,4.9,3.4,22.0,167.4],[-122.44,37.73,4.39,5.3,3.3,52.0,270.0],[-118.37,34.08,2.67,3.9,1.6,28.0,312.5],[-122.12,37.89,4.12,4.7,1.8,30.0,257.1],[-118.21,34.09,2.46,4.0,4.6,39.0,144.2],[-121.94,37.33,4.75,5.2,2.4,37.0,251.1],[-118.43,33.99,3.8,4.9,2.8,45.0,323.0],[-120.02,36.95,1.84,4.5,4.2,25.0,53.9],[-118.36,33.86,5.55,4.9,2.4,35.0,297.4],[-121.24,37.9,2.62,8.3,3.3,16.0,137.5],[-119.85,36.82,5.58,7.1,3.3,15.0,88.9],[-120.85,37.77,2.47,4.7,2.6,37.0,77.1],[-118.34,34.01,1.62,3.3,2.0,38.0,266.7],[-118.39,34.08,3.51,4.4,1.6,52.0,430.8],[-121.83,37.38,4.55,4.4,3.2,15.0,209.9],[-122.16,37.77,4.38,5.8,2.6,47.0,161.9],[-118.34,33.95,5.44,5.3,3.9,33.0,194.1],[-116.95,32.96,4.5,6.3,3.0,18.0,222.6],[-118.44,34.06,5.5,4.5,2.0,28.0,500.0],[-119.06,34.36,2.42,4.2,2.6,48.0,189.9],[-117.94,34.05,3.77,5.3,4.1,34.0,163.5],[-121.25,38.0,2.9,7.8,3.2,21.0,135.0],[-117.1,32.7,1.51,4.3,3.2,42.0,86.3],[-122.74,38.44,2.66,5.2,3.0,23.0,147.9],[-118.58,34.21,4.03,5.1,3.0,13.0,299.3],[-121.96,38.33,4.98,6.6,3.0,3.0,158.3],[-118.35,34.02,1.51,3.8,2.6,34.0,118.8],[-121.67,40.87,2.91,5.5,2.7,31.0,77.8],[-117.44,33.96,12.54,6.9,2.8,29.0,112.5],[-117.19,34.1,4.01,6.1,3.3,5.0,97.7],[-122.05,37.87,6.72,7.1,2.6,30.0,397.5],[-119.79,36.78,2.03,4.7,2.8,38.0,58.8],[-118.42,33.96,5.62,6.1,2.4,44.0,365.9],[-116.93,32.87,3.6,6.2,2.6,17.0,211.9],[-117.12,32.76,2.43,4.0,2.2,33.0,139.0],[-121.81,37.35,4.47,5.4,4.6,28.0,172.6],[-121.46,38.56,3.33,4.9,1.9,52.0,122.8],[-118.26,34.08,1.79,2.7,3.2,50.0,166.7],[-117.1,32.68,2.49,4.4,3.4,45.0,99.6],[-118.47,34.3,3.67,4.4,4.1,16.0,192.2],[-118.87,34.18,3.47,4.3,2.4,21.0,212.8],[-117.17,32.75,3.65,4.9,2.1,38.0,249.0],[-121.77,36.93,3.02,4.2,4.0,24.0,184.3],[-122.49,37.74,3.46,5.2,2.7,52.0,321.3],[-117.23,33.38,2.84,5.1,2.6,18.0,173.2],[-121.75,37.69,3.72,5.1,2.7,26.0,183.8],[-117.08,32.82,7.13,7.8,3.4,16.0,278.6],[-118.4,34.11,15.0,8.0,2.2,32.0,500.0],[-121.0,37.65,0.68,2.4,1.0,17.0,187.5],[-124.16,40.79,1.78,4.5,2.1,52.0,76.9],[-117.92,34.13,2.86,4.8,4.2,42.0,132.6],[-122.08,37.69,2.85,5.5,2.6,43.0,181.0],[-121.46,38.57,3.15,5.4,2.0,52.0,158.9],[-117.98,33.81,2.58,4.6,3.0,28.0,181.8],[-122.42,37.76,2.54,3.7,2.3,52.0,250.0],[-118.05,34.16,4.56,5.4,2.3,36.0,376.8],[-121.94,38.03,1.49,3.9,2.7,27.0,87.1],[-122.01,37.91,7.69,8.3,3.0,21.0,367.7],[-117.27,33.93,3.1,6.9,2.3,2.0,164.8],[-122.49,37.86,4.54,4.3,1.6,52.0,442.0],[-122.28,37.85,2.9,4.6,2.1,52.0,119.4],[-117.86,34.13,2.59,5.1,2.4,40.0,209.5],[-122.04,37.37,5.23,6.0,2.7,23.0,430.1],[-120.55,38.46,3.2,8.0,2.4,16.0,129.2],[-116.8,33.52,3.83,8.0,2.6,3.0,163.5],[-118.15,34.69,3.25,5.2,2.9,32.0,107.5],[-117.83,33.66,6.54,5.2,1.7,15.0,272.8],[-119.0,34.19,4.29,4.9,1.8,5.0,227.9],[-116.22,34.21,2.21,7.8,2.4,23.0,42.5],[-122.48,38.54,4.21,5.6,2.9,37.0,256.6],[-117.4,34.0,2.07,4.2,3.6,31.0,76.2],[-118.04,33.8,5.03,5.6,2.9,33.0,245.1],[-122.49,38.27,3.56,5.4,1.8,8.0,213.2],[-122.35,37.98,3.76,5.5,3.3,34.0,132.9],[-118.53,34.25,3.39,4.2,2.0,20.0,323.1],[-122.3,38.29,3.04,4.3,2.6,25.0,142.1],[-118.35,33.97,2.23,3.2,3.0,25.0,159.4],[-122.0,37.36,3.42,4.2,2.2,25.0,337.0],[-118.3,34.0,1.69,4.5,3.1,52.0,116.0],[-118.28,34.18,6.88,7.1,2.8,50.0,365.6],[-118.37,34.15,3.14,3.8,1.9,23.0,263.1],[-122.42,37.77,2.78,3.5,2.0,52.0,350.0],[-119.71,36.81,2.05,4.0,2.3,9.0,55.0],[-117.69,33.64,5.76,6.1,3.0,18.0,215.8],[-119.68,34.43,2.99,4.4,3.8,33.0,236.0],[-119.03,35.42,2.61,5.2,2.6,38.0,67.9],[-119.48,35.17,3.12,6.4,2.2,36.0,37.5],[-116.48,33.94,1.8,6.7,1.9,10.0,81.0],[-118.45,34.32,4.26,5.1,2.9,23.0,189.4],[-118.02,33.8,5.88,10.5,4.0,24.0,193.8],[-118.19,33.83,4.9,5.9,2.7,42.0,406.3],[-117.87,34.08,5.6,5.9,2.7,33.0,267.2],[-122.01,37.03,5.9,6.4,2.9,21.0,355.3],[-118.16,34.71,4.17,6.8,3.0,27.0,117.2],[-115.59,32.85,4.88,6.5,3.5,20.0,90.8],[-118.13,34.14,3.26,3.7,1.7,29.0,163.9],[-117.99,34.0,6.7,7.2,3.3,26.0,382.5],[-122.01,37.58,5.76,6.0,3.6,17.0,231.8],[-122.34,37.95,3.28,5.6,3.2,38.0,111.7],[-117.91,33.84,1.59,3.7,3.7,16.0,165.4],[-118.22,33.83,3.91,5.0,3.1,44.0,174.4],[-117.7,33.47,3.59,4.6,3.0,21.0,305.6],[-116.97,32.79,2.66,4.2,2.6,32.0,113.6],[-119.01,35.37,1.73,4.5,4.1,45.0,84.4],[-117.01,32.77,2.67,5.1,2.4,34.0,164.2],[-121.21,37.79,1.67,4.1,2.3,33.0,96.9],[-122.18,38.07,5.33,6.2,2.6,10.0,201.8],[-121.96,37.28,4.02,5.0,2.9,28.0,273.9],[-121.27,38.11,2.45,4.2,2.8,11.0,103.0],[-118.47,34.01,3.77,4.2,2.0,27.0,413.0],[-118.25,34.09,3.56,4.9,2.3,52.0,210.0],[-118.46,34.18,4.51,4.5,2.1,33.0,251.4],[-119.6,37.29,2.62,6.4,2.6,13.0,137.5],[-118.07,33.8,3.64,4.6,2.2,17.0,193.1],[-119.83,34.43,2.14,2.7,2.3,31.0,205.0],[-118.39,34.19,3.05,4.3,3.1,41.0,192.0],[-118.37,34.19,2.67,4.1,3.1,19.0,185.1],[-118.08,33.93,3.52,4.6,3.5,39.0,158.0],[-117.49,33.9,3.61,4.9,2.5,7.0,159.1],[-117.94,33.82,3.88,6.7,3.4,34.0,215.4],[-119.01,35.38,1.44,3.8,2.0,36.0,50.6],[-119.07,36.08,3.0,5.5,3.6,5.0,71.0],[-117.8,33.74,5.3,6.6,2.9,30.0,247.2],[-118.0,33.81,4.36,5.5,3.5,33.0,201.8],[-120.42,34.96,4.43,5.3,2.7,20.0,160.7],[-117.91,34.11,3.52,4.4,3.4,20.0,153.0],[-118.09,33.8,4.48,5.3,2.6,36.0,253.9],[-121.26,36.32,2.3,3.6,4.1,30.0,206.3],[-122.33,37.99,3.91,4.5,1.8,4.0,112.5],[-121.26,37.98,2.13,4.4,2.8,32.0,55.7],[-118.48,35.14,3.69,5.7,3.2,4.0,115.8],[-118.23,34.22,4.55,5.3,2.5,36.0,361.0],[-117.74,33.85,6.95,9.3,3.0,4.0,314.0],[-118.13,33.88,3.53,3.9,2.5,32.0,166.1],[-122.21,37.43,9.78,6.7,2.2,20.0,500.0],[-120.84,37.4,2.62,5.5,2.7,7.0,103.8],[-121.07,39.15,2.47,5.2,2.3,15.0,143.4],[-118.38,34.11,7.11,5.5,1.8,38.0,416.7],[-118.4,34.04,9.27,7.4,2.6,40.0,500.0],[-118.14,33.91,3.07,4.4,2.4,34.0,180.8],[-121.32,38.66,5.08,5.9,2.6,26.0,163.4],[-121.48,38.62,3.83,6.1,3.3,23.0,96.6],[-120.48,37.32,2.14,4.6,2.2,13.0,130.6],[-120.08,41.79,2.09,7.6,2.4,34.0,56.1],[-117.25,32.79,3.08,2.8,1.5,27.0,275.0],[-122.1,37.38,7.57,7.0,2.6,37.0,500.0],[-117.8,33.85,5.81,6.9,2.6,16.0,304.9],[-118.35,33.85,5.64,6.7,3.0,35.0,348.2],[-121.38,38.68,1.76,2.1,1.6,40.0,93.8],[-117.94,33.86,4.65,5.6,2.7,36.0,194.7],[-117.98,34.09,3.5,5.2,4.4,31.0,161.3],[-117.87,33.71,3.53,3.2,2.4,13.0,262.5],[-117.64,34.08,2.45,4.2,2.9,33.0,122.6],[-117.15,32.91,4.82,5.4,3.7,10.0,183.2],[-122.41,37.74,3.64,5.2,3.0,52.0,230.0],[-118.32,33.98,3.23,5.1,3.1,40.0,104.3],[-117.16,32.89,4.36,4.7,2.7,5.0,189.1],[-119.36,35.55,2.7,7.0,3.2,29.0,125.0],[-118.16,34.13,7.72,6.3,2.1,36.0,500.0],[-117.23,32.86,5.23,5.0,1.8,16.0,188.3],[-117.14,32.92,3.22,3.4,2.0,7.0,106.3],[-118.88,34.21,6.59,8.0,3.3,26.0,300.0],[-118.26,33.97,1.55,4.6,3.3,46.0,100.6],[-122.42,37.77,2.58,3.4,2.1,52.0,325.0],[-119.25,34.21,5.68,6.8,3.2,12.0,301.8],[-116.88,32.81,4.2,5.8,3.1,35.0,143.2],[-122.28,37.86,1.93,4.6,2.2,52.0,169.9],[-121.98,36.99,3.59,5.0,2.5,14.0,262.4],[-121.9,37.33,4.23,3.7,2.1,11.0,166.7],[-121.08,38.89,2.67,4.9,2.4,41.0,139.0],[-117.73,34.09,3.53,5.1,4.5,36.0,117.8],[-117.06,32.79,8.76,8.0,2.4,17.0,331.8],[-118.34,34.05,3.19,5.0,2.8,50.0,213.5],[-118.32,33.83,5.24,4.5,2.5,19.0,310.0],[-121.55,39.1,1.29,4.4,2.8,27.0,47.0],[-122.41,37.8,0.88,2.7,2.4,30.0,450.0],[-118.07,34.09,2.55,4.9,3.6,40.0,198.1],[-117.76,34.06,1.99,3.9,3.4,33.0,103.6],[-121.82,37.31,5.51,5.2,4.4,15.0,219.4],[-122.28,37.9,7.18,7.4,2.5,52.0,362.9],[-117.96,34.08,3.97,5.1,4.2,28.0,173.1],[-118.43,34.07,10.35,7.3,2.2,34.0,500.0],[-119.12,34.25,3.56,4.4,8.5,31.0,194.1],[-121.29,37.96,1.24,3.4,2.4,52.0,112.5],[-118.29,33.89,3.59,4.7,2.6,35.0,200.6],[-117.06,32.58,3.48,4.9,2.5,13.0,107.6],[-118.96,35.36,2.48,4.8,3.6,35.0,54.0],[-118.36,33.92,4.1,4.8,3.1,46.0,226.8],[-120.83,37.77,1.68,4.3,2.6,20.0,116.7],[-120.32,37.29,1.62,3.7,4.3,9.0,56.3],[-118.43,34.3,1.71,4.4,4.0,28.0,164.6],[-117.9,34.06,5.64,6.9,3.0,33.0,266.2],[-122.02,37.34,5.79,6.1,2.9,28.0,344.7],[-118.16,34.04,1.51,4.0,3.3,22.0,181.9],[-117.98,33.7,6.37,7.0,3.5,24.0,278.0],[-122.41,37.71,3.48,4.9,3.6,47.0,226.3],[-116.51,33.94,1.74,5.8,2.3,12.0,66.0],[-119.17,34.17,3.59,5.1,4.8,32.0,182.1],[-117.09,32.73,2.89,4.7,3.0,26.0,124.1],[-118.2,33.98,2.15,3.5,4.5,43.0,159.4],[-121.26,38.27,4.41,6.0,3.3,20.0,144.6],[-122.48,37.51,4.76,5.8,2.8,22.0,318.5],[-118.19,34.05,2.74,4.7,5.2,35.0,135.2],[-121.31,37.97,3.67,5.9,2.2,45.0,123.1],[-118.32,34.03,2.9,5.5,3.3,50.0,127.8],[-118.09,34.12,5.62,6.0,2.7,38.0,359.9],[-121.91,37.44,4.78,6.0,3.4,26.0,225.8],[-119.85,37.1,3.38,5.7,2.8,8.0,80.7],[-121.91,37.69,5.93,7.3,3.1,23.0,259.6],[-121.04,37.78,2.56,6.2,3.1,32.0,200.0],[-120.6,37.35,2.47,5.5,2.9,34.0,66.1],[-118.12,34.19,8.78,7.5,3.0,52.0,444.1],[-122.41,37.59,5.65,6.7,2.5,40.0,422.4],[-118.3,33.99,1.83,5.1,3.7,47.0,96.5],[-122.29,37.9,3.33,5.4,2.4,49.0,276.8],[-121.46,38.6,1.97,4.0,1.7,29.0,135.6],[-118.36,33.96,2.55,3.7,2.9,26.0,151.3],[-118.26,33.78,1.99,3.4,3.5,21.0,164.7],[-118.95,35.37,2.16,4.8,3.0,34.0,61.3],[-117.22,32.82,3.8,5.1,2.0,22.0,303.1],[-120.46,34.64,2.02,3.8,3.4,11.0,118.8],[-120.76,38.47,3.5,6.3,2.5,17.0,123.8],[-119.37,36.19,2.49,4.7,3.2,24.0,66.1],[-117.93,33.81,4.9,5.8,2.9,18.0,166.3],[-121.56,39.51,1.37,5.6,3.2,47.0,57.9],[-118.15,34.02,2.82,3.6,4.0,43.0,150.6],[-121.97,36.98,3.71,5.9,2.8,17.0,252.4],[-117.33,34.13,2.24,7.5,3.9,30.0,93.2],[-123.07,38.46,2.36,6.2,2.0,31.0,112.5],[-122.8,39.08,1.47,5.5,2.3,17.0,65.0],[-122.66,38.44,4.37,6.6,2.9,17.0,215.9],[-121.27,38.11,3.87,5.4,3.1,15.0,120.1],[-117.97,33.68,7.37,7.2,3.6,16.0,390.8],[-117.89,33.88,5.38,6.6,3.2,33.0,229.6],[-117.11,32.82,4.38,4.9,2.0,16.0,166.5],[-118.22,34.19,3.21,4.6,2.1,36.0,331.3],[-117.67,34.03,4.71,5.9,3.4,20.0,165.5],[-117.97,33.94,4.12,5.8,2.9,36.0,217.0],[-122.31,37.55,2.62,3.6,2.2,45.0,272.9],[-118.1,33.96,3.95,4.2,3.1,36.0,192.1],[-118.21,33.9,1.96,3.7,3.8,41.0,102.3],[-117.01,32.79,3.44,4.7,2.4,31.0,155.3],[-118.43,34.15,3.22,4.2,1.7,28.0,295.8],[-121.92,38.02,4.21,5.4,3.8,16.0,125.0],[-117.77,34.07,2.87,4.6,3.8,36.0,124.0],[-117.65,33.62,6.29,7.0,2.9,15.0,275.0],[-118.3,34.06,2.21,2.2,2.1,20.0,75.0],[-117.26,33.04,6.35,6.3,3.1,18.0,278.3],[-121.82,37.42,6.11,7.1,3.0,13.0,329.4],[-119.19,34.16,4.42,5.3,3.5,35.0,183.4],[-117.93,33.9,9.91,8.2,3.0,30.0,500.0],[-121.99,37.34,5.27,5.4,2.5,27.0,315.6],[-119.64,36.85,4.99,6.9,3.6,15.0,157.3],[-117.11,32.68,1.91,1.1,2.5,36.0,125.0],[-122.54,37.94,4.41,4.7,1.9,39.0,435.2],[-124.15,40.78,3.17,6.1,2.6,41.0,104.2],[-121.88,37.44,5.27,5.5,3.5,17.0,186.9],[-118.2,34.12,2.92,4.2,3.4,41.0,162.0],[-121.42,38.47,2.33,4.4,2.6,11.0,97.8],[-121.36,38.15,4.36,6.4,2.8,42.0,185.7],[-122.1,37.68,2.54,4.7,2.5,37.0,174.0],[-118.13,34.18,6.42,6.3,2.7,52.0,310.9],[-118.35,34.17,4.44,4.9,2.5,42.0,216.0],[-122.14,37.67,4.79,6.0,2.9,37.0,186.9],[-117.88,33.85,2.32,4.3,1.8,25.0,225.0],[-117.31,34.15,3.33,5.0,2.2,7.0,122.2],[-118.92,36.04,2.92,5.4,2.5,28.0,98.5],[-118.88,35.34,2.11,5.3,3.0,20.0,105.3],[-122.26,37.5,3.61,4.6,1.7,24.0,341.5],[-120.82,37.54,6.13,8.2,3.3,20.0,164.8],[-117.07,32.57,2.59,4.8,3.1,17.0,131.4],[-121.29,38.9,3.17,5.0,2.7,45.0,108.7],[-122.49,37.85,12.25,7.1,1.9,38.0,500.0],[-122.37,37.81,2.79,5.6,4.7,26.0,250.0],[-118.4,34.19,4.11,4.0,2.4,30.0,216.7],[-121.24,38.67,4.02,6.1,3.0,28.0,131.7],[-122.16,37.76,2.51,4.8,3.0,45.0,95.5],[-120.1,38.91,1.88,141.9,2.7,33.0,500.0],[-120.08,38.8,4.62,132.5,2.4,34.0,162.5],[-114.49,33.97,1.62,62.4,1.8,17.0,87.5],[-120.06,39.01,4.07,61.8,2.3,19.0,437.5],[-121.25,40.27,2.62,59.9,1.8,25.0,67.5],[-120.16,39.01,4.97,56.3,2.1,16.0,206.3],[-119.02,37.64,3.24,52.8,2.4,14.0,221.4],[-120.06,39.15,1.19,52.7,2.3,22.0,170.0],[-119.34,37.12,3.88,50.8,1.7,23.0,125.0],[-120.19,38.42,3.12,47.5,2.5,11.0,77.5]];
+// diag_points: [lon, lat, actual_k, pred_k, medinc, averooms, aveoccup, age]
+const DIAG_PTS = [[-117.5,34.12,191.7,193.4,5.29,9.2,3.4,2.0],[-118.22,34.09,149.7,184.4,2.52,3.8,4.3,42.0],[-119.25,34.3,396.4,293.7,4.88,5.9,2.2,34.0],[-121.0,35.94,114.6,223.4,3.37,5.7,2.8,16.0],[-120.06,36.98,60.4,51.0,1.47,5.3,3.3,12.0],[-117.97,33.99,289.9,232.1,4.73,5.7,2.8,22.0],[-118.19,34.12,146.4,169.6,2.31,4.4,4.1,41.0],[-121.38,38.67,73.4,101.2,2.28,4.4,2.6,38.0],[-118.55,34.28,428.6,367.7,8.11,7.4,2.9,16.0],[-118.52,34.18,221.8,217.9,3.19,4.2,2.3,42.0],[-117.94,33.79,236.5,245.1,4.8,5.7,2.6,24.0],[-117.42,33.94,113.9,195.0,4.15,5.0,3.1,35.0],[-117.1,34.57,112.8,98.8,3.19,7.1,2.7,6.0],[-122.38,39.68,67.5,78.5,2.39,6.6,2.9,21.0],[-118.2,34.14,217.0,231.3,3.94,5.2,2.7,51.0],[-121.84,39.73,55.0,64.6,1.37,4.3,2.3,52.0],[-124.09,40.95,99.6,114.5,2.59,4.8,2.6,18.0],[-116.42,33.76,341.7,295.0,7.63,13.4,2.0,14.0],[-118.37,34.18,198.9,204.5,3.16,3.7,2.7,33.0],[-117.93,33.78,182.3,207.5,3.9,5.2,2.6,28.0],[-117.36,33.88,189.8,182.9,4.69,7.5,3.6,15.0],[-116.93,32.87,211.9,177.0,3.6,6.2,2.6,17.0],[-117.97,34.05,157.6,164.1,2.84,5.5,4.7,33.0],[-118.31,34.1,350.0,162.8,1.71,2.5,3.0,33.0],[-122.06,37.54,248.2,264.7,5.08,6.1,3.3,20.0],[-121.53,38.58,76.4,96.2,1.97,4.6,2.2,33.0],[-121.99,37.37,237.5,272.5,4.24,3.4,3.0,27.0],[-117.69,33.61,236.2,201.1,4.02,5.6,3.1,16.0],[-116.99,32.7,150.1,198.7,4.04,6.0,4.3,15.0],[-118.32,33.98,103.3,206.0,3.08,5.1,2.9,46.0],[-122.71,38.45,185.4,195.1,2.97,4.8,2.1,39.0],[-120.59,34.7,28.3,226.9,2.74,6.3,4.4,29.0],[-122.02,37.87,441.4,367.4,8.44,8.1,3.2,14.0],[-121.57,39.78,105.7,28.1,2.05,5.0,2.2,18.0],[-118.23,33.91,90.3,203.8,3.12,4.1,5.5,34.0],[-117.83,33.82,150.0,207.8,3.7,4.1,3.5,23.0],[-121.85,39.77,89.9,37.7,1.94,4.4,2.0,17.0],[-121.65,36.85,245.1,252.8,4.58,6.1,3.2,20.0],[-118.2,34.06,112.5,168.8,2.3,3.4,4.0,46.0],[-121.3,38.65,121.6,138.7,3.59,5.4,2.8,36.0],[-121.88,37.43,245.8,213.1,3.39,4.3,3.4,17.0],[-117.41,33.96,118.8,123.4,2.38,4.8,2.3,32.0],[-122.03,38.69,96.3,135.7,2.8,5.4,2.8,23.0],[-120.98,37.64,65.0,107.1,1.7,4.1,3.2,39.0],[-118.2,33.9,103.2,169.0,2.21,3.8,5.1,34.0],[-121.86,37.39,258.1,283.0,5.42,5.4,3.8,17.0],[-121.14,38.84,236.5,130.4,4.21,6.4,2.7,22.0],[-123.15,39.74,70.0,157.7,2.93,5.6,2.6,23.0],[-119.29,34.44,243.1,220.7,3.23,5.2,2.8,34.0],[-121.3,38.02,106.3,113.4,2.55,4.2,5.2,16.0],[-118.35,33.91,272.8,194.9,2.85,3.4,2.4,25.0],[-118.4,33.86,500.0,298.4,4.71,4.3,1.8,41.0],[-122.26,37.86,289.5,209.6,2.94,5.6,2.2,52.0],[-117.04,34.02,103.5,66.3,1.44,4.2,1.7,24.0],[-120.7,35.55,172.1,221.3,3.5,5.9,2.7,10.0],[-117.22,33.93,117.0,131.0,3.21,5.3,3.6,14.0],[-117.76,33.54,466.4,327.8,6.93,7.0,2.6,28.0],[-122.45,37.78,500.0,307.2,5.02,5.8,2.2,52.0],[-122.43,37.75,356.1,304.9,5.05,5.1,1.9,40.0],[-122.26,37.88,415.3,331.2,5.8,6.0,2.2,52.0],[-118.07,34.0,167.3,231.6,4.11,5.0,3.5,37.0],[-118.14,34.02,180.6,178.5,2.6,3.8,4.2,40.0],[-121.4,36.38,190.6,253.7,3.33,5.6,3.5,39.0],[-121.32,38.69,124.5,124.7,3.88,6.1,2.7,11.0],[-121.83,37.3,235.8,235.0,4.5,6.0,3.8,17.0],[-122.18,37.74,83.5,201.1,2.35,4.4,3.1,42.0],[-118.18,37.35,108.3,-13.7,2.12,5.3,2.1,16.0],[-118.36,33.93,170.0,193.1,2.68,3.3,4.2,30.0],[-121.98,36.98,215.8,227.0,3.08,4.3,2.7,29.0],[-117.58,33.87,113.5,113.0,1.69,4.3,3.3,42.0],[-122.0,37.36,239.4,246.3,3.85,3.7,2.2,17.0],[-121.86,37.21,500.0,430.6,9.2,8.1,2.9,23.0],[-118.08,34.14,281.1,223.9,3.88,5.0,2.1,42.0],[-117.25,34.15,97.6,148.1,3.3,5.1,2.8,30.0],[-120.48,35.05,152.6,217.5,2.82,5.0,3.3,24.0],[-121.67,39.37,86.3,51.0,1.99,5.2,2.5,27.0],[-118.45,34.27,185.8,207.1,3.71,5.2,3.6,33.0],[-121.85,36.6,218.0,218.0,2.54,3.6,1.9,21.0],[-122.26,37.88,391.8,342.7,6.24,6.3,2.2,52.0],[-122.06,37.77,341.6,333.2,7.26,7.1,2.9,12.0],[-118.14,33.94,226.5,226.1,4.0,4.9,2.6,35.0],[-119.01,34.23,232.2,251.9,4.69,5.9,2.8,11.0],[-120.65,37.09,150.0,119.1,2.44,5.5,3.7,22.0],[-118.27,34.46,294.0,214.7,4.74,5.9,3.0,10.0],[-117.42,34.1,115.4,179.8,4.14,5.4,3.0,18.0],[-122.07,37.86,206.3,198.6,3.59,5.3,1.5,17.0],[-121.43,37.78,163.5,139.8,2.62,4.9,3.5,24.0],[-117.59,33.66,167.8,236.2,5.16,4.2,2.0,3.0],[-121.79,39.73,116.3,76.9,3.06,5.3,2.7,8.0],[-122.36,37.96,104.2,106.3,0.72,4.7,6.1,39.0],[-118.07,33.87,220.1,195.9,3.63,5.6,3.8,28.0],[-121.4,38.57,297.6,222.6,5.84,7.3,2.3,25.0],[-118.43,34.28,142.6,180.0,3.01,4.6,6.8,30.0],[-118.5,33.99,500.0,212.3,3.26,3.7,1.3,22.0],[-122.16,37.74,98.2,217.8,2.62,5.0,3.2,47.0],[-122.29,37.76,265.4,301.6,5.17,4.3,1.9,18.0],[-118.13,33.96,266.0,238.5,4.47,5.8,2.9,36.0],[-122.03,37.99,166.6,247.6,4.59,5.0,2.5,37.0],[-118.28,34.06,400.0,120.8,1.16,2.3,3.0,14.0],[-118.21,33.93,121.0,188.3,2.7,3.4,4.5,36.0],[-118.19,33.98,158.0,196.8,2.82,3.8,4.9,40.0],[-118.38,33.77,418.3,330.5,6.31,5.4,2.3,17.0],[-118.91,35.4,113.0,114.4,2.57,4.7,1.8,10.0],[-117.87,34.11,199.6,226.7,4.66,5.5,2.9,23.0],[-122.72,38.43,131.1,179.4,2.57,4.6,3.2,31.0],[-119.75,36.78,74.3,103.7,2.44,4.7,2.0,35.0],[-122.03,37.91,275.3,252.8,5.04,6.1,2.6,29.0],[-118.38,33.88,345.5,302.7,5.58,5.4,2.5,27.0],[-122.29,37.82,60.0,155.0,2.56,2.8,1.6,2.0],[-117.97,33.89,181.8,249.4,5.13,5.5,2.3,17.0],[-118.47,34.01,470.8,288.1,4.79,4.9,2.3,44.0],[-121.71,39.42,57.6,59.7,2.28,5.2,3.1,21.0],[-117.31,34.14,86.1,149.4,3.23,5.3,3.5,44.0],[-120.02,36.95,53.9,81.6,1.84,4.5,4.2,25.0],[-122.43,37.63,342.3,286.4,4.97,5.6,2.9,34.0],[-121.46,39.54,142.3,61.6,2.96,6.0,2.0,14.0],[-117.99,33.97,500.0,464.1,10.8,8.5,3.1,18.0],[-118.4,33.88,500.0,371.3,7.27,6.1,2.6,36.0],[-118.36,33.86,295.9,281.9,5.08,6.1,2.8,37.0],[-122.28,37.5,431.3,390.9,7.48,6.8,2.8,33.0],[-122.27,37.82,171.9,129.8,0.92,2.0,1.7,21.0],[-119.58,36.11,61.6,100.1,2.22,5.0,3.5,21.0],[-118.18,34.11,183.8,181.4,2.66,5.1,2.5,33.0],[-118.33,34.03,137.5,166.2,1.9,4.1,2.8,39.0],[-121.57,37.0,260.3,243.3,4.57,6.4,3.7,18.0],[-121.24,37.97,67.2,128.8,2.2,4.7,2.8,47.0],[-117.98,33.68,332.9,313.5,6.8,6.8,3.3,17.0],[-118.09,33.75,380.0,328.4,6.62,6.6,2.8,32.0],[-121.36,38.01,173.3,193.9,4.02,4.7,2.3,16.0],[-117.09,32.76,122.5,137.6,1.55,3.1,2.1,31.0],[-118.74,37.58,159.3,101.0,3.73,7.4,2.4,20.0],[-117.08,33.14,160.9,201.6,4.24,4.9,3.1,11.0],[-122.29,37.88,218.4,252.4,3.89,5.6,2.1,52.0],[-117.11,32.84,243.0,271.4,6.04,7.2,3.2,16.0],[-121.27,38.67,111.6,99.4,2.74,4.1,1.7,15.0],[-117.34,34.51,103.1,80.9,2.36,4.7,2.0,6.0],[-118.19,33.77,200.0,175.6,1.4,3.1,1.4,52.0],[-122.41,40.55,86.5,78.5,3.1,5.1,2.6,19.0],[-118.01,33.88,269.6,199.8,3.37,4.2,3.2,19.0],[-117.15,32.71,87.5,168.1,1.31,2.3,3.2,52.0],[-118.05,33.71,461.6,409.7,8.83,7.6,2.6,25.0],[-122.22,38.1,110.8,198.3,3.12,5.3,2.5,44.0],[-117.68,33.6,265.9,304.6,6.82,7.6,3.8,24.0],[-117.55,33.94,163.9,206.4,4.48,6.2,3.1,30.0],[-117.14,33.15,168.4,251.9,5.57,6.0,3.7,17.0],[-121.34,38.64,139.7,133.0,3.76,5.7,2.3,17.0],[-118.46,34.26,217.1,263.3,4.95,5.3,2.9,36.0],[-120.93,37.73,81.5,111.9,2.63,4.7,3.8,14.0],[-121.43,37.74,110.4,205.4,3.58,4.9,2.4,40.0],[-118.31,33.99,108.0,199.3,2.9,3.8,3.0,49.0],[-119.26,34.27,214.3,274.1,4.01,4.5,1.9,42.0],[-118.29,33.72,225.0,227.6,3.51,3.7,1.9,21.0],[-122.49,37.75,323.8,298.9,4.85,5.4,2.8,52.0],[-122.19,37.78,160.0,198.2,2.88,6.1,2.8,52.0],[-117.77,33.76,500.0,471.2,11.01,8.3,2.8,19.0],[-121.89,36.59,500.0,380.9,6.92,6.9,2.3,32.0],[-118.12,34.69,125.7,187.7,4.64,6.8,3.4,17.0],[-121.91,36.98,233.3,188.9,2.69,5.3,2.3,16.0],[-122.53,37.97,268.8,240.5,3.56,4.3,2.0,37.0],[-117.69,34.08,128.2,152.1,3.23,5.2,2.6,14.0],[-117.83,33.74,131.5,171.3,2.68,3.7,2.0,23.0],[-121.92,37.25,258.5,283.8,4.97,6.1,2.9,36.0],[-122.08,37.88,85.0,181.3,2.93,4.7,1.3,26.0],[-115.56,32.78,76.2,113.6,3.16,6.4,3.5,29.0],[-119.8,36.7,51.3,53.2,1.33,5.6,3.4,28.0],[-121.47,38.61,65.8,79.1,1.66,3.8,2.8,31.0],[-117.94,33.64,225.0,128.5,1.64,3.3,1.4,24.0],[-120.69,35.65,144.9,154.2,1.63,4.4,3.0,14.0],[-117.28,33.1,267.9,300.3,6.53,6.6,3.0,13.0],[-121.1,35.6,204.5,243.4,3.21,6.5,2.5,20.0],[-117.31,32.98,244.7,247.9,4.1,8.1,2.5,17.0],[-118.23,33.98,183.3,176.5,2.39,3.9,5.7,25.0],[-122.1,37.68,174.0,189.8,2.54,4.7,2.5,37.0],[-118.2,33.78,175.0,173.3,1.71,3.2,2.6,46.0],[-120.9,39.93,81.9,33.7,2.88,5.1,2.7,23.0],[-117.85,33.74,159.8,169.2,2.71,3.8,3.7,19.0],[-122.0,37.0,137.5,150.2,2.62,6.4,7.2,16.0],[-118.46,34.22,168.2,237.8,3.96,4.9,3.2,39.0],[-117.03,32.79,166.3,159.1,2.7,4.5,2.0,17.0],[-117.1,32.58,127.6,164.6,2.38,4.5,3.3,27.0],[-118.18,34.05,133.0,146.9,1.82,4.9,4.2,52.0],[-121.35,38.7,129.6,118.7,3.58,5.1,2.7,5.0],[-118.31,34.05,190.6,160.9,1.93,4.2,4.0,38.0],[-121.19,38.04,177.1,139.2,3.23,6.6,2.7,35.0],[-120.16,39.04,126.0,116.6,4.03,15.8,2.7,18.0],[-121.44,38.54,75.7,122.5,2.54,5.3,2.8,47.0],[-121.31,38.67,135.7,148.5,4.16,5.7,3.3,26.0],[-122.13,37.39,500.0,569.6,12.04,8.3,3.1,27.0],[-118.25,33.94,91.3,140.5,1.14,3.3,3.9,43.0],[-120.8,38.31,123.6,122.4,3.21,5.5,2.2,37.0],[-118.15,33.91,146.1,165.8,2.35,4.0,3.4,25.0],[-118.19,33.95,164.8,198.5,3.08,4.4,4.0,41.0],[-121.57,39.16,71.7,108.2,3.1,4.9,2.3,18.0],[-118.03,33.86,289.3,227.0,4.54,5.6,3.1,19.0],[-122.68,38.43,191.9,197.7,3.59,5.2,2.2,18.0],[-122.08,37.36,500.0,399.6,8.23,9.2,3.1,28.0],[-122.26,37.98,198.0,263.3,5.12,5.8,2.7,28.0],[-117.38,34.09,127.6,134.5,3.34,5.5,3.0,8.0],[-119.82,36.78,69.2,117.0,2.61,5.0,2.4,36.0],[-118.28,34.25,162.1,172.7,2.6,3.3,2.5,29.0],[-122.44,37.8,500.0,271.0,3.48,4.0,1.4,52.0],[-120.51,36.55,38.8,118.8,1.94,5.0,5.3,20.0],[-119.15,34.83,168.4,236.7,4.57,11.9,2.7,6.0],[-117.1,32.75,91.3,109.7,1.34,3.4,2.7,11.0],[-118.43,34.26,140.9,217.8,3.51,3.4,5.4,30.0],[-122.02,36.97,195.3,192.0,1.93,3.9,2.6,29.0],[-122.4,37.78,112.5,210.7,1.61,3.1,1.9,52.0],[-118.35,33.85,354.2,269.0,5.0,6.1,3.2,34.0],[-122.44,37.76,370.0,253.4,3.37,4.6,1.8,52.0],[-117.51,34.14,191.7,187.0,4.64,7.5,3.3,21.0],[-118.11,34.16,325.6,272.1,5.42,7.1,2.8,52.0],[-120.84,37.49,86.1,80.3,1.45,4.1,2.1,25.0],[-118.27,34.0,103.8,168.4,2.15,4.3,4.2,46.0],[-122.02,37.55,177.2,268.3,4.57,5.0,3.4,33.0],[-117.4,34.0,76.2,116.9,2.07,4.2,3.6,31.0],[-118.38,33.88,456.1,278.3,4.86,5.5,2.8,39.0],[-118.29,34.17,292.6,245.1,4.33,5.6,2.8,52.0],[-116.99,33.75,77.0,68.4,1.44,4.6,1.9,18.0],[-122.05,37.97,250.0,289.0,6.14,3.2,3.4,16.0],[-118.16,34.04,145.0,177.9,2.7,3.3,4.8,38.0],[-119.82,36.84,158.8,195.5,5.49,6.5,3.0,7.0],[-119.65,36.32,50.4,71.0,1.54,4.5,2.5,11.0],[-118.27,33.8,215.9,265.5,4.85,5.3,3.7,28.0],[-122.41,37.74,335.0,257.1,3.67,5.8,2.1,48.0],[-121.92,38.01,166.0,267.3,6.12,6.2,3.4,7.0],[-117.95,33.89,349.0,296.3,6.58,6.6,3.0,17.0],[-122.12,37.75,250.0,339.3,6.86,8.3,3.7,33.0],[-122.43,37.78,220.0,135.6,1.31,3.0,1.6,10.0],[-118.29,33.89,218.2,253.4,4.22,4.1,2.8,32.0],[-118.27,34.0,106.9,165.0,1.89,3.5,3.6,43.0],[-118.31,33.81,362.6,229.5,4.12,5.5,2.4,23.0],[-121.97,37.96,184.8,251.1,4.79,4.6,2.8,28.0],[-118.18,34.02,150.7,159.1,2.28,3.6,4.6,36.0],[-121.58,39.76,110.2,74.5,3.11,5.5,2.5,19.0],[-117.8,33.69,328.0,362.1,7.99,6.8,2.8,15.0],[-118.53,34.24,275.3,188.0,2.91,4.2,4.7,24.0],[-116.92,32.82,155.7,153.7,2.89,5.7,2.9,17.0],[-115.55,32.98,80.8,113.8,3.26,5.4,3.1,24.0],[-121.8,37.26,184.4,199.8,2.88,4.8,3.1,18.0],[-119.7,34.43,418.4,328.6,5.15,4.5,2.1,37.0],[-117.76,34.04,115.8,149.2,2.83,5.8,4.8,34.0],[-118.27,33.99,97.1,160.4,1.81,3.5,4.4,38.0],[-118.38,34.07,375.0,208.0,3.37,4.0,1.6,16.0],[-120.42,34.96,160.7,280.7,4.43,5.3,2.7,20.0],[-118.23,34.15,257.1,197.5,3.1,3.4,2.8,26.0],[-122.29,37.98,209.8,263.9,5.1,6.1,2.4,27.0],[-117.58,33.66,215.0,238.5,5.25,5.5,2.8,4.0],[-122.2,37.78,163.5,273.1,4.59,5.4,2.7,45.0],[-122.28,37.9,397.0,490.9,10.08,8.2,2.7,52.0],[-122.5,37.74,273.7,270.4,3.96,4.3,2.7,42.0],[-122.86,40.56,81.3,52.1,1.74,7.8,2.5,12.0],[-117.79,34.07,116.1,194.0,3.79,5.3,4.8,34.0],[-122.5,37.51,371.8,427.1,8.24,6.0,2.9,11.0],[-117.9,34.1,166.0,197.6,3.71,4.9,2.9,31.0],[-118.31,33.8,277.9,243.9,4.04,4.7,2.6,31.0],[-117.89,34.09,181.3,166.3,2.42,5.1,2.6,37.0],[-117.25,33.22,142.6,198.0,3.98,6.1,3.5,26.0],[-117.08,32.62,158.6,187.9,3.08,4.7,2.6,28.0],[-122.55,37.9,453.4,410.6,7.96,6.5,2.3,34.0],[-118.35,34.13,385.9,236.3,4.33,5.8,1.8,39.0],[-118.42,34.18,335.5,216.1,3.67,4.5,2.6,31.0],[-118.38,33.86,329.3,375.6,7.67,5.4,2.8,15.0],[-122.14,37.7,194.1,233.9,3.97,5.3,2.5,36.0],[-122.26,37.87,175.0,164.5,1.4,3.1,9.5,52.0],[-121.49,38.63,129.3,140.4,3.74,5.2,2.4,6.0],[-120.98,37.6,58.4,123.2,2.18,4.5,3.4,36.0],[-119.82,36.76,68.5,89.5,1.4,4.0,1.7,46.0],[-118.49,34.24,244.2,273.1,5.29,6.1,2.8,35.0],[-120.46,37.31,87.8,123.9,2.73,5.7,2.7,35.0],[-122.0,37.36,368.3,356.5,6.77,5.3,2.7,19.0],[-119.77,36.73,53.0,105.5,2.15,5.1,3.4,44.0],[-122.26,37.83,150.0,170.0,1.29,3.8,2.1,51.0],[-118.21,33.89,113.9,186.8,2.74,4.3,3.9,39.0],[-119.71,34.43,279.2,242.2,2.64,4.1,2.1,47.0],[-117.6,33.42,280.6,238.7,4.67,5.8,2.5,23.0],[-118.42,34.14,500.0,233.1,4.04,5.0,1.8,27.0],[-120.35,36.16,85.3,156.7,2.78,5.6,3.1,18.0],[-122.36,40.55,113.3,51.6,2.65,5.0,2.8,21.0],[-118.03,33.83,198.4,234.6,4.22,4.6,3.0,34.0],[-118.29,34.04,143.0,171.6,2.04,3.6,3.8,44.0],[-122.31,40.47,66.0,51.0,2.36,5.0,2.4,26.0],[-118.4,33.87,500.0,292.3,5.23,6.1,2.3,38.0],[-122.25,37.81,350.0,224.3,2.58,3.5,1.5,52.0],[-122.08,37.68,190.8,179.6,2.4,4.1,1.5,37.0],[-122.5,37.75,271.8,241.4,3.49,5.1,3.2,44.0],[-122.21,37.83,411.5,373.2,7.55,7.6,2.5,40.0],[-118.93,34.18,287.9,311.9,6.19,6.6,3.0,18.0],[-119.06,35.36,95.2,195.1,4.35,5.8,1.9,9.0],[-121.83,37.32,179.0,207.5,3.21,4.1,4.6,21.0],[-117.16,32.89,189.1,222.6,4.36,4.7,2.7,5.0],[-121.19,38.71,390.8,86.8,3.23,7.0,2.4,11.0],[-122.28,37.9,362.9,372.2,7.18,7.4,2.5,52.0],[-118.87,34.23,287.1,307.2,6.01,6.2,2.7,14.0],[-119.18,34.17,187.6,252.9,3.93,4.9,3.6,32.0],[-118.31,33.72,326.7,237.1,4.15,5.9,3.0,26.0],[-118.16,34.02,166.0,152.8,1.8,3.3,4.0,41.0],[-121.33,37.97,91.6,171.2,3.54,5.6,2.4,38.0],[-122.41,37.75,206.3,182.1,2.65,4.2,3.9,9.0],[-117.29,33.63,162.2,154.6,3.81,6.6,2.9,7.0],[-117.07,33.0,241.5,234.0,4.96,5.4,2.2,4.0],[-119.83,34.45,280.9,320.8,5.42,5.9,2.6,24.0],[-121.25,37.95,55.3,113.9,2.08,4.6,3.2,40.0],[-121.52,38.65,331.3,150.3,3.96,5.5,2.1,17.0],[-118.43,34.01,412.5,193.6,2.7,3.1,2.2,27.0],[-117.92,33.64,225.0,171.4,2.75,3.9,2.0,5.0],[-121.9,37.41,228.7,303.3,5.63,5.3,3.5,24.0],[-119.63,36.7,133.3,125.1,3.08,6.0,2.8,42.0],[-117.2,32.82,172.3,200.6,3.34,5.3,2.7,35.0],[-118.92,36.04,98.5,119.0,2.92,5.4,2.5,28.0],[-121.62,39.13,63.4,89.8,2.24,4.8,2.4,41.0],[-121.84,36.25,362.5,234.5,2.61,5.1,3.1,20.0],[-118.22,33.84,160.3,247.0,4.07,4.8,3.4,38.0],[-118.43,33.98,351.7,377.5,7.54,5.4,1.9,19.0],[-121.36,38.0,225.8,225.3,5.32,6.1,2.1,17.0],[-122.74,38.45,170.9,212.5,3.93,5.2,2.9,17.0],[-118.19,33.91,128.1,182.6,2.64,4.1,4.0,43.0],[-121.24,40.31,93.6,73.9,3.6,6.1,2.4,36.0],[-117.15,32.93,185.3,242.8,5.14,6.3,3.5,16.0],[-118.4,33.9,492.2,372.4,7.32,6.2,2.5,34.0],[-116.98,32.74,162.3,241.2,5.11,5.8,3.0,16.0],[-117.36,34.11,107.1,142.5,3.25,5.9,3.1,35.0],[-118.06,34.09,251.6,233.2,4.29,5.2,3.0,40.0],[-119.74,36.76,58.7,92.8,1.8,4.8,3.7,42.0],[-122.23,37.88,452.6,415.2,8.33,7.0,2.6,41.0],[-118.32,34.07,404.5,216.0,3.59,4.1,2.1,25.0],[-119.28,34.42,313.0,270.7,4.81,6.2,2.9,23.0],[-124.17,40.79,70.5,119.1,1.97,4.7,2.4,43.0],[-121.33,38.28,170.1,171.0,4.43,5.4,3.6,14.0],[-121.02,39.01,185.4,106.9,3.97,6.2,2.7,17.0],[-119.25,34.21,301.8,298.1,5.68,6.8,3.2,12.0],[-118.07,34.58,107.4,187.1,4.01,6.0,3.4,34.0],[-117.82,33.75,146.5,167.5,2.83,4.5,1.7,24.0],[-123.5,39.67,71.5,127.0,2.18,4.8,2.5,22.0],[-117.95,34.0,176.3,219.0,4.13,5.3,4.1,34.0],[-118.53,34.27,329.2,269.7,5.38,6.1,3.0,32.0],[-118.09,33.77,61.3,142.8,1.77,3.8,1.3,26.0],[-118.05,33.72,226.1,287.7,5.26,4.6,2.2,17.0],[-121.72,37.7,450.0,310.9,6.1,6.6,2.9,17.0],[-116.92,32.76,249.4,227.5,5.27,6.9,3.6,7.0],[-118.3,33.89,218.1,219.8,3.29,3.8,2.4,37.0],[-118.15,33.78,207.8,199.7,3.3,3.7,1.9,13.0],[-118.34,33.94,160.7,199.6,2.49,3.0,4.3,36.0],[-118.19,34.05,122.9,166.6,2.44,4.9,4.6,47.0],[-117.96,33.78,236.1,163.6,2.49,4.0,2.8,26.0],[-122.23,38.09,90.0,160.1,2.49,4.6,2.6,26.0],[-121.81,37.25,251.8,319.3,6.3,6.6,3.4,25.0],[-118.41,34.0,275.0,241.5,3.96,5.5,3.6,46.0],[-117.97,34.08,142.4,155.9,3.08,4.5,4.0,8.0],[-122.42,40.63,80.4,20.3,1.64,5.1,2.5,23.0],[-117.04,34.03,92.0,123.0,2.7,4.8,2.5,29.0],[-118.04,33.76,338.8,315.7,7.09,7.0,3.0,16.0],[-122.94,39.1,140.6,144.0,2.89,6.5,2.6,18.0],[-120.54,38.07,79.9,83.1,2.29,5.3,2.4,37.0],[-117.33,34.07,89.2,123.7,2.52,5.1,3.3,32.0],[-121.78,38.01,133.9,209.1,4.45,6.4,2.9,19.0],[-118.24,33.99,118.8,169.1,2.16,3.1,4.5,33.0],[-117.09,34.22,87.5,232.2,4.0,14.8,3.0,16.0],[-117.39,34.1,112.5,101.0,2.4,4.3,2.5,19.0],[-121.29,38.9,108.7,124.5,3.17,5.0,2.7,45.0],[-118.49,34.25,232.9,236.0,4.33,5.8,2.7,33.0],[-117.08,32.83,260.6,299.3,6.43,7.4,2.4,7.0],[-122.7,38.35,146.5,200.8,3.78,5.8,2.4,14.0],[-118.16,34.19,149.2,150.7,2.23,4.8,3.8,42.0],[-117.69,33.59,348.1,341.2,7.93,7.7,3.3,13.0],[-119.19,35.41,149.0,193.4,4.41,6.9,3.4,12.0],[-118.13,33.84,307.4,329.0,6.34,6.5,3.0,48.0],[-121.98,38.29,187.1,220.6,5.44,7.4,3.4,4.0],[-118.16,34.6,204.4,250.4,6.49,8.1,3.0,2.0],[-120.68,37.47,66.3,118.4,2.3,5.2,3.3,33.0],[-118.32,34.1,137.5,165.7,1.83,2.6,2.6,30.0],[-118.47,34.0,287.5,207.0,2.71,3.3,2.4,38.0],[-118.45,34.21,195.6,165.2,2.19,3.3,3.1,30.0],[-118.46,34.26,210.3,267.6,5.09,5.8,3.1,33.0],[-117.33,33.16,245.5,202.1,4.06,6.5,2.8,29.0],[-118.28,34.11,438.3,198.1,3.14,4.8,1.9,45.0],[-120.08,38.8,162.5,1150.0,4.62,132.5,2.4,34.0],[-120.08,41.79,56.1,-101.4,2.09,7.6,2.4,34.0],[-122.25,37.87,500.0,154.8,1.17,2.4,5.4,52.0],[-116.43,33.75,500.0,132.0,3.77,11.0,2.0,24.0],[-119.21,37.25,85.6,282.0,4.18,26.5,2.9,44.0]];
+const JUNK_MINI = [{"k":0,"tr_r2":0.677,"te_r2":0.63,"tr_rmse":62.9,"te_rmse":62.6},{"k":3,"tr_r2":0.684,"te_r2":0.619,"tr_rmse":62.2,"te_rmse":63.4},{"k":6,"tr_r2":0.692,"te_r2":0.611,"tr_rmse":61.4,"te_rmse":64.1},{"k":9,"tr_r2":0.704,"te_r2":0.588,"tr_rmse":60.2,"te_rmse":65.9},{"k":12,"tr_r2":0.712,"te_r2":0.582,"tr_rmse":59.4,"te_rmse":66.4},{"k":15,"tr_r2":0.72,"te_r2":0.559,"tr_rmse":58.5,"te_rmse":68.1},{"k":18,"tr_r2":0.729,"te_r2":0.545,"tr_rmse":57.5,"te_rmse":69.2},{"k":21,"tr_r2":0.738,"te_r2":0.533,"tr_rmse":56.6,"te_rmse":70.1},{"k":24,"tr_r2":0.749,"te_r2":0.512,"tr_rmse":55.4,"te_rmse":71.5},{"k":27,"tr_r2":0.761,"te_r2":0.487,"tr_rmse":54.0,"te_rmse":73.4},{"k":30,"tr_r2":0.767,"te_r2":0.466,"tr_rmse":53.3,"te_rmse":74.8},{"k":33,"tr_r2":0.779,"te_r2":0.433,"tr_rmse":51.9,"te_rmse":77.1},{"k":36,"tr_r2":0.788,"te_r2":0.388,"tr_rmse":50.9,"te_rmse":80.0},{"k":39,"tr_r2":0.796,"te_r2":0.368,"tr_rmse":49.9,"te_rmse":81.3},{"k":42,"tr_r2":0.802,"te_r2":0.349,"tr_rmse":49.2,"te_rmse":82.4},{"k":45,"tr_r2":0.808,"te_r2":0.327,"tr_rmse":48.3,"te_rmse":83.9},{"k":48,"tr_r2":0.818,"te_r2":0.302,"tr_rmse":47.1,"te_rmse":85.4},{"k":51,"tr_r2":0.825,"te_r2":0.276,"tr_rmse":46.1,"te_rmse":87.1},{"k":54,"tr_r2":0.834,"te_r2":0.231,"tr_rmse":44.9,"te_rmse":89.8},{"k":57,"tr_r2":0.841,"te_r2":0.209,"tr_rmse":43.9,"te_rmse":91.0},{"k":60,"tr_r2":0.849,"te_r2":0.169,"tr_rmse":42.8,"te_rmse":93.2}];
+const JUNK_FULL = [{"k":0,"tr_r2":0.6628,"te_r2":0.6515,"tr_rmse":67.1,"te_rmse":67.9},{"k":3,"tr_r2":0.6628,"te_r2":0.6515,"tr_rmse":67.1,"te_rmse":67.9},{"k":6,"tr_r2":0.6629,"te_r2":0.6514,"tr_rmse":67.1,"te_rmse":67.9},{"k":9,"tr_r2":0.663,"te_r2":0.6513,"tr_rmse":67.1,"te_rmse":67.9},{"k":12,"tr_r2":0.663,"te_r2":0.6513,"tr_rmse":67.1,"te_rmse":67.9},{"k":15,"tr_r2":0.663,"te_r2":0.6511,"tr_rmse":67.1,"te_rmse":67.9},{"k":18,"tr_r2":0.6631,"te_r2":0.6509,"tr_rmse":67.1,"te_rmse":67.9},{"k":21,"tr_r2":0.6631,"te_r2":0.6509,"tr_rmse":67.1,"te_rmse":67.9},{"k":24,"tr_r2":0.6633,"te_r2":0.6509,"tr_rmse":67.1,"te_rmse":67.9},{"k":27,"tr_r2":0.6635,"te_r2":0.6511,"tr_rmse":67.0,"te_rmse":67.9},{"k":30,"tr_r2":0.6635,"te_r2":0.6511,"tr_rmse":67.0,"te_rmse":67.9},{"k":33,"tr_r2":0.6635,"te_r2":0.6512,"tr_rmse":67.0,"te_rmse":67.9},{"k":36,"tr_r2":0.6635,"te_r2":0.6512,"tr_rmse":67.0,"te_rmse":67.9},{"k":39,"tr_r2":0.6636,"te_r2":0.6509,"tr_rmse":67.0,"te_rmse":67.9},{"k":42,"tr_r2":0.6637,"te_r2":0.6509,"tr_rmse":67.0,"te_rmse":67.9},{"k":45,"tr_r2":0.6637,"te_r2":0.6508,"tr_rmse":67.0,"te_rmse":67.9},{"k":48,"tr_r2":0.6637,"te_r2":0.6507,"tr_rmse":67.0,"te_rmse":68.0},{"k":51,"tr_r2":0.6638,"te_r2":0.6505,"tr_rmse":67.0,"te_rmse":68.0},{"k":54,"tr_r2":0.6639,"te_r2":0.6506,"tr_rmse":67.0,"te_rmse":68.0},{"k":57,"tr_r2":0.6641,"te_r2":0.6501,"tr_rmse":67.0,"te_rmse":68.0},{"k":60,"tr_r2":0.6642,"te_r2":0.6501,"tr_rmse":67.0,"te_rmse":68.0}];
+const WEIGHTS_V2 = [{"name":"MedInc","raw":44.8675,"scaled":85.44,"sd":1.9},{"name":"HouseAge","raw":0.9724,"scaled":12.25,"sd":12.6},{"name":"AveRooms","raw":-12.3323,"scaled":-29.44,"sd":2.39},{"name":"AveBedrms","raw":78.3145,"scaled":33.93,"sd":0.43},{"name":"Population","raw":-0.0002,"scaled":-0.23,"sd":1137.02},{"name":"AveOccup","raw":-0.3526,"scaled":-4.08,"sd":11.58},{"name":"Latitude","raw":-41.9792,"scaled":-89.69,"sd":2.14},{"name":"Longitude","raw":-43.3708,"scaled":-86.98,"sd":2.01}];
+const V3_EST = {"y_mean":207.299,"intercept":-3357.4506,"means":{"MedInc":3.88079,"HouseAge":28.70139,"AveRooms":5.31822,"AveBedrms":1.07325,"Population":1432.01525,"AveOccup":2.92404,"Latitude":35.624,"Longitude":-119.5761,"BedroomsPerRoom":0.21282,"RoomsPerPerson":1.92773,"DistToHubMi":47.07003,"CoastalHubScore":0.53079},"coefs":{"MedInc":37.61904,"HouseAge":0.58868,"AveRooms":-8.92338,"AveBedrms":-44.24975,"Population":0.00326,"AveOccup":0.10536,"Latitude":-36.48067,"Longitude":-37.95856,"BedroomsPerRoom":377.59433,"RoomsPerPerson":69.11522,"DistToHubMi":0.08867,"CoastalHubScore":65.41051},"presets":[{"name":"San Francisco Bay","lat":37.77,"lon":-122.42,"inc":6.5,"age":42,"rooms":5.2,"bpr":0.21,"occup":2.4,"pop":1400},{"name":"Los Angeles Coast","lat":34.02,"lon":-118.49,"inc":6.0,"age":34,"rooms":5.4,"bpr":0.21,"occup":2.6,"pop":1500},{"name":"San Diego","lat":32.72,"lon":-117.16,"inc":4.8,"age":26,"rooms":5.5,"bpr":0.2,"occup":2.7,"pop":1600},{"name":"Sacramento","lat":38.58,"lon":-121.49,"inc":3.8,"age":25,"rooms":5.4,"bpr":0.19,"occup":2.7,"pop":1400},{"name":"Fresno (Inland)","lat":36.74,"lon":-119.79,"inc":2.8,"age":22,"rooms":5.1,"bpr":0.2,"occup":3.2,"pop":1600}]};
+
+const CA_CITIES = [
+  { name: 'SF', lon: -122.42, lat: 37.77 },
+  { name: 'LA', lon: -118.24, lat: 34.05 },
+  { name: 'San Diego', lon: -117.16, lat: 32.72 },
+  { name: 'Sacramento', lon: -121.49, lat: 38.58 },
+  { name: 'Fresno', lon: -119.79, lat: 36.74 }
+];
+
+// === SLIDE NAVIGATION ===
+const slides = Array.from(document.querySelectorAll('.slide'));
+let current = 0;
+const dotsWrap = document.getElementById('navDots');
+
+slides.forEach((s, i) => {
+  const b = document.createElement('button');
+  b.type = 'button';
+  b.className = 'nav-dot' + (i === 0 ? ' active' : '');
+  b.setAttribute('aria-label', `Slide ${i + 1}: ${s.dataset.title}`);
+  if (i === 0) b.setAttribute('aria-current', 'step');
+  b.title = (i + 1) + '. ' + s.dataset.title;
+  b.onclick = () => goTo(i);
+  dotsWrap.appendChild(b);
+});
+
+function goTo(idx) {
+  if (idx < 0 || idx >= slides.length) return;
+  slides[current].classList.remove('active');
+  dotsWrap.children[current].classList.remove('active');
+  dotsWrap.children[current].removeAttribute('aria-current');
+  current = idx;
+  slides[current].classList.add('active');
+  dotsWrap.children[current].classList.add('active');
+  dotsWrap.children[current].setAttribute('aria-current', 'step');
+  document.getElementById('slideCounter').textContent = (current + 1) + ' / ' + slides.length;
+  document.getElementById('navSlideName').textContent = slides[current].dataset.title;
+  document.getElementById('prevBtn').disabled = current === 0;
+  document.getElementById('nextBtn').disabled = current === slides.length - 1;
+  document.getElementById('progressFill').style.width = ((current + 1) / slides.length * 100) + '%';
+
+  // Redraw active canvas slides
+  if (current === 8) drawEdaSlide();
+  if (current === 10) drawOverfitSlide();
+  if (current === 12) drawActPredSlide();
+  if (current === 13) drawErrorMapSlide();
+  if (current === 14) drawWeightsSlide();
+  if (current === 15) drawImproveSlide();
+  if (current === 16) drawEstimatorSlide();
+  if (current === 18) drawBridgeSlide();
+}
+
+function step(d) { goTo(current + d); }
+
+document.addEventListener('keydown', (e) => {
+  const tag = e.target.tagName;
+  if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+  // Let Space activate a focused button or link instead of changing slides
+  if (e.key === ' ' && (tag === 'BUTTON' || tag === 'A')) return;
+  if (e.key === 'ArrowRight' || e.key === 'PageDown' || e.key === ' ') { e.preventDefault(); step(1); }
+  if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); step(-1); }
+});
+
+function toggleFullscreen() {
+  if (!document.fullscreenElement) document.documentElement.requestFullscreen().catch(() => {});
+  else document.exitFullscreen().catch(() => {});
+}
+
+// === PART 1: 10-QUESTION CLASS 9 RECAP QUIZ ===
+const QUIZ = [
+  {
+    id: 0, page: 1, tag: 'Q1 • MSE Parabola',
+    q: 'Why does MSE(m) always form an upward-opening parabola Am² + Bm + C when we vary slope m?',
+    opts: [
+      'Because Python automatically curves every chart into a U-shape.',
+      'Because squaring each residual (m·x + c)² expands via FOIL into a quadratic with positive A > 0.',
+      'Because y-intercepts are always negative numbers.',
+      'Because R² is always between 0 and 1.'
+    ],
+    ans: 1,
+    exp: 'Expanding (m·x + c)² with FOIL gives x²·m² + 2xc·m + c². Averaging positive x² terms guarantees A > 0 (an upward U-shape).'
+  },
+  {
+    id: 1, page: 1, tag: 'Q2 • Vertex Formula',
+    q: 'Suppose MSE(m) = 10m² − 120m + 400. Using the Algebra 1 vertex formula m* = −B / (2A), what is the best slope m*?',
+    opts: [
+      'm* = 12',
+      'm* = −6',
+      'm* = 6',
+      'm* = 20'
+    ],
+    ans: 2,
+    exp: 'With A = 10 and B = −120, m* = −(−120) / (2 × 10) = 120 / 20 = 6. Zero calculus needed!'
+  },
+  {
+    id: 2, page: 2, tag: 'Q3 • OLS Balance Point',
+    q: 'The exact best-fit line ALWAYS passes through the dataset’s Balance Point (x̄, ȳ). If x̄ = 5, ȳ = 60, and slope m = 8, what is b?',
+    opts: [
+      'b = 20  (since 60 − 8 × 5 = 20)',
+      'b = 100  (since 60 + 8 × 5 = 100)',
+      'b = 52  (since 60 − 8 = 52)',
+      'b = 0  (always passes through the origin)'
+    ],
+    ans: 0,
+    exp: 'Since ȳ = m·x̄ + b, solving for b gives b = ȳ − m·x̄ = 60 − 8(5) = 20.'
+  },
+  {
+    id: 3, page: 2, tag: 'Q4 • Gradient Descent Auto-Braking',
+    q: 'In Gradient Descent (new m = old m − α × Wall Slope), why do the marble’s jumps get smaller near the bottom even when α stays 0.01?',
+    opts: [
+      'scikit-learn divides α by 2 every step.',
+      'Because the parabola wall becomes flatter near the vertex, so the Wall Slope approaches 0.',
+      'Because MSE turns negative near the vertex.',
+      'Because the marble runs out of data points.'
+    ],
+    ans: 1,
+    exp: 'A fixed 1% (α = 0.01) of a tiny wall slope produces a tiny jump — giving Gradient Descent automatic braking!'
+  },
+  {
+    id: 4, page: 3, tag: 'Q5 • Learning Rate α',
+    q: 'What happens in Gradient Descent if you pick a learning rate α that is WAY too big?',
+    opts: [
+      'It finds the exact vertex in 1 single step every time.',
+      'It moves so slowly that MSE barely changes.',
+      'It overshoots past the bottom, bounces higher up the opposite wall, and MSE explodes!',
+      'It automatically switches to 2 features.'
+    ],
+    ans: 2,
+    exp: 'Too large an α jumps right over the vertex onto a steeper part of the opposite wall, causing oscillations that diverge.'
+  },
+  {
+    id: 5, page: 3, tag: 'Q6 • 2 Features in scikit-learn',
+    q: 'When upgrading from 1 feature to 2 features (Study + Sleep) for 25 students, what is the shape of X and the geometric shape of the model?',
+    opts: [
+      'Shape (25, 2) and a 3D tilted flat plane.',
+      'Shape (2, 25) and a 2D straight line.',
+      'Shape (50, 1) and a parabola.',
+      'Shape (25, 3) and a sphere.'
+    ],
+    ans: 0,
+    exp: '25 rows × 2 feature columns gives shape (25, 2), and ŷ = w₁x₁ + w₂x₂ + b forms a tilted flat plane in 3D!'
+  },
+  {
+    id: 6, page: 4, tag: 'Q7 • Reading 2-Feature Equations',
+    q: 'Our Class 9 model learned Score = 5.82·Study + 4.84·Sleep + 5.14. Holding Study fixed, what does 2 extra hours of sleep predict?',
+    opts: [
+      'About +5.82 extra points.',
+      'About +9.68 extra points (2 × 4.84).',
+      'About +10.28 extra points (2 × 5.14).',
+      'No change because Study did not change.'
+    ],
+    ans: 1,
+    exp: 'Each extra hour of sleep adds +4.84 points when Study is held constant, so +2 hours predicts +9.68 points.'
+  },
+  {
+    id: 7, page: 4, tag: 'Q8 • Binary 0/1 Features',
+    q: 'In Lemonade Stand 2.0 (Cups ≈ 2.0·Temp + 17·is_weekend − 115), what does the 0/1 feature is_weekend do visually?',
+    opts: [
+      'It deletes all weekday rows from the model.',
+      'It creates two parallel lines — shifting weekend sales up by about +17 cups at every temperature.',
+      'It bends the line into a curve on Saturdays.',
+      'It multiplies temperature by 17.'
+    ],
+    ans: 1,
+    exp: 'When is_weekend = 0 it adds 0; when is_weekend = 1 it adds about +17 cups — lifting the entire line upward in parallel.'
+  },
+  {
+    id: 8, page: 5, tag: 'Q9 • Class 9 Trap 1 (Units)',
+    q: 'Changing study_hours to study_minutes shrank its weight 60× (5.82 → 0.097) while predictions stayed identical. What did that teach us?',
+    opts: [
+      'Study time became 60× less important when measured in minutes.',
+      'You must never measure time in minutes in Python.',
+      'Raw weights depend on units — standardize features before comparing which feature matters most!',
+      'MSE automatically drops 60× when you change units.'
+    ],
+    ans: 2,
+    exp: 'Bigger raw weights do NOT automatically mean more important — today we fix this cleanly with StandardScaler!'
+  },
+  {
+    id: 9, page: 5, tag: 'Q10 • Class 9 Trap 2 (Overfitting)',
+    q: 'Adding a totally random favorite_number column nudged Training R² UP from 0.9655 to 0.9662. How do we catch fake improvements?',
+    opts: [
+      'Keep adding 100 more random columns until Training R² hits 1.0.',
+      'Evaluate on a separate unseen Test Set (Train/Test Split) that the model never trained on!',
+      'Switch from RMSE to MSE.',
+      'Delete the intercept b from the equation.'
+    ],
+    ans: 1,
+    exp: 'Training R² never goes down when you add columns — only an unseen Test Set catches noise memorization!'
+  }
+];
+let quizChoice = new Array(QUIZ.length).fill(null);
+
+function renderQuiz() {
+  const pages = {
+    1: document.getElementById('quizPage1'),
+    2: document.getElementById('quizPage2'),
+    3: document.getElementById('quizPage3'),
+    4: document.getElementById('quizPage4'),
+    5: document.getElementById('quizPage5')
+  };
+  Object.values(pages).forEach(el => { el.innerHTML = ''; });
+
+  let correctCount = 0;
+  let answeredCount = 0;
+  QUIZ.forEach((item, qi) => {
+    if (quizChoice[qi] !== null) {
+      answeredCount++;
+      if (quizChoice[qi] === item.ans) correctCount++;
+    }
+    const card = document.createElement('div');
+    card.className = 'q-card';
+    card.innerHTML = `<span class="pill blue">${item.tag}</span><div class="q-prompt">${item.q}</div>`;
+    const optsWrap = document.createElement('div');
+    optsWrap.className = 'q-opts';
+    item.opts.forEach((txt, oi) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'q-opt';
+      btn.innerHTML = `<strong>${String.fromCharCode(65 + oi)}.</strong> <span>${txt}</span>`;
+      if (quizChoice[qi] !== null) {
+        btn.disabled = true;
+        if (oi === item.ans) btn.classList.add('correct');
+        else if (oi === quizChoice[qi]) btn.classList.add('wrong');
+      } else {
+        btn.onclick = () => { quizChoice[qi] = oi; renderQuiz(); };
+      }
+      optsWrap.appendChild(btn);
+    });
+    card.appendChild(optsWrap);
+    const fb = document.createElement('div');
+    const isOk = quizChoice[qi] === item.ans;
+    fb.className = 'q-fb' + (quizChoice[qi] !== null ? (' show ' + (isOk ? 'ok' : 'no')) : '');
+    fb.innerHTML = `<strong>${isOk ? 'Correct! ' : 'Not quite — '}</strong>${item.exp}`;
+    card.appendChild(fb);
+    pages[item.page].appendChild(card);
+  });
+
+  document.querySelectorAll('.quizScoreDisplay').forEach(el => {
+    el.textContent = `${correctCount} / 10 (${answeredCount} answered)`;
+  });
+}
+function resetQuiz() { quizChoice = new Array(QUIZ.length).fill(null); renderQuiz(); }
+renderQuiz();
+
+// === SHARED CANVAS HELPERS ===
+function drawAxes(ctx, W, H, pad, xMin, xMax, yMin, yMax, xLabel, yLabel, xTicks, yTicks, xFmt, yFmt) {
+  const sx = x => pad.l + (x - xMin) / (xMax - xMin) * (W - pad.l - pad.r);
+  const sy = y => H - pad.b - (y - yMin) / (yMax - yMin) * (H - pad.t - pad.b);
+  ctx.clearRect(0, 0, W, H);
+  ctx.fillStyle = '#ffffff';
+  ctx.fillRect(0, 0, W, H);
+
+  ctx.strokeStyle = '#e2e8f0';
+  ctx.lineWidth = 1;
+  ctx.font = '11.5px -apple-system, sans-serif';
+  ctx.fillStyle = '#64748b';
+
+  xTicks.forEach(x => {
+    const px = sx(x);
+    ctx.beginPath(); ctx.moveTo(px, pad.t); ctx.lineTo(px, H - pad.b); ctx.stroke();
+    ctx.textAlign = 'center';
+    ctx.fillText(xFmt ? xFmt(x) : x, px, H - pad.b + 16);
+  });
+  yTicks.forEach(y => {
+    const py = sy(y);
+    ctx.beginPath(); ctx.moveTo(pad.l, py); ctx.lineTo(W - pad.r, py); ctx.stroke();
+    ctx.textAlign = 'right';
+    ctx.fillText(yFmt ? yFmt(y) : y, pad.l - 7, py + 4);
+  });
+
+  ctx.strokeStyle = '#334155'; ctx.lineWidth = 1.6;
+  ctx.beginPath();
+  ctx.moveTo(pad.l, pad.t); ctx.lineTo(pad.l, H - pad.b); ctx.lineTo(W - pad.r, H - pad.b);
+  ctx.stroke();
+
+  ctx.fillStyle = '#0f172a'; ctx.font = 'bold 12.5px -apple-system, sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText(xLabel, pad.l + (W - pad.l - pad.r) / 2, H - 8);
+  ctx.save();
+  ctx.translate(15, pad.t + (H - pad.t - pad.b) / 2);
+  ctx.rotate(-Math.PI / 2);
+  ctx.fillText(yLabel, 0, 0);
+  ctx.restore();
+  return { sx, sy };
+}
+
+function priceColor(p) {
+  const t = Math.max(0, Math.min(1, (p - 60) / 420));
+  if (t < 0.5) {
+    const u = t * 2;
+    return `rgb(${Math.round(59 + (245 - 59) * u)},${Math.round(130 + (158 - 130) * u)},${Math.round(246 + (11 - 246) * u)})`;
+  }
+  const u = (t - 0.5) * 2;
+  return `rgb(${Math.round(245 + (225 - 245) * u)},${Math.round(158 + (29 - 158) * u)},${Math.round(11 + (72 - 11) * u)})`;
+}
+
+// === SLIDE 9: INTERACTIVE CALIFORNIA DATA EXPLORER ===
+let edaMode = 'map';
+function setEdaMode(m) {
+  edaMode = m;
+  const map = { map: 'edaMapBtn', inc: 'edaIncBtn', lat: 'edaLatBtn', out: 'edaOutBtn' };
+  Object.entries(map).forEach(([k, id]) => {
+    const el = document.getElementById(id);
+    el.classList.toggle('active-choice', k === m);
+    el.setAttribute('aria-pressed', k === m ? 'true' : 'false');
+  });
+  drawEdaSlide();
+}
+
+function drawEdaSlide() {
+  const card = document.getElementById('edaInsightCard');
+  const c = document.getElementById('canvasEda');
+  const ctx = c.getContext('2d');
+  const pad = { l: 58, r: 22, t: 30, b: 44 };
+
+  if (edaMode === 'map') {
+    card.className = 'card teal';
+    card.innerHTML = `<span class="pill">Pattern 1: Geography Drives Value!</span>
+      <h3>The Dots Literally Draw California!</h3>
+      <p>Plotting <code>Longitude</code> vs. <code>Latitude</code> reveals bright <strong style="color:var(--rose);">red/orange hotspots</strong> hugging the Pacific coast around <strong>SF Bay, LA, and San Diego</strong>, while inland Central Valley homes are <strong style="color:var(--blue);">blue/affordable</strong>.</p>`;
+    const { sx, sy } = drawAxes(ctx, c.width, c.height, pad, -124.6, -114.0, 32.3, 42.2,
+      'Longitude (°W — West is Coast, East is Inland)', 'Latitude (°N — South to North)',
+      [-124, -122, -120, -118, -116, -114], [33, 35, 37, 39, 41], v => v + '°', v => v + '°');
+    EDA_PTS.forEach(pt => {
+      ctx.beginPath(); ctx.arc(sx(pt[0]), sy(pt[1]), 4.4, 0, Math.PI * 2);
+      ctx.fillStyle = priceColor(pt[6]); ctx.globalAlpha = 0.85; ctx.fill();
+      ctx.globalAlpha = 1; ctx.strokeStyle = 'rgba(15,23,42,0.25)'; ctx.lineWidth = 0.7; ctx.stroke();
+    });
+    CA_CITIES.forEach(ct => {
+      const px = sx(ct.lon), py = sy(ct.lat);
+      ctx.beginPath(); ctx.arc(px, py, 5.5, 0, Math.PI * 2);
+      ctx.fillStyle = '#0f172a'; ctx.fill();
+      ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.8; ctx.stroke();
+      ctx.fillStyle = '#0f172a'; ctx.font = 'bold 11.5px -apple-system, sans-serif';
+      ctx.textAlign = ct.name === 'SF' ? 'right' : 'left';
+      ctx.fillText(ct.name, px + (ct.name === 'SF' ? -9 : 9), py + 4);
+    });
+    ctx.fillStyle = '#0f172a'; ctx.font = 'bold 12px -apple-system, sans-serif'; ctx.textAlign = 'left';
+    ctx.fillText('Blue ≈ $80k   |   Amber ≈ $250k   |   Red ≈ $450k–$500k', pad.l + 10, pad.t - 10);
+  } else if (edaMode === 'inc') {
+    card.className = 'card amber';
+    card.innerHTML = `<span class="pill amber">Pattern 2: Strongest Feature + Real Cap!</span>
+      <h3>Spot the Flat Wall at $500k!</h3>
+      <p><code>MedInc</code> has our highest correlation (<strong>+0.688</strong>). Notice the straight horizontal shelf at the top: <strong>992 wealthy districts</strong> were capped at <code>$500,001</code> by the 1990 Census!</p>`;
+    const { sx, sy } = drawAxes(ctx, c.width, c.height, pad, 0, 15.5, 0, 540,
+      'Median Income (MedInc, $10k units)', 'Median Home Price ($k)',
+      [0, 3, 6, 9, 12, 15], [0, 100, 200, 300, 400, 500], v => '$' + (v * 10) + 'k', v => '$' + v + 'k');
+    // Cap line
+    ctx.save(); ctx.setLineDash([6, 4]); ctx.strokeStyle = '#e11d48'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(pad.l, sy(500)); ctx.lineTo(c.width - pad.r, sy(500)); ctx.stroke();
+    ctx.restore();
+    EDA_PTS.forEach(pt => {
+      const capped = pt[6] >= 499.9;
+      ctx.beginPath(); ctx.arc(sx(pt[2]), sy(pt[6]), capped ? 4.6 : 3.6, 0, Math.PI * 2);
+      ctx.fillStyle = capped ? '#e11d48' : 'rgba(2, 132, 199, 0.58)'; ctx.fill();
+    });
+    // Baseline line
+    ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 2.5;
+    ctx.beginPath(); ctx.moveTo(sx(0.5), sy(41.93 * 0.5 + 44.46)); ctx.lineTo(sx(11.8), sy(Math.min(540, 41.93 * 11.8 + 44.46))); ctx.stroke();
+    ctx.fillStyle = '#e11d48'; ctx.font = 'bold 12px -apple-system, sans-serif'; ctx.textAlign = 'left';
+    ctx.fillText('← Red dots: 1990 Census Ceiling ($500k cap!)', pad.l + 12, sy(500) - 8);
+  } else if (edaMode === 'lat') {
+    card.className = 'card indigo';
+    card.innerHTML = `<span class="pill indigo">Pattern 3: Negative Slopes Exist!</span>
+      <h3>Going Further North Lowers Average Price</h3>
+      <p>In Class 9 every feature was positive. In real California data, <code>Latitude</code> has a <strong>negative relationship (&minus;0.144)</strong> &mdash; though notice the two giant spikes around <strong>34&deg;N (LA)</strong> and <strong>37.8&deg;N (SF)</strong>!</p>`;
+    const { sx, sy } = drawAxes(ctx, c.width, c.height, pad, 32.3, 42.2, 0, 540,
+      'Latitude (°N — Moving South → North)', 'Median Home Price ($k)',
+      [33, 35, 37, 39, 41], [0, 100, 200, 300, 400, 500], v => v + '°N', v => '$' + v + 'k');
+    EDA_PTS.forEach(pt => {
+      ctx.beginPath(); ctx.arc(sx(pt[1]), sy(pt[6]), 3.8, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(79, 70, 229, 0.52)'; ctx.fill();
+    });
+    // Annotate LA and SF peaks
+    ctx.fillStyle = '#0f766e'; ctx.font = 'bold 11.5px -apple-system, sans-serif'; ctx.textAlign = 'center';
+    ctx.fillText('LA / Orange Peak (~34°N)', sx(34.0), pad.t + 10);
+    ctx.fillText('SF Bay Peak (~37.8°N)', sx(37.8), pad.t + 10);
+    ctx.fillStyle = '#e11d48';
+    ctx.fillText('Rural Far North ↓', sx(40.9), sy(145));
+  } else {
+    card.className = 'card rose';
+    card.innerHTML = `<span class="pill rose">Pattern 4: Bizarre Real-World Outliers!</span>
+      <h3>141 Rooms Per House?!</h3>
+      <p>96% of districts average <strong>3&ndash;9 rooms</strong>. A handful (likely vacation-home areas) reach <strong>up to 142 rooms</strong>! (This chart&rsquo;s sample deliberately includes the 10 most extreme.) Remember Class 9 Q9: squaring errors lets tiny outlier groups bend the entire line!</p>`;
+    const { sx, sy } = drawAxes(ctx, c.width, c.height, pad, 0, 148, 0, 540,
+      'Average Rooms per Household (AveRooms)', 'Median Home Price ($k)',
+      [0, 20, 40, 60, 80, 100, 120, 140], [0, 100, 200, 300, 400, 500], v => v, v => '$' + v + 'k');
+    // Normal zone box
+    ctx.fillStyle = 'rgba(13, 148, 136, 0.12)';
+    ctx.fillRect(sx(0), pad.t, sx(15) - sx(0), c.height - pad.b - pad.t);
+    ctx.save(); ctx.setLineDash([5, 4]); ctx.strokeStyle = '#0d9488'; ctx.lineWidth = 1.8;
+    ctx.beginPath(); ctx.moveTo(sx(15), pad.t); ctx.lineTo(sx(15), c.height - pad.b); ctx.stroke();
+    ctx.restore();
+    EDA_PTS.forEach(pt => {
+      const isOut = pt[3] > 15;
+      ctx.beginPath(); ctx.arc(sx(pt[3]), sy(pt[6]), isOut ? 6 : 3.4, 0, Math.PI * 2);
+      ctx.fillStyle = isOut ? '#e11d48' : 'rgba(13, 148, 136, 0.55)'; ctx.fill();
+      if (isOut) { ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 1.3; ctx.stroke(); }
+    });
+    ctx.fillStyle = '#0f766e'; ctx.font = 'bold 11.5px -apple-system, sans-serif'; ctx.textAlign = 'left';
+    ctx.fillText('99.5% of districts (≤15 rooms)', sx(16.5), pad.t + 16);
+    ctx.fillStyle = '#e11d48';
+    ctx.fillText('Red dots = extreme outliers (up to 142 rooms!)', sx(44), sy(265));
+  }
+}
+
+// === SLIDE 11: INTERACTIVE OVERFITTING DETECTOR ===
+let overfitMode = 'mini';
+function setOverfitMode(mode) {
+  overfitMode = mode;
+  document.getElementById('ovMiniBtn').classList.toggle('active-choice', mode === 'mini');
+  document.getElementById('ovMiniBtn').setAttribute('aria-pressed', mode === 'mini' ? 'true' : 'false');
+  document.getElementById('ovFullBtn').classList.toggle('active-choice', mode === 'full');
+  document.getElementById('ovFullBtn').setAttribute('aria-pressed', mode === 'full' ? 'true' : 'false');
+  drawOverfitSlide();
+}
+function setJunkCols(k) {
+  document.getElementById('junkSlider').value = k;
+  drawOverfitSlide();
+}
+function drawOverfitSlide() {
+  const k = parseInt(document.getElementById('junkSlider').value, 10);
+  document.getElementById('junkVal').textContent = `+${k} junk cols`;
+  const arr = overfitMode === 'mini' ? JUNK_MINI : JUNK_FULL;
+  const pt = arr.find(d => d.k === k) || arr[0];
+
+  document.getElementById('ovTrR2').textContent = pt.tr_r2.toFixed(3);
+  document.getElementById('ovTeR2').textContent = pt.te_r2.toFixed(3);
+  document.getElementById('ovTeRmse').textContent = '$' + pt.te_rmse.toFixed(1) + 'k';
+
+  const ins = document.getElementById('ovInsight');
+  if (overfitMode === 'mini') {
+    if (k === 0) {
+      ins.className = 'card teal';
+      ins.innerHTML = `<p><strong>Clean Start (+0 junk):</strong> Train R&sup2; (<code>${pt.tr_r2.toFixed(3)}</code>) and Test R&sup2; (<code>${pt.te_r2.toFixed(3)}</code>) are close. (150 random districts, 80/20 split: 120 train / 30 test, averaged over 20 random noise runs.) Drag right to inject noise &rarr;</p>`;
+    } else if (k < 36) {
+      ins.className = 'card amber';
+      ins.innerHTML = `<p><strong>Warning (+${k} junk cols):</strong> Train R&sup2; climbed to <code>${pt.tr_r2.toFixed(3)}</code> (looks better!), yet Test R&sup2; dropped steadily to <code>${pt.te_r2.toFixed(3)}</code> &mdash; the model is memorizing random noise!</p>`;
+    } else {
+      ins.className = 'card rose';
+      ins.innerHTML = `<p><strong>Busted! (+${k} junk cols):</strong> Train R&sup2; hit a fake <code>${pt.tr_r2.toFixed(3)}</code> while Test R&sup2; sank to <code>${pt.te_r2.toFixed(3)}</code> and Test RMSE jumped to <strong>$${pt.te_rmse.toFixed(1)}k</strong>!</p>`;
+    }
+  } else {
+    ins.className = 'card blue';
+    ins.innerHTML = `<p><strong>Why Big Data Helps (20,495 rows):</strong> Even with +${k} random columns, Train R&sup2; barely creeps up (<code>${pt.tr_r2.toFixed(4)}</code>) while Test R&sup2; ticks down (<code>${pt.te_r2.toFixed(4)}</code>). With 16,396 training rows, 60 noise columns can&rsquo;t easily fool the model!</p>`;
+  }
+
+  const c = document.getElementById('canvasOverfit');
+  const ctx = c.getContext('2d');
+  const pad = { l: 58, r: 24, t: 30, b: 44 };
+  const yMin = overfitMode === 'mini' ? 0.0 : 0.55;
+  const yMax = overfitMode === 'mini' ? 0.92 : 0.72;
+  const yTicks = overfitMode === 'mini' ? [0.0, 0.2, 0.4, 0.6, 0.8] : [0.56, 0.60, 0.64, 0.68, 0.72];
+  const { sx, sy } = drawAxes(ctx, c.width, c.height, pad, 0, 60, yMin, yMax,
+    'Number of Random Junk Columns Added (20-Run Average)', 'R² Score (Higher = Better)',
+    [0, 12, 24, 36, 48, 60], yTicks, v => '+' + v, v => v.toFixed(2));
+
+  // Baseline note at R^2 = 0 (mini mode)
+  if (overfitMode === 'mini') {
+    ctx.fillStyle = '#64748b'; ctx.font = 'bold 10.5px -apple-system, sans-serif'; ctx.textAlign = 'left';
+    ctx.fillText('R² = 0 baseline (lazy average)', pad.l + 8, sy(0) - 6);
+  }
+
+  // Draw Train line (teal) & Test line (rose)
+  const plotCurve = (field, color) => {
+    ctx.strokeStyle = color; ctx.lineWidth = 2.8;
+    ctx.beginPath();
+    arr.forEach((d, i) => {
+      const px = sx(d.k), py = sy(Math.max(yMin, Math.min(yMax, d[field])));
+      if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+    });
+    ctx.stroke();
+  };
+  plotCurve('tr_r2', '#0d9488');
+  plotCurve('te_r2', '#e11d48');
+
+  // Vertical guide at current k
+  ctx.save(); ctx.setLineDash([4, 3]); ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 1.5;
+  ctx.beginPath(); ctx.moveTo(sx(k), pad.t); ctx.lineTo(sx(k), c.height - pad.b); ctx.stroke();
+  ctx.restore();
+
+  // Current dots
+  [[pt.tr_r2, '#0d9488'], [pt.te_r2, '#e11d48']].forEach(([val, col]) => {
+    ctx.beginPath(); ctx.arc(sx(k), sy(Math.max(yMin, Math.min(yMax, val))), 7, 0, Math.PI * 2);
+    ctx.fillStyle = col; ctx.fill();
+    ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.stroke();
+  });
+
+  // Legend
+  ctx.font = 'bold 12px -apple-system, sans-serif'; ctx.textAlign = 'left';
+  ctx.fillStyle = '#0d9488'; ctx.fillText('━ Train R² (Can Lie!)', pad.l + 12, pad.t - 10);
+  ctx.fillStyle = '#e11d48'; ctx.fillText('━ Test R² (Truth Meter)', pad.l + 175, pad.t - 10);
+}
+
+// === SLIDE 13: ACTUAL VS PREDICTED INTERACTIVE ===
+let apZoom = 'normal';
+// Default: the capped Berkeley district (visible in the normal zoom)
+function findBerkeleyIdx() {
+  let best = -1;
+  DIAG_PTS.forEach((p, i) => {
+    const inBay = p[1] >= 37.2 && p[1] <= 38.1 && p[0] < -121.8 && p[2] >= 499;
+    if (inBay && (best < 0 || (p[2] - p[3]) > (DIAG_PTS[best][2] - DIAG_PTS[best][3]))) best = i;
+  });
+  return best >= 0 ? best : 0;
+}
+let selectedDiagIdx = findBerkeleyIdx();
+function setApZoom(z) {
+  apZoom = z;
+  document.getElementById('apNormalBtn').classList.toggle('active-choice', z === 'normal');
+  document.getElementById('apNormalBtn').setAttribute('aria-pressed', z === 'normal' ? 'true' : 'false');
+  document.getElementById('apWideBtn').classList.toggle('active-choice', z === 'wide');
+  document.getElementById('apWideBtn').setAttribute('aria-pressed', z === 'wide' ? 'true' : 'false');
+  drawActPredSlide();
+}
+function selectSpecialDistrict(kind) {
+  if (kind === 'resort') {
+    apZoom = 'wide';
+    setApZoom('wide');
+    selectedDiagIdx = DIAG_PTS.reduce((best, p, i) => p[3] > DIAG_PTS[best][3] ? i : best, 0);
+  } else if (kind === 'neg') {
+    apZoom = 'normal';
+    setApZoom('normal');
+    selectedDiagIdx = DIAG_PTS.reduce((best, p, i) => p[3] < DIAG_PTS[best][3] ? i : best, 0);
+  } else {
+    apZoom = 'normal';
+    setApZoom('normal');
+    selectedDiagIdx = findBerkeleyIdx();
+  }
+  drawActPredSlide();
+}
+
+let apCoordCache = [];
+function drawActPredSlide() {
+  const showCaps = document.getElementById('apCapCheck').checked;
+  const c = document.getElementById('canvasActPred');
+  const ctx = c.getContext('2d');
+  const pad = { l: 60, r: 22, t: 28, b: 44 };
+  const yMin = apZoom === 'normal' ? -120 : -150;
+  const yMax = apZoom === 'normal' ? 560 : 1200;
+  const yTicks = apZoom === 'normal' ? [-100, 0, 100, 200, 300, 400, 500] : [0, 250, 500, 750, 1000];
+  const { sx, sy } = drawAxes(ctx, c.width, c.height, pad, 0, 540, yMin, yMax,
+    'Actual Test Home Price ($k)', 'Model v2 Predicted Price ($k)',
+    [0, 100, 200, 300, 400, 500], yTicks, v => '$' + v + 'k', v => '$' + v + 'k');
+
+  // 0 dollar line
+  ctx.strokeStyle = '#cbd5e1'; ctx.lineWidth = 1.4;
+  ctx.beginPath(); ctx.moveTo(pad.l, sy(0)); ctx.lineTo(c.width - pad.r, sy(0)); ctx.stroke();
+
+  // Perfect 45-degree line
+  ctx.save(); ctx.setLineDash([6, 4]); ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.moveTo(sx(0), sy(0)); ctx.lineTo(sx(520), sy(520)); ctx.stroke();
+  ctx.restore();
+
+  if (showCaps) {
+    ctx.save(); ctx.setLineDash([4, 4]); ctx.strokeStyle = '#d97706'; ctx.lineWidth = 1.6;
+    ctx.beginPath(); ctx.moveTo(sx(500), pad.t); ctx.lineTo(sx(500), c.height - pad.b); ctx.stroke();
+    ctx.restore();
+    ctx.fillStyle = 'rgba(225, 29, 72, 0.08)';
+    ctx.fillRect(pad.l, sy(0), c.width - pad.l - pad.r, c.height - pad.b - sy(0));
+  }
+
+  apCoordCache = [];
+  DIAG_PTS.forEach((p, idx) => {
+    const px = sx(p[2]), py = sy(p[3]);
+    apCoordCache.push({ idx, px, py });
+    if (p[3] > yMax || p[3] < yMin) return;
+    let col = 'rgba(2, 132, 199, 0.58)';
+    let r = 3.8;
+    if (showCaps && p[3] < 0) { col = '#e11d48'; r = 5.4; }
+    else if (p[3] > 600) { col = '#e11d48'; r = 6.5; }
+    else if (showCaps && p[2] >= 499.9) { col = '#d97706'; r = 4.6; }
+    ctx.beginPath(); ctx.arc(px, py, r, 0, Math.PI * 2);
+    ctx.fillStyle = col; ctx.fill();
+  });
+
+  // Highlight selected district
+  const sel = DIAG_PTS[selectedDiagIdx];
+  if (sel) {
+    const px = sx(sel[2]), py = sy(Math.max(yMin, Math.min(yMax, sel[3])));
+    ctx.beginPath(); ctx.arc(px, py, 9, 0, Math.PI * 2);
+    ctx.fillStyle = '#facc15'; ctx.fill();
+    ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 2.4; ctx.stroke();
+
+    const resid = sel[2] - sel[3];
+    const verdict = Math.abs(resid) < 25 ? 'Dead-on prediction!' :
+      sel[3] > 600 ? 'Extreme 132-room Tahoe-area district (likely vacation homes) sends the plane wild!' :
+      sel[3] < 0 ? 'Impossible NEGATIVE price from straight-line extrapolation!' :
+      (sel[2] >= 499.9 && sel[4] < 2 && sel[1] > 37.8 && sel[1] < 37.95 && sel[0] > -122.32 && sel[0] < -122.18) ? 'Price hit the $500k cap, yet median income is only $' + (sel[4] * 10).toFixed(0) + 'k. Next to UC Berkeley, likely student households, so income misleads the model!' :
+      sel[2] >= 499.9 ? 'Real price hit the $500k cap, but the flat plane guessed far lower!' :
+      resid > 0 ? 'Model under-predicted this district.' : 'Model over-predicted this district.';
+    document.getElementById('apDetailCard').innerHTML =
+      `<span class="pill blue">Selected Test District</span>
+       <div style="font-size:0.86rem;font-weight:800;color:var(--ink);">Actual: $${sel[2].toFixed(1)}k &nbsp;|&nbsp; Predicted: $${sel[3].toFixed(1)}k &nbsp;|&nbsp; Miss: ${resid >= 0 ? '+' : ''}$${resid.toFixed(1)}k</div>
+       <p style="font-size:0.79rem;">MedInc: <code>$${(sel[4]*10).toFixed(0)}k</code> &bull; Rooms: <code>${sel[5]}</code> &bull; Occup: <code>${sel[6]}</code> &bull; GPS: <code>(${sel[1]}°N, ${Math.abs(sel[0])}°W)</code></p>
+       <p style="font-size:0.8rem;color:var(--teal-dark);font-weight:700;">${verdict}</p>`;
+  }
+
+  ctx.fillStyle = '#0f172a'; ctx.font = 'bold 11.5px -apple-system, sans-serif'; ctx.textAlign = 'left';
+  ctx.fillText('--- Perfect Prediction Line (Actual = Predicted)', pad.l + 10, pad.t - 9);
+}
+
+document.getElementById('canvasActPred').addEventListener('click', (e) => {
+  const c = e.currentTarget;
+  const rect = c.getBoundingClientRect();
+  const mx = (e.clientX - rect.left) * (c.width / rect.width);
+  const my = (e.clientY - rect.top) * (c.height / rect.height);
+  let best = -1, bestD = 900;
+  apCoordCache.forEach(pt => {
+    const d = (pt.px - mx) ** 2 + (pt.py - my) ** 2;
+    if (d < bestD) { bestD = d; best = pt.idx; }
+  });
+  if (best >= 0) { selectedDiagIdx = best; drawActPredSlide(); }
+});
+
+// === SLIDE 14: CALIFORNIA RESIDUAL ERROR MAP ===
+let errMapFilter = 'all';
+function setErrMapFilter(f) {
+  errMapFilter = f;
+  const map = { all: 'emAllBtn', under: 'emUnderBtn', over: 'emOverBtn' };
+  Object.entries(map).forEach(([k, id]) => {
+    const el = document.getElementById(id);
+    el.classList.toggle('active-choice', k === f);
+    el.setAttribute('aria-pressed', k === f ? 'true' : 'false');
+  });
+  drawErrorMapSlide();
+}
+
+function drawErrorMapSlide() {
+  const c = document.getElementById('canvasErrorMap');
+  const ctx = c.getContext('2d');
+  const pad = { l: 58, r: 22, t: 30, b: 44 };
+  const { sx, sy } = drawAxes(ctx, c.width, c.height, pad, -124.6, -114.0, 32.3, 42.2,
+    'Longitude (°W)', 'Latitude (°N)',
+    [-124, -122, -120, -118, -116, -114], [33, 35, 37, 39, 41], v => v + '°', v => v + '°');
+
+  DIAG_PTS.forEach(p => {
+    const resid = p[2] - p[3]; // positive = under-predicted (real price higher!)
+    const show = errMapFilter === 'all' ||
+      (errMapFilter === 'under' && resid > 100) ||
+      (errMapFilter === 'over' && resid < -100);
+    const px = sx(p[0]), py = sy(p[1]);
+    if (!show) {
+      ctx.beginPath(); ctx.arc(px, py, 2.5, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(148, 163, 184, 0.28)'; ctx.fill();
+      return;
+    }
+    let col = '#94a3b8', r = 3.5;
+    if (resid > 75) { col = '#059669'; r = resid > 150 ? 6.2 : 4.8; }
+    else if (resid < -75) { col = '#e11d48'; r = resid < -150 ? 6.2 : 4.8; }
+    else { col = '#cbd5e1'; r = 3.2; }
+    ctx.beginPath(); ctx.arc(px, py, r, 0, Math.PI * 2);
+    ctx.fillStyle = col; ctx.globalAlpha = 0.85; ctx.fill();
+    ctx.globalAlpha = 1;
+    if (Math.abs(resid) > 100) { ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 0.8; ctx.stroke(); }
+  });
+
+  CA_CITIES.forEach(ct => {
+    const px = sx(ct.lon), py = sy(ct.lat);
+    ctx.beginPath(); ctx.arc(px, py, 5, 0, Math.PI * 2);
+    ctx.fillStyle = '#0f172a'; ctx.fill();
+    ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.6; ctx.stroke();
+    ctx.fillStyle = '#0f172a'; ctx.font = 'bold 11.5px -apple-system, sans-serif';
+    ctx.textAlign = ct.name === 'SF' ? 'right' : 'left';
+    ctx.fillText(ct.name, px + (ct.name === 'SF' ? -9 : 9), py + 4);
+  });
+
+  ctx.font = 'bold 11.5px -apple-system, sans-serif'; ctx.textAlign = 'left';
+  ctx.fillStyle = '#059669'; ctx.fillText('● Green: Model Too Low', pad.l + 8, pad.t - 10);
+  ctx.fillStyle = '#e11d48'; ctx.fillText('● Red: Model Too High', pad.l + 225, pad.t - 10);
+  ctx.fillStyle = '#64748b'; ctx.fillText('● Gray: Close (±$75k)', pad.l + 430, pad.t - 10);
+}
+
+// === SLIDE 15: RAW VS STANDARDIZED WEIGHTS ===
+let weightMode = 'raw';
+function setWeightMode(m) {
+  weightMode = m;
+  document.getElementById('wtRawBtn').classList.toggle('active-choice', m === 'raw');
+  document.getElementById('wtRawBtn').setAttribute('aria-pressed', m === 'raw' ? 'true' : 'false');
+  document.getElementById('wtScaledBtn').classList.toggle('active-choice', m === 'scaled');
+  document.getElementById('wtScaledBtn').setAttribute('aria-pressed', m === 'scaled' ? 'true' : 'false');
+  drawWeightsSlide();
+}
+
+function drawWeightsSlide() {
+  const card = document.getElementById('wtExplainCard');
+  if (weightMode === 'raw') {
+    card.className = 'card amber';
+    card.innerHTML = `<span class="pill amber">Misleading Raw Units!</span>
+      <p>Raw <code>model.coef_</code> makes <strong><code>AveBedrms (+$78.3k)</code></strong> look #1 and <code>Population</code> look invisible &mdash; only because +1 bedroom is huge while +1 person is tiny!</p>`;
+  } else {
+    card.className = 'card teal';
+    card.innerHTML = `<span class="pill">Apples-to-Apples Fair Comparison!</span>
+      <p>Predictions &amp; Test R&sup2; (<code>0.576</code>) are <strong>100% identical</strong>! Now each bar shows the price shift per <strong>+1 typical jump (standard deviation)</strong>: <strong>Location (Lat/Lon) &amp; Income</strong> dominate!</p>
+      <p><strong>Careful:</strong> each weight means <em>holding all other features fixed</em>. Rooms &amp; bedrooms overlap, so <code>AveRooms</code> gets <strong>&minus;$29.4k</strong> even though it correlates <strong>+0.15</strong> with price!</p>`;
+  }
+
+  const c = document.getElementById('canvasWeights');
+  const ctx = c.getContext('2d');
+  const W = c.width, H = c.height;
+  ctx.clearRect(0, 0, W, H);
+  ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, W, H);
+
+  const items = WEIGHTS_V2.slice().sort((a, b) => Math.abs(b[weightMode]) - Math.abs(a[weightMode]));
+  const maxAbs = weightMode === 'raw' ? 115 : 130;
+  const pad = { l: 112, r: 58, t: 38, b: 36 };
+  const plotW = W - pad.l - pad.r;
+  const zeroX = pad.l + plotW * 0.5;
+  const rowH = (H - pad.t - pad.b) / items.length;
+
+  // Grid lines
+  ctx.strokeStyle = '#e2e8f0'; ctx.lineWidth = 1;
+  ctx.font = '11px -apple-system, sans-serif'; ctx.fillStyle = '#64748b';
+  [-100, -50, 0, 50, 100].forEach(v => {
+    const px = zeroX + (v / maxAbs) * (plotW / 2);
+    ctx.beginPath(); ctx.moveTo(px, pad.t); ctx.lineTo(px, H - pad.b); ctx.stroke();
+    ctx.textAlign = 'center';
+    ctx.fillText((v > 0 ? '+' : '') + '$' + v + 'k', px, H - 14);
+  });
+
+  // Zero axis
+  ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 1.8;
+  ctx.beginPath(); ctx.moveTo(zeroX, pad.t); ctx.lineTo(zeroX, H - pad.b); ctx.stroke();
+
+  items.forEach((it, i) => {
+    const val = it[weightMode];
+    const cy = pad.t + i * rowH + rowH / 2;
+    const barH = rowH * 0.58;
+    const barW = (val / maxAbs) * (plotW / 2);
+
+    ctx.fillStyle = val >= 0 ? '#0d9488' : '#e11d48';
+    ctx.fillRect(barW >= 0 ? zeroX : zeroX + barW, cy - barH / 2, Math.abs(barW), barH);
+
+    // Feature label on left
+    ctx.fillStyle = '#0f172a'; ctx.font = 'bold 12px -apple-system, sans-serif'; ctx.textAlign = 'right';
+    ctx.fillText(it.name, pad.l - 10, cy + 4);
+
+    // Value label
+    const valText = Math.abs(val) < 0.01 ? '$0.00k' : `${val >= 0 ? '+' : '−'}$${Math.abs(val).toFixed(1)}k`;
+    ctx.fillStyle = val >= 0 ? '#115e59' : '#9f1239';
+    ctx.font = 'bold 11.5px -apple-system, sans-serif';
+    if (barW >= 0) {
+      ctx.textAlign = 'left';
+      ctx.fillText(valText, zeroX + barW + 6, cy + 4);
+    } else {
+      ctx.textAlign = 'right';
+      ctx.fillText(valText, zeroX + barW - 6, cy + 4);
+    }
+  });
+
+  ctx.fillStyle = '#0f172a'; ctx.font = 'bold 13px -apple-system, sans-serif'; ctx.textAlign = 'center';
+  ctx.fillText(weightMode === 'raw'
+    ? 'Raw Weights: $k Change per +1 Raw Unit (Misleading!)'
+    : 'Standardized Weights: $k Change per +1 Typical Jump (Fair!)', W / 2, 22);
+}
+
+// === SLIDE 16: DIAGNOSE → IMPROVE BAR CHART ===
+let improveMetric = 'r2';
+function setImproveMetric(m) {
+  improveMetric = m;
+  document.getElementById('impR2Btn').classList.toggle('active-choice', m === 'r2');
+  document.getElementById('impR2Btn').setAttribute('aria-pressed', m === 'r2' ? 'true' : 'false');
+  document.getElementById('impRmseBtn').classList.toggle('active-choice', m === 'rmse');
+  document.getElementById('impRmseBtn').setAttribute('aria-pressed', m === 'rmse' ? 'true' : 'false');
+  drawImproveSlide();
+}
+
+function drawImproveSlide() {
+  const stages = [
+    { label: 'v1: 1 Feature\n(MedInc Only)', r2: 0.472, rmse: 83.6, color: '#94a3b8' },
+    { label: 'v2: All 8\nRaw Features', r2: 0.651, rmse: 67.9, color: '#0284c7' },
+    { label: 'v3: + 4 Smart\nFeatures', r2: 0.683, rmse: 64.8, color: '#0d9488' }
+  ];
+  drawBarChart('canvasImprove', stages, improveMetric,
+    improveMetric === 'r2' ? 'Same 4,099 Test Districts: Test R² (Higher = Better)' : 'Same 4,099 Test Districts: RMSE in $k (Lower = Better)',
+    improveMetric === 'r2' ? 0.85 : 95);
+}
+
+function drawBarChart(canvasId, items, metric, title, yMax) {
+  const c = document.getElementById(canvasId);
+  const ctx = c.getContext('2d');
+  const W = c.width, H = c.height;
+  const pad = { l: 58, r: 24, t: 38, b: 64 };
+  ctx.clearRect(0, 0, W, H);
+  ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, W, H);
+
+  const plotW = W - pad.l - pad.r, plotH = H - pad.t - pad.b;
+  const sy = v => H - pad.b - (v / yMax) * plotH;
+
+  ctx.strokeStyle = '#e2e8f0'; ctx.lineWidth = 1;
+  ctx.font = '11.5px -apple-system, sans-serif'; ctx.fillStyle = '#64748b';
+  const ySteps = metric === 'r2' ? [0, 0.2, 0.4, 0.6, 0.8] : [0, 20, 40, 60, 80];
+  ySteps.forEach(v => {
+    if (v > yMax) return;
+    const py = sy(v);
+    ctx.beginPath(); ctx.moveTo(pad.l, py); ctx.lineTo(W - pad.r, py); ctx.stroke();
+    ctx.textAlign = 'right';
+    ctx.fillText(metric === 'r2' ? v.toFixed(1) : '$' + v + 'k', pad.l - 8, py + 4);
+  });
+
+  ctx.strokeStyle = '#334155'; ctx.lineWidth = 1.6;
+  ctx.beginPath(); ctx.moveTo(pad.l, pad.t); ctx.lineTo(pad.l, H - pad.b); ctx.lineTo(W - pad.r, H - pad.b); ctx.stroke();
+
+  const slotW = plotW / items.length;
+  const barW = slotW * 0.56;
+  items.forEach((it, i) => {
+    const val = it[metric];
+    const bx = pad.l + i * slotW + (slotW - barW) / 2;
+    const by = sy(val);
+    const bh = H - pad.b - by;
+
+    ctx.fillStyle = it.color;
+    ctx.beginPath();
+    ctx.roundRect(bx, by, barW, bh, [8, 8, 0, 0]);
+    ctx.fill();
+
+    ctx.fillStyle = '#0f172a'; ctx.font = 'bold 13.5px -apple-system, sans-serif'; ctx.textAlign = 'center';
+    ctx.fillText(metric === 'r2' ? val.toFixed(3) : '±$' + val.toFixed(1) + 'k', bx + barW / 2, by - 8);
+
+    ctx.font = 'bold 11.5px -apple-system, sans-serif'; ctx.fillStyle = '#334155';
+    it.label.split('\n').forEach((ln, li) => {
+      ctx.fillText(ln, bx + barW / 2, H - pad.b + 19 + li * 15);
+    });
+  });
+
+  ctx.fillStyle = '#0f172a'; ctx.font = 'bold 13.5px -apple-system, sans-serif'; ctx.textAlign = 'center';
+  ctx.fillText(title, pad.l + plotW / 2, 22);
+}
+
+// === SLIDE 17: LIVE CALIFORNIA ESTIMATOR & BALANCE-POINT RECEIPT ===
+let activeCityIdx = 0;
+(function initCityButtons() {
+  const row = document.getElementById('cityPresetRow');
+  V3_EST.presets.forEach((cp, idx) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'btn btn-outline' + (idx === 0 ? ' active-choice' : '');
+    b.style.fontSize = '0.73rem';
+    b.style.padding = '4px 8px';
+    b.textContent = cp.name.replace(' (Inland)', '');
+    b.onclick = () => selectCityPreset(idx);
+    row.appendChild(b);
+  });
+})();
+
+function selectCityPreset(idx) {
+  activeCityIdx = idx;
+  const cp = V3_EST.presets[idx];
+  document.getElementById('estInc').value = cp.inc;
+  document.getElementById('estRooms').value = cp.rooms;
+  document.getElementById('estOccup').value = cp.occup;
+  document.getElementById('estAge').value = cp.age;
+  Array.from(document.getElementById('cityPresetRow').children).forEach((b, i) => {
+    b.classList.toggle('active-choice', i === idx);
+    b.setAttribute('aria-pressed', i === idx ? 'true' : 'false');
+  });
+  drawEstimatorSlide();
+}
+
+function drawEstimatorSlide() {
+  const cp = V3_EST.presets[activeCityIdx];
+  const inc = parseFloat(document.getElementById('estInc').value);
+  const rooms = parseFloat(document.getElementById('estRooms').value);
+  const occup = parseFloat(document.getElementById('estOccup').value);
+  const age = parseFloat(document.getElementById('estAge').value);
+
+  document.getElementById('estIncVal').textContent = `$${(inc * 10).toFixed(0)}k`;
+  document.getElementById('estRoomsVal').textContent = rooms.toFixed(1);
+  document.getElementById('estOccupVal').textContent = occup.toFixed(1);
+  document.getElementById('estAgeVal').textContent = `${age} yrs`;
+
+  // Compute exact Clean v3 features
+  const bedrms = rooms * cp.bpr;
+  const bpr = bedrms / rooms;
+  const rpp = rooms / occup;
+  const dMi = (la, lo, cla, clo) => Math.hypot((la - cla) * 69.0, (lo - clo) * 55.0);
+  const distHub = Math.min(dMi(cp.lat, cp.lon, 37.77, -122.42), dMi(cp.lat, cp.lon, 34.05, -118.24), dMi(cp.lat, cp.lon, 32.72, -117.16));
+  const hubScore = Math.exp(-distHub / 50.0);
+
+  const vals = {
+    MedInc: inc, HouseAge: age, AveRooms: rooms, AveBedrms: bedrms,
+    Population: cp.pop, AveOccup: occup, Latitude: cp.lat, Longitude: cp.lon,
+    BedroomsPerRoom: bpr, RoomsPerPerson: rpp, DistToHubMi: distHub, CoastalHubScore: hubScore
+  };
+  const m = V3_EST.means, w = V3_EST.coefs;
+  const delta = k => w[k] * (vals[k] - m[k]);
+
+  const cBase = V3_EST.y_mean;
+  const cInc = delta('MedInc');
+  const cGeo = delta('Latitude') + delta('Longitude') + delta('DistToHubMi') + delta('CoastalHubScore');
+  const cHome = delta('AveRooms') + delta('AveBedrms') + delta('BedroomsPerRoom') + delta('RoomsPerPerson');
+  const cAge = delta('HouseAge') + delta('Population') + delta('AveOccup');
+  const rawTotal = cBase + cInc + cGeo + cHome + cAge;
+  const floored = rawTotal < 15;
+  const total = Math.max(15, rawTotal);
+
+  document.getElementById('estPredBox').innerHTML =
+    `${cp.name}: <strong>$${total.toFixed(1)}k</strong> <span style="font-size:0.78rem;color:#cbd5e1;">(1990 prices)</span>`;
+
+  const fmt = v => (v >= 0 ? '+$' : '−$') + Math.abs(v).toFixed(1) + 'k';
+  document.getElementById('estReceiptList').innerHTML = `
+    <div class="receipt-row base"><span>CA Average Balance Point</span><span>$${cBase.toFixed(1)}k</span></div>
+    <div class="receipt-row ${cInc >= 0 ? 'pos' : 'neg'}"><span>Income Effect ($${(inc*10).toFixed(0)}k)</span><span>${fmt(cInc)}</span></div>
+    <div class="receipt-row ${cGeo >= 0 ? 'pos' : 'neg'}"><span>Location &amp; Coastal Hub (${Math.round(distHub)} mi)</span><span>${fmt(cGeo)}</span></div>
+    <div class="receipt-row ${cHome >= 0 ? 'pos' : 'neg'}"><span>Home Size &amp; Space (${rpp.toFixed(1)} rm/person)</span><span>${fmt(cHome)}</span></div>
+    <div class="receipt-row ${cAge >= 0 ? 'pos' : 'neg'}"><span>House Age &amp; Household Size</span><span>${fmt(cAge)}</span></div>
+    ${floored ? `<div class="receipt-row base"><span>Floor (dataset minimum is $15k)</span><span>${fmt(total - rawTotal)}</span></div>` : ''}
+  `;
+
+  // Draw Waterfall Receipt Chart on Canvas
+  const c = document.getElementById('canvasReceipt');
+  const ctx = c.getContext('2d');
+  const W = c.width, H = c.height;
+  ctx.clearRect(0, 0, W, H);
+  ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, W, H);
+
+  const pad = { l: 56, r: 22, t: 36, b: 56 };
+  const plotW = W - pad.l - pad.r, plotH = H - pad.t - pad.b;
+  const maxY = Math.max(520, Math.ceil((total + 40) / 100) * 100);
+  const sy = v => H - pad.b - (Math.max(0, v) / maxY) * plotH;
+
+  ctx.strokeStyle = '#e2e8f0'; ctx.lineWidth = 1;
+  ctx.font = '11px -apple-system, sans-serif'; ctx.fillStyle = '#64748b';
+  for (let y = 0; y <= maxY; y += 100) {
+    const py = sy(y);
+    ctx.beginPath(); ctx.moveTo(pad.l, py); ctx.lineTo(W - pad.r, py); ctx.stroke();
+    ctx.textAlign = 'right'; ctx.fillText('$' + y + 'k', pad.l - 7, py + 4);
+  }
+  ctx.strokeStyle = '#334155'; ctx.lineWidth = 1.6;
+  ctx.beginPath(); ctx.moveTo(pad.l, pad.t); ctx.lineTo(pad.l, H - pad.b); ctx.lineTo(W - pad.r, H - pad.b); ctx.stroke();
+
+  const steps = [
+    { lbl: 'CA Avg\nBase', start: 0, end: cBase, col: '#64748b' },
+    { lbl: 'Income\nEffect', start: cBase, end: cBase + cInc, col: cInc >= 0 ? '#0d9488' : '#e11d48' },
+    { lbl: 'Location\n& Coast', start: cBase + cInc, end: cBase + cInc + cGeo, col: cGeo >= 0 ? '#0d9488' : '#e11d48' },
+    { lbl: 'Home\nSpace', start: cBase + cInc + cGeo, end: cBase + cInc + cGeo + cHome, col: cHome >= 0 ? '#0d9488' : '#e11d48' },
+    { lbl: 'Age &\nOccup', start: cBase + cInc + cGeo + cHome, end: rawTotal, col: cAge >= 0 ? '#0d9488' : '#e11d48' },
+    { lbl: 'Predicted\nPrice', start: 0, end: total, col: '#0f172a' }
+  ];
+  const slotW = plotW / steps.length;
+  const barW = slotW * 0.58;
+
+  steps.forEach((st, i) => {
+    const bx = pad.l + i * slotW + (slotW - barW) / 2;
+    const yTop = sy(Math.max(st.start, st.end));
+    const yBot = sy(Math.min(st.start, st.end));
+    const bh = Math.max(3, yBot - yTop);
+    ctx.fillStyle = st.col;
+    ctx.beginPath(); ctx.roundRect(bx, yTop, barW, bh, 5); ctx.fill();
+
+    // Connector line to next bar
+    if (i < steps.length - 2) {
+      ctx.save(); ctx.setLineDash([3, 3]); ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 1.2;
+      ctx.beginPath(); ctx.moveTo(bx + barW, sy(st.end)); ctx.lineTo(bx + slotW, sy(st.end)); ctx.stroke();
+      ctx.restore();
+    }
+
+    const diff = i === 0 || i === steps.length - 1 ? '$' + st.end.toFixed(0) + 'k' : fmt(st.end - st.start);
+    ctx.fillStyle = '#0f172a'; ctx.font = 'bold 11.5px -apple-system, sans-serif'; ctx.textAlign = 'center';
+    ctx.fillText(diff, bx + barW / 2, yTop - 6);
+
+    ctx.fillStyle = '#334155'; ctx.font = 'bold 11px -apple-system, sans-serif';
+    st.lbl.split('\n').forEach((ln, li) => ctx.fillText(ln, bx + barW / 2, H - pad.b + 17 + li * 14));
+  });
+
+  ctx.fillStyle = '#0f172a'; ctx.font = 'bold 13px -apple-system, sans-serif'; ctx.textAlign = 'center';
+  ctx.fillText('Waterfall Price Breakdown (Green = Adds Value, Red = Lowers Value)', pad.l + plotW / 2, 20);
+}
+
+// === SLIDE 19: LINEAR CEILING VS RANDOM FOREST SNEAK PEEK ===
+let bridgeMetric = 'r2';
+function setBridgeMetric(m) {
+  bridgeMetric = m;
+  document.getElementById('brR2Btn').classList.toggle('active-choice', m === 'r2');
+  document.getElementById('brR2Btn').setAttribute('aria-pressed', m === 'r2' ? 'true' : 'false');
+  document.getElementById('brRmseBtn').classList.toggle('active-choice', m === 'rmse');
+  document.getElementById('brRmseBtn').setAttribute('aria-pressed', m === 'rmse' ? 'true' : 'false');
+  drawBridgeSlide();
+}
+
+function drawBridgeSlide() {
+  const items = [
+    { label: 'v1: 1-Feat\nLinear Line', r2: 0.472, rmse: 83.6, color: '#94a3b8' },
+    { label: 'v2: 8-Feat\nLinear Plane', r2: 0.651, rmse: 67.9, color: '#0284c7' },
+    { label: 'v3: Engineered\nLinear Plane', r2: 0.683, rmse: 64.8, color: '#0d9488' },
+    { label: 'Class 11:\nRandom Forest!', r2: 0.833, rmse: 47.1, color: '#059669' }
+  ];
+  drawBarChart('canvasBridge', items, bridgeMetric,
+    bridgeMetric === 'r2' ? 'Leaderboard on the Same 4,099 Test Districts (R²)' : 'Test Error on the Same 4,099 Districts (RMSE in $k)',
+    bridgeMetric === 'r2' ? 0.95 : 95);
+}
+
+// Initialize
+goTo(0);
+</script>
+</body>
+</html>

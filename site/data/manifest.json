@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "synced_at": "2026-12-20T21:27:38Z",
+  "synced_at": "2026-12-27T00:58:12Z",
   "site": {
     "title": "Chat-GP-Teen · AI/ML Class",
     "tagline": "Hands-on AI & Machine Learning",
@@ -8,9 +8,9 @@
     "colab_links_enabled": true
   },
   "stats": {
-    "lessons": 9,
-    "decks": 9,
-    "notebooks": 9
+    "lessons": 10,
+    "decks": 10,
+    "notebooks": 11
   },
   "lessons": [
     {
@@ -197,6 +197,18 @@
           "github_url": null,
           "modified_time": "2026-10-18T22:55:18.289Z",
           "size": 18031
+        },
+        {
+          "id": "week-5-algorithmic-puzzles",
+          "title": "Week 5 Lab: Algorithmic Puzzles & Recursive Backtracking",
+          "summary": "Solve classic recursive puzzles including Towers of Hanoi and depth-first maze backtracking.",
+          "filename": "week_5_algorithmic_puzzles.ipynb",
+          "preview_url": null,
+          "download_url": null,
+          "colab_url": "https://colab.research.google.com/drive/1Fe14k36PF3YDKaPyc-kOws6rkUYB3PJH",
+          "github_url": null,
+          "modified_time": "2026-10-11T19:44:42.597Z",
+          "size": 14000
         }
       ]
     },
@@ -305,6 +317,39 @@
           "github_url": null,
           "modified_time": "2026-12-20T21:25:44.648Z",
           "size": 45420
+        }
+      ]
+    },
+    {
+      "id": "10",
+      "number": 10,
+      "title": "Real-World Linear Regression: Predicting California House Prices",
+      "description": "Apply Linear Regression to 20,640 real California neighborhoods with pandas, Train/Test Splits, California residual error maps, StandardScaler, and feature engineering.",
+      "date": null,
+      "decks": [
+        {
+          "id": "week-10-california-housing-regression-8th-grade-v1",
+          "title": "Real-World Linear Regression: Predicting California House Prices",
+          "summary": "Extend Linear Regression to 20,640 real California neighborhoods using pandas, Train/Test Splits, residual error maps, StandardScaler, and feature engineering.",
+          "filename": "week 10 california_housing_regression_8th_grade-v1.html",
+          "url": "/content/decks/week%2010%20california_housing_regression_8th_grade-v1.html",
+          "multi_file": false,
+          "modified_time": "2026-12-27T00:54:40.419Z",
+          "size": 148079
+        }
+      ],
+      "notebooks": [
+        {
+          "id": "week-10-california-housing-regression-8th-grade-v1",
+          "title": "Week 10 Lab: Real-World California Housing Regression",
+          "summary": "Hands-on Colab lab pairing with the 20-slide deck: interactive California maps, overfitting lab, StandardScaler, Balance-Point estimator, and 3 guided coding challenges.",
+          "filename": "week 10 california_housing_regression_8th_grade-v1.ipynb",
+          "preview_url": null,
+          "download_url": null,
+          "colab_url": "https://colab.research.google.com/drive/1hntokIgh0I-ovLTx7Iuusf8___SnvqAC",
+          "github_url": null,
+          "modified_time": "2026-12-27T00:54:42.685Z",
+          "size": 59021
         }
       ]
     }

@@ -367,7 +367,7 @@ class GdriveCliSource(ContentSource):
         raise RuntimeError(f"gdrive {' '.join(args)} failed after retries")
 
     def _list_folder_children(self, folder_id: str) -> List[dict]:
-        proc = self._run_gdrive(["readonly", "ls", folder_id, "--json"])
+        proc = self._run_gdrive(["readonly", "ls", folder_id, "--max", "0", "--json"])
         raw = json.loads(proc.stdout or "[]")
         items = raw if isinstance(raw, list) else []
         items.sort(key=lambda entry: str(entry.get("name", "")).lower())

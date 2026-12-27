@@ -1,0 +1,2357 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Master pandas core concepts and real machine learning workflows by exploring, cleaning, transforming, and modeling the 20,640-neighborhood California Housing dataset interactively.">
+<title>Class 10 Companion: pandas for Machine Learning — California Housing Playground</title>
+<style>
+  :root {
+    --bg: #f8fafc;
+    --surface: #ffffff;
+    --ink: #0f172a;
+    --muted: #475569;
+    --subtle: #64748b;
+    --border: #e2e8f0;
+    --teal: #0d9488;
+    --teal-soft: #ccfbf1;
+    --teal-dark: #115e59;
+    --blue: #0284c7;
+    --blue-soft: #e0f2fe;
+    --indigo: #4f46e5;
+    --indigo-soft: #eef2ff;
+    --amber: #d97706;
+    --amber-soft: #fef3c7;
+    --rose: #e11d48;
+    --rose-soft: #ffe4e6;
+    --green: #059669;
+    --green-soft: #dcfce7;
+    --code-bg: #0f172a;
+    --shadow: 0 12px 32px rgba(15, 23, 42, 0.08);
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    height: 100%;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    background: #e2e8f0;
+    color: var(--ink);
+    overflow: hidden;
+  }
+  :where(button, input, select, a, [tabindex="0"]):focus-visible {
+    outline: 3px solid var(--teal);
+    outline-offset: 2px;
+  }
+  .visually-hidden:where(:not(:focus-within, :active)) {
+    position: absolute !important;
+    clip-path: inset(50%) !important;
+    overflow: hidden !important;
+    width: 1px !important;
+    height: 1px !important;
+    margin: -1px !important;
+    padding: 0 !important;
+    border: 0 !important;
+    white-space: nowrap !important;
+  }
+
+  .app { display: flex; flex-direction: column; height: 100dvh; width: 100%; }
+  .progress-track { height: 4px; background: #cbd5e1; width: 100%; flex-shrink: 0; }
+  .progress-fill { height: 100%; background: linear-gradient(90deg, var(--teal), var(--indigo)); width: 5%; transition: width 0.28s ease; }
+  .stage { flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; padding: 12px 18px; overflow: hidden; }
+  .deck {
+    width: 100%; max-width: 1180px; height: 100%; max-height: 710px;
+    background: var(--surface); border-radius: 18px; box-shadow: var(--shadow);
+    border: 1px solid #cbd5e1; position: relative; overflow: hidden;
+  }
+  .slide {
+    position: absolute; inset: 0; padding: 24px 38px 20px;
+    display: none; flex-direction: column; overflow-y: auto;
+    animation: fadeIn 0.2s ease;
+  }
+  .slide.active { display: flex; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+  @media (prefers-reduced-motion: reduce) {
+    .slide { animation: none; }
+    .progress-fill, .btn, .nav-dot, .q-opt { transition: none; }
+  }
+
+  .slide-hero {
+    background: linear-gradient(135deg, #0f172a 0%, #1e293b 48%, #0f766e 100%);
+    color: #fff; justify-content: center;
+  }
+  .slide-end {
+    background: linear-gradient(135deg, #0f172a 0%, #312e81 55%, #0d9488 100%);
+    color: #fff; justify-content: center;
+  }
+
+  .kicker {
+    font-size: 0.74rem; font-weight: 800; letter-spacing: 0.1em;
+    text-transform: uppercase; color: var(--teal); margin-bottom: 5px;
+  }
+  .slide-hero .kicker, .slide-end .kicker { color: #5eead4; }
+  h1, .end-title { font-size: clamp(1.9rem, 3.3vw, 2.8rem); font-weight: 850; line-height: 1.12; letter-spacing: -0.02em; margin-bottom: 12px; }
+  h2 { font-size: clamp(1.32rem, 2.15vw, 1.86rem); font-weight: 800; line-height: 1.18; letter-spacing: -0.015em; margin-bottom: 10px; color: var(--ink); }
+  .slide-hero h2, .slide-end h2 { color: #fff; }
+  .accent-mint { color: #5eead4; }
+  .accent-sky { color: #7dd3fc; }
+  .accent-gold { color: #fde68a; }
+  .subtitle { font-size: clamp(0.95rem, 1.38vw, 1.13rem); color: #cbd5e1; max-width: 820px; line-height: 1.5; margin-bottom: 18px; }
+  .lead { font-size: 0.89rem; color: var(--muted); margin-top: -5px; margin-bottom: 11px; line-height: 1.44; }
+
+  code {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.87em;
+    background: #f1f5f9;
+    padding: 1px 5px;
+    border-radius: 4px;
+    color: #0f172a;
+  }
+  .slide-hero code, .slide-end code, .eq-box.dark code, .btn-outline.active-choice code, .card.glass code {
+    background: rgba(255, 255, 255, 0.16);
+    color: #5eead4;
+  }
+
+  /* Layouts */
+  .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 15px; flex: 1; align-items: stretch; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 13px; }
+  .grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 11px; }
+  .split-45-55 { display: grid; grid-template-columns: 0.94fr 1.26fr; gap: 16px; flex: 1; align-items: start; }
+  .split-42-58 { display: grid; grid-template-columns: 0.86fr 1.34fr; gap: 16px; flex: 1; align-items: start; }
+  .split-50-50 { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; flex: 1; align-items: start; }
+  .stack { display: flex; flex-direction: column; gap: 9px; }
+  .stack-sm { display: flex; flex-direction: column; gap: 6px; }
+  .mb-12 { margin-bottom: 12px; }
+  .mb-18 { margin-bottom: 18px; }
+  .mt-4 { margin-top: 4px; }
+  .mt-8 { margin-top: 8px; }
+
+  .card {
+    background: var(--bg); border: 1.5px solid var(--border); border-radius: 13px;
+    padding: 12px 15px; display: flex; flex-direction: column; gap: 6px;
+  }
+  .card.compact { padding: 10px 13px; gap: 5px; }
+  .card.teal { background: #f0fdfa; border-color: #99f6e4; }
+  .card.blue { background: #f0f9ff; border-color: #bae6fd; }
+  .card.indigo { background: #eef2ff; border-color: #c7d2fe; }
+  .card.amber { background: #fffbeb; border-color: #fde68a; }
+  .card.rose { background: #fff1f2; border-color: #fecdd3; }
+  .card.green { background: #ecfdf5; border-color: #a7f3d0; }
+  .card.glass { background: rgba(255,255,255,0.1); border-color: rgba(255,255,255,0.22); color: #fff; }
+  .card h3 { font-size: 0.95rem; font-weight: 800; color: var(--ink); }
+  .card.glass h3 { color: #ffffff; }
+  .card.glass h3.accent-mint { color: #5eead4; }
+  .card.glass h3.accent-sky { color: #7dd3fc; }
+  .card.glass h3.accent-gold { color: #fde68a; }
+  .card p, .card li { font-size: 0.84rem; color: var(--muted); line-height: 1.42; }
+  .card.glass p, .card.glass li { color: #e2e8f0; }
+  .card ul, .card ol { padding-left: 17px; display: flex; flex-direction: column; gap: 4px; }
+
+  .pill {
+    display: inline-block; width: fit-content; font-size: 0.67rem; font-weight: 800;
+    text-transform: uppercase; letter-spacing: 0.06em; padding: 3px 9px;
+    border-radius: 999px; background: var(--teal-soft); color: var(--teal-dark);
+  }
+  .pill.blue { background: var(--blue-soft); color: #0369a1; }
+  .pill.indigo { background: var(--indigo-soft); color: #3730a3; }
+  .pill.amber { background: var(--amber-soft); color: #92400e; }
+  .pill.rose { background: var(--rose-soft); color: #9f1239; }
+  .pill.green { background: var(--green-soft); color: #065f46; }
+
+  .hero-pills { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 20px; }
+  .hero-pill {
+    background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.22);
+    color: #f1f5f9; padding: 6px 13px; border-radius: 999px; font-size: 0.81rem; font-weight: 600;
+  }
+
+  /* Code blocks */
+  pre.code {
+    background: var(--code-bg); color: #e2e8f0; border-radius: 11px;
+    padding: 10px 13px; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.75rem; line-height: 1.5; overflow-x: auto; border: 1px solid #1e293b;
+  }
+  pre.code code {
+    background: transparent; color: inherit; padding: 0; font-size: inherit;
+  }
+  .kw { color: #7dd3fc; } .fn { color: #fde047; } .num { color: #6ee7b7; }
+  .str { color: #fda4af; } .cm { color: #94a3b8; font-style: italic; }
+  .hl {
+    display: inline-block; width: calc(100% + 26px); vertical-align: top;
+    background: rgba(20, 184, 166, 0.22); margin: 0 -13px; padding: 0 13px;
+    border-left: 3px solid #2dd4bf;
+  }
+  .hl-rose {
+    display: inline-block; width: calc(100% + 26px); vertical-align: top;
+    background: rgba(225, 29, 72, 0.22); margin: 0 -13px; padding: 0 13px;
+    border-left: 3px solid #fb7185;
+  }
+
+  /* Equation / Banner box */
+  .eq-box {
+    background: #ffffff; border: 2px dashed var(--teal); border-radius: 11px;
+    padding: 8px 12px; font-size: 0.9rem; font-weight: 800; color: var(--ink);
+    text-align: center;
+  }
+  .eq-box.dark { background: #0f172a; color: #5eead4; border-style: solid; border-color: #14b8a6; }
+
+  /* Controls & Buttons */
+  .ctrl-panel {
+    background: var(--bg); border: 1.5px solid var(--border); border-radius: 12px;
+    padding: 10px 12px; display: flex; flex-direction: column; gap: 7px;
+  }
+  .ctrl-label { font-size: 0.8rem; font-weight: 800; color: var(--ink); }
+  .slider-row { display: flex; flex-direction: column; gap: 2px; }
+  .slider-head { display: flex; justify-content: space-between; font-size: 0.79rem; font-weight: 700; color: var(--ink); }
+  input[type="range"] { width: 100%; accent-color: var(--teal); cursor: pointer; min-block-size: 24px; }
+  select.ctrl-select {
+    font-family: inherit; font-size: 0.8rem; font-weight: 700; color: var(--ink);
+    background: #fff; border: 1.5px solid #cbd5e1; border-radius: 8px;
+    padding: 5px 9px; min-block-size: 32px; cursor: pointer;
+  }
+  .check-row {
+    display: flex; align-items: center; gap: 8px; font-size: 0.8rem; font-weight: 700;
+    color: var(--ink); cursor: pointer; padding: 4px 7px; border-radius: 7px;
+    background: #fff; border: 1px solid var(--border); min-block-size: 30px;
+  }
+  .check-row input[type="checkbox"] { width: 16px; height: 16px; accent-color: var(--teal); cursor: pointer; flex-shrink: 0; }
+
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    padding: 6px 11px; border-radius: 8px; font-family: inherit; font-size: 0.78rem;
+    font-weight: 700; border: 1.5px solid transparent; cursor: pointer; text-decoration: none;
+    transition: background-color 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+    min-block-size: 32px;
+  }
+  .btn-teal { background: var(--teal); color: #fff; } .btn-teal:hover:not(:disabled) { background: var(--teal-dark); }
+  .btn-blue { background: var(--blue); color: #fff; } .btn-blue:hover:not(:disabled) { background: #0369a1; }
+  .btn-indigo { background: var(--indigo); color: #fff; } .btn-indigo:hover:not(:disabled) { background: #3730a3; }
+  .btn-rose { background: var(--rose); color: #fff; } .btn-rose:hover:not(:disabled) { background: #be123c; }
+  .btn-outline { background: #fff; color: var(--ink); border-color: #cbd5e1; }
+  .btn-outline:hover:not(:disabled) { background: #f1f5f9; }
+  .btn-outline.active-choice { background: #0f172a; color: #5eead4; border-color: #0f172a; }
+  .btn-outline.active-choice:hover:not(:disabled) { background: #1e293b; color: #5eead4; }
+  .btn-hero { background: #14b8a6; color: #042f2e; font-size: 0.92rem; padding: 9px 17px; min-block-size: 40px; }
+  .btn-hero:hover { background: #2dd4bf; }
+  .btn-ghost {
+    background: rgba(255,255,255,0.1); color: #fff;
+    border-color: rgba(255,255,255,0.3); font-size: 0.88rem; padding: 9px 15px; min-block-size: 40px;
+  }
+  .btn-ghost:hover { background: rgba(255,255,255,0.2); }
+  .btn:disabled { opacity: 0.4; cursor: not-allowed; }
+  .btn-row { display: flex; flex-wrap: wrap; gap: 6px; }
+
+  canvas {
+    width: 100%; height: auto; display: block; background: #fff;
+    border: 1.5px solid var(--border); border-radius: 12px;
+  }
+
+  /* Responsive Semantic Tables */
+  .table-wrapper {
+    overflow: auto; max-inline-size: 100%;
+    border: 1.5px solid var(--border); border-radius: 10px; background: #fff;
+  }
+  .table-wrapper.scroll-sm { max-block-size: 205px; }
+  .table-wrapper.scroll-md { max-block-size: 270px; }
+  table.cmp { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 0.78rem; background: #fff; }
+  table.cmp th, table.cmp td { padding: 5px 8px; text-align: left; border-bottom: 1px solid var(--border); white-space: nowrap; }
+  table.cmp thead th {
+    position: sticky; inset-block-start: 0; z-index: 2;
+    background: #0f172a; color: #f8fafc; font-weight: 700; font-size: 0.73rem;
+  }
+  table.cmp tbody th {
+    position: sticky; inset-inline-start: 0; z-index: 1;
+    background: #f1f5f9; color: #0f172a; font-weight: 800; border-right: 1px solid #cbd5e1;
+  }
+  table.cmp tbody tr:last-child th, table.cmp tbody tr:last-child td { border-bottom: none; }
+  .win { color: var(--teal-dark); font-weight: 800; }
+  .warn-txt { color: var(--rose); font-weight: 800; }
+  .muted-txt { color: var(--subtle); }
+  .row-tint-teal td, .row-tint-teal th { background: #f0fdfa !important; }
+  .row-tint-indigo td, .row-tint-indigo th { background: #eef2ff !important; }
+  .row-tint-amber td, .row-tint-amber th { background: #fffbeb !important; }
+  .row-tint-rose td, .row-tint-rose th { background: #fff1f2 !important; }
+  .row-dim td, .row-dim th { opacity: 0.36; text-decoration: line-through; }
+
+  /* Interactive DataFrame highlight states (color + bold border/underline so never color-only) */
+  .hi-teal { background: #ccfbf1 !important; color: #0f172a !important; font-weight: 800; box-shadow: inset 0 0 0 1.5px #0d9488; }
+  .hi-indigo { background: #e0e7ff !important; color: #1e1b4b !important; font-weight: 800; box-shadow: inset 0 0 0 1.5px #4f46e5; }
+  .hi-amber { background: #fef3c7 !important; color: #78350f !important; font-weight: 800; box-shadow: inset 0 0 0 1.5px #d97706; }
+  .hi-rose { background: #ffe4e6 !important; color: #881337 !important; font-weight: 800; box-shadow: inset 0 0 0 1.5px #e11d48; }
+  .cell-nan { background: #ffe4e6; color: #9f1239; font-weight: 800; font-style: italic; }
+
+  /* KPI strip */
+  .kpi-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 9px; }
+  .kpi {
+    background: var(--bg); border: 1.5px solid var(--border); border-radius: 10px;
+    padding: 7px 9px; text-align: center;
+  }
+  .kpi .val { font-size: 1.18rem; font-weight: 850; color: var(--teal); line-height: 1.15; }
+  .kpi.rose .val { color: var(--rose); }
+  .kpi.indigo .val { color: var(--indigo); }
+  .kpi.amber .val { color: var(--amber); }
+  .kpi.blue .val { color: var(--blue); }
+  .kpi .lbl { font-size: 0.7rem; color: var(--muted); font-weight: 700; margin-top: 2px; }
+
+  /* Flow diagram strip */
+  .flow-row { display: grid; grid-template-columns: 1fr auto 1fr auto 1fr auto 1fr; gap: 8px; align-items: center; }
+  .flow-arrow { font-size: 1.25rem; font-weight: 900; color: var(--teal); text-align: center; }
+  .flow-node {
+    background: var(--bg); border: 1.5px solid var(--border); border-radius: 12px;
+    padding: 11px 12px; display: flex; flex-direction: column; gap: 4px; height: 100%;
+  }
+  .flow-node.featured { background: #f0fdfa; border-color: var(--teal); border-width: 2px; }
+  .flow-node h3 { font-size: 0.9rem; font-weight: 800; }
+  .flow-node p { font-size: 0.78rem; color: var(--muted); line-height: 1.38; }
+
+  /* Blueprint / Pitfall 6-card grid */
+  .bp-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; flex: 1; }
+  .bp-step {
+    background: var(--bg); border: 1.5px solid var(--border); border-radius: 13px;
+    padding: 12px 14px; display: flex; flex-direction: column; gap: 6px;
+  }
+  .bp-num {
+    width: 26px; height: 26px; border-radius: 8px; background: #0f172a; color: #5eead4;
+    font-weight: 850; font-size: 0.82rem; display: inline-flex; align-items: center; justify-content: center;
+  }
+  .bp-step h3 { font-size: 0.92rem; font-weight: 800; }
+  .bp-step p { font-size: 0.81rem; color: var(--muted); line-height: 1.4; }
+
+  /* Split visual bar */
+  .split-bar {
+    height: 38px; border-radius: 10px; overflow: hidden; display: flex;
+    border: 2px solid #0f172a; font-weight: 800; font-size: 0.82rem; color: #fff;
+  }
+  .split-train { width: 80%; background: linear-gradient(90deg, #0d9488, #0284c7); display: flex; align-items: center; justify-content: center; }
+  .split-test { width: 20%; background: linear-gradient(90deg, #e11d48, #be123c); display: flex; align-items: center; justify-content: center; border-left: 2px solid #fff; }
+
+  /* Quiz styles */
+  .quiz-header {
+    display: flex; align-items: center; justify-content: space-between;
+    flex-wrap: wrap; gap: 10px; margin-bottom: 10px;
+  }
+  .score-badge {
+    background: #0f172a; color: #5eead4; font-weight: 800; font-size: 0.8rem;
+    padding: 5px 12px; border-radius: 999px; display: inline-flex; align-items: center; gap: 8px;
+  }
+  .quiz-grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 13px; flex: 1; align-items: stretch; }
+  .q-card {
+    background: #fff; border: 1.5px solid var(--border); border-radius: 13px;
+    padding: 12px 14px; display: flex; flex-direction: column; gap: 7px;
+  }
+  .q-prompt { font-size: 0.86rem; font-weight: 800; color: var(--ink); line-height: 1.36; }
+  .q-opts { display: flex; flex-direction: column; gap: 5px; }
+  .q-opt {
+    text-align: left; background: var(--bg); border: 1.5px solid var(--border);
+    padding: 6px 10px; border-radius: 8px; font-family: inherit; font-size: 0.79rem;
+    color: var(--ink); cursor: pointer; display: flex; align-items: flex-start; gap: 7px;
+    transition: border-color 0.14s ease, background-color 0.14s ease; min-block-size: 32px;
+  }
+  .q-opt:hover:not(:disabled) { border-color: var(--blue); background: #f0f9ff; }
+  .q-opt.correct { background: var(--green-soft) !important; border-color: var(--green) !important; color: #065f46 !important; font-weight: 700; }
+  .q-opt.wrong { background: var(--rose-soft) !important; border-color: var(--rose) !important; color: #9f1239 !important; }
+  .q-fb { font-size: 0.77rem; line-height: 1.38; padding: 6px 9px; border-radius: 8px; display: none; }
+  .q-fb.show { display: block; }
+  .q-fb.ok { background: #ecfdf5; border: 1px solid #a7f3d0; color: #065f46; }
+  .q-fb.no { background: #fff1f2; border: 1px solid #fecdd3; color: #9f1239; }
+
+  /* Footer nav */
+  .nav-bar {
+    height: 54px; background: #0f172a; color: #e2e8f0;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 18px; flex-shrink: 0; gap: 10px;
+  }
+  .nav-title { font-size: 0.8rem; font-weight: 700; color: #cbd5e1; display: flex; align-items: center; gap: 8px; min-width: 0; }
+  .nav-slide-name { color: #5eead4; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 240px; }
+  .nav-controls { display: flex; align-items: center; gap: 7px; flex-shrink: 0; }
+  .nav-btn {
+    background: rgba(255,255,255,0.1); color: #fff; border: 1px solid rgba(255,255,255,0.2);
+    padding: 5px 11px; border-radius: 8px; font-family: inherit; font-size: 0.8rem; font-weight: 700;
+    cursor: pointer; min-block-size: 32px; min-inline-size: 32px;
+  }
+  .nav-btn:hover:not(:disabled) { background: rgba(255,255,255,0.22); }
+  .nav-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+  .slide-counter { font-size: 0.8rem; font-weight: 700; color: #94a3b8; min-width: 54px; text-align: center; }
+  .dots { display: flex; gap: 0; align-items: center; }
+  .nav-dot {
+    min-inline-size: 20px; min-block-size: 26px; background: transparent; border: none; cursor: pointer;
+    display: inline-flex; align-items: center; justify-content: center; padding: 0;
+  }
+  .nav-dot::after {
+    content: ""; width: 7px; height: 7px; border-radius: 50%; background: #475569; transition: transform 0.18s, background-color 0.18s;
+  }
+  .nav-dot.active::after { background: #2dd4bf; transform: scale(1.4); }
+  .nav-dot:hover::after { background: #94a3b8; }
+
+  @media (max-width: 920px) {
+    .slide { padding: 16px 16px; }
+    .grid-2, .grid-3, .grid-4, .split-45-55, .split-42-58, .split-50-50, .kpi-row, .bp-grid, .quiz-grid-3, .flow-row { grid-template-columns: 1fr; }
+    .flow-arrow { transform: rotate(90deg); }
+    .dots, .nav-slide-name { display: none; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="progress-track" aria-hidden="true"><div class="progress-fill" id="progressFill"></div></div>
+
+  <main class="stage">
+    <div class="deck" id="deck">
+
+      <!-- SLIDE 1: HERO TITLE -->
+      <section class="slide slide-hero active" data-title="pandas for Machine Learning">
+        <div class="kicker">CHAT-GP-TEEN &bull; CLASS 10 COMPANION &bull; PANDAS FOR ML</div>
+        <h1><code>pandas</code> for Machine Learning<br><span class="accent-mint">Play With Real California House Prices</span></h1>
+        <p class="subtitle">Before any ML model calls <code>.fit()</code>, data scientists spend most of their time exploring, filtering, cleaning, and engineering tables in <strong><code>pandas</code></strong>. Today we unpack every key <code>pandas</code> concept using our exact <strong>20,640-neighborhood California Housing dataset</strong>&mdash;with live interactive tables &amp; playgrounds!</p>
+        <div class="hero-pills">
+          <span class="hero-pill">Part 1: Series, DataFrame &amp; EDA</span>
+          <span class="hero-pill">Part 2: .loc, .iloc &amp; Boolean Masks</span>
+          <span class="hero-pill">Part 3: Missing Data &amp; Cleaning</span>
+          <span class="hero-pill">Part 4: Features, GroupBy, Merge &amp; Live Sandbox</span>
+          <span class="hero-pill">Part 5: scikit-learn Pipelines &amp; Quiz</span>
+        </div>
+        <div class="btn-row">
+          <button class="btn btn-hero" type="button" data-goto="1">Start Guided Tour &rarr;</button>
+          <button class="btn btn-ghost" type="button" data-goto="12">Jump to Live CA Playground</button>
+          <button class="btn btn-ghost" type="button" data-goto="17">Jump to 6-Question Quiz</button>
+        </div>
+      </section>
+
+      <!-- SLIDE 2: PART 1 — WHY PANDAS EXISTS IN THE ML STACK -->
+      <section class="slide" data-title="Why pandas in the ML Stack?">
+        <div class="kicker">PART 01 &bull; THE PYTHON ML DATA STACK</div>
+        <h2>Why <code>pandas</code> Is the Bridge Between Raw Data &amp; ML Models</h2>
+        <p class="lead">You already know Python lists/dicts and NumPy arrays. Here is why real-world ML projects always put <strong><code>pandas</code></strong> right in the middle:</p>
+        <div class="flow-row mb-12">
+          <div class="flow-node">
+            <span class="pill blue">1. Raw Data</span>
+            <h3>CSV / Census Files</h3>
+            <p>Mixed columns: numbers, region names, dates, missing blanks (<code>NaN</code>), and weird outliers.</p>
+          </div>
+          <div class="flow-arrow" aria-hidden="true">&rarr;</div>
+          <div class="flow-node featured">
+            <span class="pill">2. pandas (Today!)</span>
+            <h3>Labeled DataFrame</h3>
+            <p>Explore, filter, clean, join, group, and engineer named feature columns in fast C-backed code.</p>
+          </div>
+          <div class="flow-arrow" aria-hidden="true">&rarr;</div>
+          <div class="flow-node">
+            <span class="pill indigo">3. NumPy / Scaler</span>
+            <h3>Numeric Matrix <code>X</code></h3>
+            <p>Pure aligned numbers with shape <code>(n_rows, n_features)</code> and zero missing values.</p>
+          </div>
+          <div class="flow-arrow" aria-hidden="true">&rarr;</div>
+          <div class="flow-node">
+            <span class="pill green">4. scikit-learn</span>
+            <h3><code>.fit(X, y)</code></h3>
+            <p>Linear Regression, Random Forests, and Neural Nets learn patterns and predict house prices!</p>
+          </div>
+        </div>
+        <div class="table-wrapper" tabindex="0" role="region" aria-label="Comparison of Python lists, NumPy arrays, and pandas DataFrames for machine learning">
+          <table class="cmp">
+            <caption class="visually-hidden">Comparison of Python data structures for ML</caption>
+            <thead>
+              <tr>
+                <th scope="col">Tool</th>
+                <th scope="col">Column Names?</th>
+                <th scope="col">Mixed Types?</th>
+                <th scope="col">Speed (20k+ rows)</th>
+                <th scope="col">Best Role in California Housing ML</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="row">Python <code>list</code> / <code>dict</code></th>
+                <td>Dict keys only</td>
+                <td>Yes</td>
+                <td class="warn-txt">Slow (Python loops)</td>
+                <td>Small configs, city presets, single records</td>
+              </tr>
+              <tr>
+                <th scope="row">NumPy <code>ndarray</code></th>
+                <td>No (only <code>X[:, 0]</code>)</td>
+                <td>No (all 1 dtype)</td>
+                <td class="win">Blazing fast (C)</td>
+                <td>Pure math, matrix ops, fast array formulas</td>
+              </tr>
+              <tr class="row-tint-teal">
+                <th scope="row"><code>pandas</code> <code>DataFrame</code></th>
+                <td class="win">Yes (<code>df["MedInc"]</code>)</td>
+                <td class="win">Yes (float + str + bool)</td>
+                <td class="win">Fast (NumPy-backed!)</td>
+                <td class="win">Loading, EDA, cleaning, grouping, feature engineering &amp; ML handoff</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- SLIDE 3: PART 1 — ANATOMY OF SERIES, DATAFRAME & INDEX (INTERACTIVE #1) -->
+      <section class="slide" data-title="Anatomy: Series, DataFrame & Index">
+        <div class="kicker">PART 01 &bull; CORE DATA STRUCTURES</div>
+        <h2>Anatomy of a <code>DataFrame</code>, <code>Series</code> &amp; <code>Index</code></h2>
+        <p class="lead">Click any component below to light it up inside <strong>6 real California Housing districts</strong> and see its exact Python syntax &amp; shape:</p>
+        <div class="split-42-58">
+          <div class="stack">
+            <div class="ctrl-panel">
+              <span class="ctrl-label">Inspect a <code>pandas</code> Component:</span>
+              <div class="btn-row" role="group" aria-label="DataFrame anatomy highlights" id="anatBtns">
+                <button class="btn btn-outline active-choice" type="button" data-anat="df" aria-pressed="true">DataFrame (<code>df</code>)</button>
+                <button class="btn btn-outline" type="button" data-anat="series" aria-pressed="false">Series (<code>df["Price_k"]</code>)</button>
+                <button class="btn btn-outline" type="button" data-anat="index" aria-pressed="false">Index (<code>df.index</code>)</button>
+                <button class="btn btn-outline" type="button" data-anat="cols" aria-pressed="false">Columns (<code>df.columns</code>)</button>
+                <button class="btn btn-outline" type="button" data-anat="row" aria-pressed="false">Single Row (<code>.loc[103]</code>)</button>
+                <button class="btn btn-outline" type="button" data-anat="dtypes" aria-pressed="false">Types (<code>df.dtypes</code>)</button>
+              </div>
+            </div>
+            <div class="card teal" id="anatExplain" aria-live="polite"></div>
+            <div class="card indigo compact">
+              <span class="pill indigo">Superpower: Index Alignment</span>
+              <p>Every column shares the exact same row labels (<code>101&ndash;106</code>). When you compute <code>df["AveRooms"] / df["AveOccup"]</code>, <code>pandas</code> matches row <code>103</code> with row <code>103</code> automatically&mdash;even after sorting or filtering!</p>
+            </div>
+          </div>
+          <div class="stack">
+            <div class="table-wrapper" tabindex="0" role="region" aria-label="Interactive California Housing 6-row DataFrame anatomy table">
+              <table class="cmp" id="anatTable">
+                <caption class="visually-hidden">Six real California census districts with custom index labels 101 through 106</caption>
+                <thead>
+                  <tr id="anatHeadRow">
+                    <th scope="col" data-part="index">Index</th>
+                    <th scope="col" data-part="cols">Region</th>
+                    <th scope="col" data-part="cols">MedInc</th>
+                    <th scope="col" data-part="cols">AveRooms</th>
+                    <th scope="col" data-part="cols">AveOccup</th>
+                    <th scope="col" data-part="cols">HouseAge</th>
+                    <th scope="col" data-part="cols series">Price_k</th>
+                  </tr>
+                </thead>
+                <tbody id="anatBody"></tbody>
+              </table>
+            </div>
+            <pre class="code" tabindex="0" role="region" aria-label="Anatomy inspection code" id="anatCode"><code></code></pre>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 4: PART 1 — LOADING & FIRST-LOOK EDA -->
+      <section class="slide" data-title="Loading & First-Look EDA">
+        <div class="kicker">PART 01 &bull; FIRST 60 SECONDS WITH ANY DATASET</div>
+        <h2>Load California Housing &amp; Run the 5-Command Sanity Check</h2>
+        <div class="split-45-55">
+          <div class="stack">
+            <pre class="code" tabindex="0" role="region" aria-label="Loading California Housing and running five EDA commands"><code><span class="kw">import</span> pandas <span class="kw">as</span> pd
+<span class="kw">from</span> sklearn.datasets <span class="kw">import</span> fetch_california_housing
+
+<span class="cm"># Load sklearn dataset straight into a DataFrame</span>
+<span class="hl">df = <span class="fn">fetch_california_housing</span>(as_frame=<span class="kw">True</span>).frame</span>
+df[<span class="str">"Price_k"</span>] = df[<span class="str">"MedHouseVal"</span>] * <span class="num">100</span>
+
+<span class="cm"># (For your own CSV/Parquet files, use:)</span>
+<span class="cm"># df = pd.read_csv("housing.csv")</span>
+
+<span class="cm"># The Mandatory 5-Line ML First-Look Routine:</span>
+<span class="hl">df.shape            <span class="cm"># (20640, 10) rows x cols</span></span>
+<span class="hl">df.<span class="fn">head</span>(<span class="num">5</span>)          <span class="cm"># Peek at first 5 districts</span></span>
+<span class="hl">df.<span class="fn">info</span>()           <span class="cm"># Column dtypes &amp; NaN counts</span></span>
+<span class="hl">df.<span class="fn">describe</span>()       <span class="cm"># Min, median, mean, max!</span></span>
+<span class="hl">df.<span class="fn">corr</span>(numeric_only=<span class="kw">True</span>)[<span class="str">"Price_k"</span>].<span class="fn">sort_values</span>()</span></code></pre>
+            <div class="card amber compact">
+              <span class="pill amber">3 Real ML Bugs Caught in 10 Seconds</span>
+              <ul>
+                <li><strong>Outliers:</strong> <code>AveRooms max = 141.9</code> &amp; <code>AveOccup max = 1,243</code>!</li>
+                <li><strong>Target Cap:</strong> 992 districts clipped flat at <code>$500.0k</code> (4.8%).</li>
+                <li><strong>Wild Units:</strong> <code>Population</code> hits 35,682 while <code>AveBedrms</code> is ~1.1 &rarr; need scaling!</li>
+              </ul>
+            </div>
+          </div>
+          <div class="stack">
+            <div class="table-wrapper" tabindex="0" role="region" aria-label="California Housing describe summary statistics across 20,640 districts">
+              <table class="cmp">
+                <caption class="visually-hidden">Summary statistics from df.describe() on all 20,640 California Housing districts</caption>
+                <thead>
+                  <tr>
+                    <th scope="col">Column</th>
+                    <th scope="col">Min</th>
+                    <th scope="col">50% (Med)</th>
+                    <th scope="col">Max</th>
+                    <th scope="col">Corr w/ Price</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr class="row-tint-teal"><th scope="row"><code>MedInc</code></th><td>0.50</td><td>3.53</td><td>15.00</td><td class="win">+0.688</td></tr>
+                  <tr><th scope="row"><code>HouseAge</code></th><td>1.0</td><td>29.0</td><td>52.0</td><td>+0.106</td></tr>
+                  <tr class="row-tint-rose"><th scope="row"><code>AveRooms</code></th><td>0.85</td><td>5.23</td><td class="warn-txt">141.91!</td><td>+0.152</td></tr>
+                  <tr><th scope="row"><code>AveBedrms</code></th><td>0.33</td><td>1.05</td><td class="warn-txt">34.07!</td><td>&minus;0.047</td></tr>
+                  <tr><th scope="row"><code>Population</code></th><td>3</td><td>1,166</td><td>35,682</td><td>&minus;0.025</td></tr>
+                  <tr class="row-tint-rose"><th scope="row"><code>AveOccup</code></th><td>0.69</td><td>2.82</td><td class="warn-txt">1,243.3!</td><td>&minus;0.024</td></tr>
+                  <tr><th scope="row"><code>Latitude</code></th><td>32.54</td><td>34.26</td><td>41.95</td><td class="warn-txt">&minus;0.144</td></tr>
+                  <tr><th scope="row"><code>Longitude</code></th><td>&minus;124.35</td><td>&minus;118.49</td><td>&minus;114.31</td><td>&minus;0.046</td></tr>
+                  <tr class="row-tint-amber"><th scope="row"><code>Price_k</code> (y)</th><td>$15.0k</td><td>$179.7k</td><td class="warn-txt">$500.0k cap</td><td><strong>Target</strong></td></tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="card blue compact">
+              <p><strong>Remember 1990 Dollars:</strong> <code>MedHouseVal</code> comes in <code>$100k</code> units from the 1990 US Census, so <code>df["Price_k"] = df["MedHouseVal"] * 100</code> makes charts &amp; errors human-readable!</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 5: PART 2 — SELECTING & SLICING: .loc[] vs .iloc[] (INTERACTIVE #2) -->
+      <section class="slide" data-title="Selecting: .loc[] vs .iloc[]">
+        <div class="kicker">PART 02 &bull; PRECISION INDEXING &amp; ML SHAPES</div>
+        <h2>Selecting Columns &amp; Slicing: <code>.loc[]</code> vs <code>.iloc[]</code></h2>
+        <p class="lead">Notice our row labels start at <strong><code>101</code></strong> (not <code>0</code>!). Click each expression to see the exact cells selected and its ML shape:</p>
+        <div class="split-42-58">
+          <div class="stack">
+            <div class="ctrl-panel">
+              <span class="ctrl-label">Try a Selection Expression:</span>
+              <div class="stack-sm" role="group" aria-label="Selection presets" id="sliceBtns">
+                <button class="btn btn-outline active-choice" type="button" data-slice="series" aria-pressed="true">1. <code>df["MedInc"]</code> &mdash; 1D Series (Target <code>y</code> shape)</button>
+                <button class="btn btn-outline" type="button" data-slice="df2d" aria-pressed="false">2. <code>df[["MedInc"]]</code> &mdash; 2D DataFrame (Feature <code>X</code> shape!)</button>
+                <button class="btn btn-outline" type="button" data-slice="loc" aria-pressed="false">3. <code>df.loc[101:103, ["Region","Price_k"]]</code> (Inclusive!)</button>
+                <button class="btn btn-outline" type="button" data-slice="iloc" aria-pressed="false">4. <code>df.iloc[0:3, 0:2]</code> (Positions 0, 1, 2 only!)</button>
+                <button class="btn btn-outline" type="button" data-slice="cond" aria-pressed="false">5. <code>df.loc[df["Price_k"] &gt;= 400, ["Region","MedInc","Price_k"]]</code></button>
+              </div>
+            </div>
+            <div class="card teal" id="sliceExplain" aria-live="polite"></div>
+          </div>
+          <div class="stack">
+            <div class="table-wrapper" tabindex="0" role="region" aria-label="Interactive .loc and .iloc selection table">
+              <table class="cmp" id="sliceTable">
+                <caption class="visually-hidden">California Housing sample table showing row labels 101-106 alongside 0-based integer positions</caption>
+                <thead>
+                  <tr>
+                    <th scope="col">Pos (<code>iloc</code>)</th>
+                    <th scope="col">Label (<code>loc</code>)</th>
+                    <th scope="col">Region (0)</th>
+                    <th scope="col">MedInc (1)</th>
+                    <th scope="col">AveRooms (2)</th>
+                    <th scope="col">Price_k (3)</th>
+                  </tr>
+                </thead>
+                <tbody id="sliceBody"></tbody>
+              </table>
+            </div>
+            <div class="kpi-row">
+              <div class="kpi indigo"><div class="val" id="sliceType">Series</div><div class="lbl">Returned Type</div></div>
+              <div class="kpi"><div class="val" id="sliceShape">(6,)</div><div class="lbl"><code>.shape</code></div></div>
+              <div class="kpi blue"><div class="val" id="sliceSklearn">Use for y</div><div class="lbl">scikit-learn Fit</div></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 6: PART 2 — BOOLEAN MASKS & .copy() (INTERACTIVE #3) -->
+      <section class="slide" data-title="Boolean Masks & Filtering">
+        <div class="kicker">PART 02 &bull; FILTERING REAL CALIFORNIA DATA</div>
+        <h2>Boolean Masks, Outlier Filtering &amp; Why <code>.copy()</code> Matters</h2>
+        <p class="lead">Toggle filters below on <strong>420 real California districts</strong>&mdash;watch the exact chained <code>pandas</code> mask code and matching rows update live!</p>
+        <div class="split-42-58">
+          <div class="stack">
+            <div class="ctrl-panel">
+              <span class="ctrl-label">Combine Conditions with <code>&amp;</code> (AND):</span>
+              <label class="check-row"><input type="checkbox" id="fltRooms" checked><span><code>df["AveRooms"] &lt;= 15</code> (remove Tahoe vacation outliers)</span></label>
+              <label class="check-row"><input type="checkbox" id="fltCap"><span><code>df["Price_k"] &lt; 500</code> (exclude $500k census cap)</span></label>
+              <label class="check-row"><input type="checkbox" id="fltInc"><span><code>df["MedInc"] &gt;= 5.0</code> (income &ge; $50k)</span></label>
+              <label class="check-row"><input type="checkbox" id="fltCoast"><span><code>df["Region"].isin(["Bay Area", "SoCal / LA"])</code></span></label>
+            </div>
+            <pre class="code" tabindex="0" role="region" aria-label="Generated pandas boolean mask code" id="fltCode"><code></code></pre>
+            <div class="card rose compact">
+              <span class="pill rose">Two Mandatory Mask Rules</span>
+              <p><strong>1.</strong> Always use <code>&amp;</code> (and), <code>|</code> (or), <code>~</code> (not) with <strong>parentheses</strong> around each check&mdash;Python&rsquo;s <code>and</code>/<code>or</code> crashes on a Series!<br><strong>2.</strong> End with <code>.copy()</code> so adding new columns later never triggers <code>SettingWithCopyWarning</code>.</p>
+            </div>
+          </div>
+          <div class="stack">
+            <div class="kpi-row">
+              <div class="kpi"><div class="val" id="fltCount">409 / 420</div><div class="lbl">Districts Kept</div></div>
+              <div class="kpi indigo"><div class="val" id="fltMedPrice">$181.8k</div><div class="lbl">Median Price</div></div>
+              <div class="kpi blue"><div class="val" id="fltMeanInc">$39.7k</div><div class="lbl">Mean Income</div></div>
+            </div>
+            <div class="table-wrapper scroll-md" tabindex="0" role="region" aria-label="Top matching California Housing districts from active boolean mask">
+              <table class="cmp">
+                <caption class="visually-hidden">Preview of top 7 California districts matching the selected boolean filters</caption>
+                <thead>
+                  <tr>
+                    <th scope="col">Status</th>
+                    <th scope="col">Region</th>
+                    <th scope="col">MedInc</th>
+                    <th scope="col">AveRooms</th>
+                    <th scope="col">HouseAge</th>
+                    <th scope="col">Price_k</th>
+                  </tr>
+                </thead>
+                <tbody id="fltTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 7: PART 3 — HANDLING MISSING VALUES (NaN) SAFELY (INTERACTIVE #4) -->
+      <section class="slide" data-title="Handling Missing Values (NaN)">
+        <div class="kicker">PART 03 &bull; DATA CLEANING FOR ML</div>
+        <h2>Handling Missing Values (<code>NaN</code>) Without Distorting Your Model</h2>
+        <p class="lead"><code>sklearn</code>&rsquo;s California Housing has 0 <code>NaN</code>s, but Kaggle&rsquo;s raw <code>housing.csv</code> has <strong>207 missing bedroom counts</strong>&mdash;and <code>LinearRegression().fit()</code> crashes on <code>NaN</code>! Simulate <strong>66 missing <code>AveRooms</code> values (16.1%)</strong> on our 409 residential districts:</p>
+        <div class="split-42-58">
+          <div class="stack">
+            <div class="ctrl-panel">
+              <span class="ctrl-label">Choose a Missing-Data Strategy:</span>
+              <div class="btn-row" role="group" aria-label="Missing value strategy selector" id="nanBtns">
+                <button class="btn btn-outline active-choice" type="button" data-nan="dropna" aria-pressed="true">1. <code>dropna()</code></button>
+                <button class="btn btn-outline" type="button" data-nan="zero" aria-pressed="false">2. <code>fillna(0)</code></button>
+                <button class="btn btn-outline" type="button" data-nan="median" aria-pressed="false">3. <code>fillna(median)</code></button>
+                <button class="btn btn-outline" type="button" data-nan="group" aria-pressed="false">4. Region Med + Flag</button>
+              </div>
+            </div>
+            <div class="kpi-row">
+              <div class="kpi"><div class="val" id="nanRows">343</div><div class="lbl">Rows Kept (of 409)</div></div>
+              <div class="kpi blue"><div class="val" id="nanMean">5.30</div><div class="lbl">Mean Rooms (True 5.31)</div></div>
+              <div class="kpi rose"><div class="val" id="nanStd">1.33</div><div class="lbl">Std Dev (True 1.28)</div></div>
+            </div>
+            <div class="card teal" id="nanExplain" aria-live="polite"></div>
+            <div class="card amber compact">
+              <p><strong>Leakage Guardrail:</strong> Always compute the median on <code>X_train</code> <em>only</em> (or use <code>SimpleImputer(strategy="median")</code> inside a <code>Pipeline</code>)!</p>
+            </div>
+          </div>
+          <div class="stack">
+            <canvas id="canvasNan" width="620" height="340" role="img" aria-label="Histogram comparing true AveRooms distribution against the chosen missing value imputation strategy"></canvas>
+            <pre class="code" tabindex="0" role="region" aria-label="Missing value pandas code" id="nanCode"><code></code></pre>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 8: PART 3 — CLEANING MESSY DATA: DUPLICATES, STRINGS, DATES & OUTLIERS -->
+      <section class="slide" data-title="Cleaning Messy Real-World Tables">
+        <div class="kicker">PART 03 &bull; REAL-WORLD DATA WRANGLING PLAYBOOK</div>
+        <h2>Cleaning Messy CSVs: Duplicates, Types, Strings, Dates &amp; Outliers</h2>
+        <div class="split-50-50">
+          <div class="stack">
+            <div class="card teal compact">
+              <span class="pill">1. Duplicates</span>
+              <p>Duplicate rows silently inflate test scores if one copy lands in Train and the other in Test!</p>
+              <pre class="code" tabindex="0" role="region" aria-label="Drop duplicates code"><code>df.<span class="fn">duplicated</span>().<span class="fn">sum</span>()     <span class="cm"># Count exact dupes</span>
+df = df.<span class="fn">drop_duplicates</span>().<span class="fn">reset_index</span>(drop=<span class="kw">True</span>)</code></pre>
+            </div>
+            <div class="card blue compact">
+              <span class="pill blue">2. Dirty Strings &amp; Broken Numbers</span>
+              <p>Spreadsheets often export prices as text like <code>"$452.6k"</code> or <code>"N/A"</code> (<code>object</code> dtype).</p>
+              <pre class="code" tabindex="0" role="region" aria-label="Clean string numbers code"><code>clean_str = df[<span class="str">"Price_str"</span>].str.<span class="fn">replace</span>(<span class="str">"[$,k]"</span>, <span class="str">""</span>, regex=<span class="kw">True</span>)
+df[<span class="str">"Price_k"</span>] = pd.<span class="fn">to_numeric</span>(clean_str, errors=<span class="str">"coerce"</span>)</code></pre>
+            </div>
+            <div class="card indigo compact">
+              <span class="pill indigo">3. Dates &amp; <code>.dt</code> Features</span>
+              <p>Convert text dates once, then extract numeric ML features like year, month, or day of week.</p>
+              <pre class="code" tabindex="0" role="region" aria-label="Extract datetime features code"><code>dt = pd.<span class="fn">to_datetime</span>(df[<span class="str">"listed_date"</span>])
+df[<span class="str">"list_month"</span>] = dt.dt.month
+df[<span class="str">"is_weekend"</span>] = (dt.dt.dayofweek &gt;= <span class="num">5</span>).<span class="fn">astype</span>(<span class="num">int</span>)</code></pre>
+            </div>
+          </div>
+          <div class="stack">
+            <div class="card amber compact">
+              <span class="pill amber">4. Outliers: Scope Filter vs. <code>.clip()</code></span>
+              <p>In Class 10 we removed 145 extreme non-residential tracts (<code>AveRooms &gt; 15</code>). Another option when keeping all rows is capping extreme values with <code>.clip()</code>:</p>
+              <pre class="code" tabindex="0" role="region" aria-label="Filter or clip outliers code"><code><span class="cm"># Option A: Define residential scope (Class 10)</span>
+ok = (df[<span class="str">"AveRooms"</span>] &lt;= <span class="num">15</span>) &amp; (df[<span class="str">"AveOccup"</span>] &lt;= <span class="num">10</span>)
+df_res = df.loc[ok].<span class="fn">copy</span>()
+
+<span class="cm"># Option B: Cap extreme spikes without dropping rows</span>
+df[<span class="str">"AveRooms_clip"</span>] = df[<span class="str">"AveRooms"</span>].<span class="fn">clip</span>(lower=<span class="num">1</span>, upper=<span class="num">15</span>)</code></pre>
+            </div>
+            <div class="card green compact">
+              <span class="pill green">Pro Style: Clean Method Chaining</span>
+              <p>Write repeatable cleaning pipelines with <code>.assign()</code> so running a notebook cell twice never breaks state:</p>
+              <pre class="code" tabindex="0" role="region" aria-label="Method chaining cleaning pipeline"><code>df_clean = (
+    df.<span class="fn">drop_duplicates</span>()
+      .<span class="fn">query</span>(<span class="str">"AveRooms &lt;= 15 and AveOccup &lt;= 10"</span>)
+      .<span class="fn">assign</span>(Price_k=<span class="kw">lambda</span> d: d[<span class="str">"MedHouseVal"</span>] * <span class="num">100</span>)
+      .<span class="fn">reset_index</span>(drop=<span class="kw">True</span>)
+)</code></pre>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 9: PART 4 — VECTORIZATION & FEATURE ENGINEERING -->
+      <section class="slide" data-title="Vectorization & Feature Engineering">
+        <div class="kicker">PART 04 &bull; TURNING RAW COLUMNS INTO HIGH-SIGNAL ML FEATURES</div>
+        <h2>Vectorized Column Math &amp; Feature Engineering (No Slow Loops!)</h2>
+        <p class="lead">Never loop row-by-row with <code>.iterrows()</code>! Vectorized <code>pandas</code> formulas run across all 20,640 rows in milliseconds in C&mdash;and engineered features supercharge Linear Regression:</p>
+        <div class="split-50-50">
+          <div class="stack">
+            <pre class="code" tabindex="0" role="region" aria-label="Vectorized California Housing feature engineering code"><code><span class="kw">import</span> numpy <span class="kw">as</span> np
+
+<span class="cm"># 1. Ratios: living space &amp; layout (instant across 20,640 rows!)</span>
+<span class="hl">df[<span class="str">"BedroomsPerRoom"</span>] = df[<span class="str">"AveBedrms"</span>] / df[<span class="str">"AveRooms"</span>]</span>
+<span class="hl">df[<span class="str">"RoomsPerPerson"</span>]  = df[<span class="str">"AveRooms"</span>]  / df[<span class="str">"AveOccup"</span>]</span>
+
+<span class="cm"># 2. Domain geometry: distance to nearest coastal metro</span>
+d_sf = np.<span class="fn">hypot</span>((df[<span class="str">"Latitude"</span>]-<span class="num">37.77</span>)*<span class="num">69</span>, (df[<span class="str">"Longitude"</span>]+<span class="num">122.42</span>)*<span class="num">55</span>)
+d_la = np.<span class="fn">hypot</span>((df[<span class="str">"Latitude"</span>]-<span class="num">34.05</span>)*<span class="num">69</span>, (df[<span class="str">"Longitude"</span>]+<span class="num">118.24</span>)*<span class="num">55</span>)
+d_sd = np.<span class="fn">hypot</span>((df[<span class="str">"Latitude"</span>]-<span class="num">32.72</span>)*<span class="num">69</span>, (df[<span class="str">"Longitude"</span>]+<span class="num">117.16</span>)*<span class="num">55</span>)
+<span class="hl">df[<span class="str">"DistToHubMi"</span>]     = np.<span class="fn">minimum</span>(np.<span class="fn">minimum</span>(d_sf, d_la), d_sd)</span>
+<span class="hl">df[<span class="str">"CoastalHubScore"</span>] = np.<span class="fn">exp</span>(-df[<span class="str">"DistToHubMi"</span>] / <span class="num">50.0</span>)</span>
+
+<span class="cm"># 3. Conditional flags &amp; binning</span>
+df[<span class="str">"IsCapped500k"</span>] = np.<span class="fn">where</span>(df[<span class="str">"Price_k"</span>] &gt;= <span class="num">500</span>, <span class="num">1</span>, <span class="num">0</span>)
+df[<span class="str">"AgeBucket"</span>]    = pd.<span class="fn">cut</span>(df[<span class="str">"HouseAge"</span>],
+                       bins=[<span class="num">0</span>, <span class="num">15</span>, <span class="num">35</span>, <span class="num">60</span>],
+                       labels=[<span class="str">"New"</span>, <span class="str">"Mid"</span>, <span class="str">"Older"</span>])</code></pre>
+          </div>
+          <div class="stack">
+            <canvas id="canvasFeatCorr" width="560" height="245" role="img" aria-label="Correlation boost chart showing engineered features RoomsPerPerson and DistToHubMi outperforming raw AveRooms and Latitude"></canvas>
+            <div class="grid-2" style="flex:0 0 auto;">
+              <div class="card rose compact">
+                <span class="pill rose">Slow Anti-Pattern</span>
+                <p><code>for i, r in df.iterrows():</code> runs pure Python 20,640 times (~400&ndash;800 ms).</p>
+              </div>
+              <div class="card teal compact">
+                <span class="pill">Vectorized pandas</span>
+                <p><code>df["AveRooms"] / df["AveOccup"]</code> runs in compiled C/NumPy (~0.3 ms &mdash; <strong>&gt;1,000&times; faster!</strong>).</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 10: PART 4 — GROUPBY SPLIT-APPLY-COMBINE (INTERACTIVE #5) -->
+      <section class="slide" data-title="groupby(): Split-Apply-Combine">
+        <div class="kicker">PART 04 &bull; AGGREGATING &amp; COMPARING SUBGROUPS</div>
+        <h2><code>groupby()</code>: Split&ndash;Apply&ndash;Combine on California Neighborhoods</h2>
+        <p class="lead">Explore how California house prices shift across <strong>Regions</strong>, <strong>Home Age</strong>, and <strong>Income Tiers</strong> using live <code>groupby()</code> aggregations on our 420 real districts:</p>
+        <div class="split-42-58">
+          <div class="stack">
+            <div class="ctrl-panel">
+              <span class="ctrl-label">1. Group By Column:</span>
+              <div class="btn-row" role="group" aria-label="Group by column choice" id="gbColBtns">
+                <button class="btn btn-outline active-choice" type="button" data-gbcol="Region" aria-pressed="true">Region</button>
+                <button class="btn btn-outline" type="button" data-gbcol="AgeBucket" aria-pressed="false">AgeBucket</button>
+                <button class="btn btn-outline" type="button" data-gbcol="IncomeTier" aria-pressed="false">IncomeTier</button>
+              </div>
+              <span class="ctrl-label mt-4">2. Metric to Plot:</span>
+              <div class="btn-row" role="group" aria-label="Group by metric choice" id="gbMetBtns">
+                <button class="btn btn-outline active-choice" type="button" data-gbmet="mean" aria-pressed="true">Mean Price ($k)</button>
+                <button class="btn btn-outline" type="button" data-gbmet="median" aria-pressed="false">Median Price ($k)</button>
+                <button class="btn btn-outline" type="button" data-gbmet="count" aria-pressed="false">District Count</button>
+              </div>
+            </div>
+            <pre class="code" tabindex="0" role="region" aria-label="Live groupby code snippet" id="gbCode"><code></code></pre>
+            <div class="card indigo compact">
+              <span class="pill indigo">ML Trick: <code>.agg()</code> vs <code>.transform()</code></span>
+              <p><code>.agg()</code> shrinks to 1 row per group (for EDA charts). <code>.transform("mean")</code> keeps all 20,640 rows so you can add a <em>regional feature average</em> straight to <code>X</code> (compute target stats on <code>X_train</code> only!).</p>
+            </div>
+          </div>
+          <div class="stack">
+            <canvas id="canvasGroupBy" width="600" height="235" role="img" aria-label="Interactive bar chart of California Housing prices grouped by the selected column"></canvas>
+            <div class="table-wrapper" tabindex="0" role="region" aria-label="Live groupby summary table">
+              <table class="cmp">
+                <caption class="visually-hidden">Summary statistics computed by groupby on the 420 California Housing sample districts</caption>
+                <thead>
+                  <tr>
+                    <th scope="col" id="gbKeyHead">Region</th>
+                    <th scope="col">Count</th>
+                    <th scope="col">Mean Price</th>
+                    <th scope="col">Median Price</th>
+                    <th scope="col">Mean MedInc</th>
+                  </tr>
+                </thead>
+                <tbody id="gbTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 11: PART 4 — COMBINING TABLES: MERGE & CONCAT -->
+      <section class="slide" data-title="Combining Tables: merge() & concat()">
+        <div class="kicker">PART 04 &bull; ENRICHING FEATURES FROM MULTIPLE SOURCES</div>
+        <h2>Joining External Data with <code>pd.merge()</code> &amp; <code>pd.concat()</code></h2>
+        <p class="lead">Real ML features rarely live in a single CSV. Combine your housing districts with regional metadata using <strong><code>merge()</code></strong> (SQL-style join) or stack batches using <strong><code>concat()</code></strong>:</p>
+        <div class="split-50-50">
+          <div class="stack">
+            <div class="card teal compact">
+              <span class="pill"><code>pd.merge()</code> &mdash; Enrich Columns by Shared Key</span>
+              <p>Attach a lookup table (<code>region_info</code>) onto every neighborhood using <code>how="left"</code> so you <strong>never accidentally lose</strong> training rows:</p>
+              <pre class="code" tabindex="0" role="region" aria-label="Merge housing DataFrame with region lookup table"><code><span class="cm"># Lookup table with 1 row per California region</span>
+region_info = pd.<span class="fn">DataFrame</span>({
+    <span class="str">"Region"</span>:      [<span class="str">"Bay Area"</span>, <span class="str">"SoCal / LA"</span>, <span class="str">"San Diego"</span>, <span class="str">"NorCal / Sac"</span>, <span class="str">"Inland / Other"</span>],
+    <span class="str">"IsCoastal"</span>:   [<span class="num">1</span>, <span class="num">1</span>, <span class="num">1</span>, <span class="num">0</span>, <span class="num">0</span>],
+    <span class="str">"MetroPopM"</span>:   [<span class="num">7.7</span>, <span class="num">13.2</span>, <span class="num">3.3</span>, <span class="num">2.4</span>, <span class="num">1.1</span>],
+})
+
+<span class="cm"># Left join + validate prevents duplicate-key row explosion!</span>
+<span class="hl">df_full = pd.<span class="fn">merge</span>(</span>
+<span class="hl">    df, region_info,</span>
+<span class="hl">    on=<span class="str">"Region"</span>, how=<span class="str">"left"</span>, validate=<span class="str">"many_to_one"</span></span>
+<span class="hl">)</span></code></pre>
+            </div>
+            <div class="card amber compact">
+              <span class="pill amber">Why <code>validate="many_to_one"</code> Saves Hours</span>
+              <p>If <code>region_info</code> accidentally lists <code>"Bay Area"</code> twice, a normal merge silently doubles all Bay Area rows! Adding <code>validate="many_to_one"</code> catches that bug immediately.</p>
+            </div>
+          </div>
+          <div class="stack">
+            <div class="card indigo compact">
+              <span class="pill indigo"><code>pd.concat()</code> &mdash; Stack Rows or Glue Columns</span>
+              <pre class="code" tabindex="0" role="region" aria-label="Concatenate DataFrames vertically or horizontally"><code><span class="cm"># Stack two batches of districts vertically (axis=0)</span>
+<span class="hl">all_ca = pd.<span class="fn">concat</span>([north_df, south_df], ignore_index=<span class="kw">True</span>)</span>
+
+<span class="cm"># Glue aligned feature blocks side-by-side (axis=1)</span>
+X_both = pd.<span class="fn">concat</span>([X_num, X_encoded], axis=<span class="num">1</span>)</code></pre>
+            </div>
+            <div class="table-wrapper" tabindex="0" role="region" aria-label="Comparison of join types in pd.merge">
+              <table class="cmp">
+                <caption class="visually-hidden">Comparison of pandas merge join strategies</caption>
+                <thead>
+                  <tr>
+                    <th scope="col"><code>how=</code></th>
+                    <th scope="col">Which Rows Stay?</th>
+                    <th scope="col">When to Use in ML</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr class="row-tint-teal"><th scope="row"><code>"left"</code></th><td>All rows from left <code>df</code></td><td class="win">Default for feature enrichment (keeps all labels!)</td></tr>
+                  <tr><th scope="row"><code>"inner"</code></th><td>Only keys in BOTH tables</td><td>When missing lookup info means row is out-of-scope</td></tr>
+                  <tr><th scope="row"><code>"outer"</code></th><td>Union of all keys (fills <code>NaN</code>)</td><td>Auditing mismatched IDs between two data dumps</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="card blue compact">
+              <p><strong>Sanity Check After Every Merge:</strong> Assert <code>len(df_full) == len(df)</code> right after a left join to guarantee zero accidental row duplication!</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 12: PART 4 — ENCODING CATEGORICAL TEXT FOR ML (INTERACTIVE #6) -->
+      <section class="slide" data-title="Encoding Categoricals for ML">
+        <div class="kicker">PART 04 &bull; TURNING WORDS INTO NUMBERS SAFELY</div>
+        <h2>Encoding Categorical Columns: Ordinal <code>.map()</code> vs. One-Hot</h2>
+        <p class="lead">ML models only multiply numbers&mdash;feeding <code>"Bay Area"</code> or <code>"Older"</code> directly into <code>.fit()</code> throws a <code>ValueError</code>. Switch modes to see how <code>pandas</code> encodes text features:</p>
+        <div class="split-42-58">
+          <div class="stack">
+            <div class="ctrl-panel">
+              <span class="ctrl-label">Toggle Encoding View:</span>
+              <div class="btn-row" role="group" aria-label="Categorical encoding modes" id="encBtns">
+                <button class="btn btn-outline active-choice" type="button" data-enc="raw" aria-pressed="true">1. Raw Text</button>
+                <button class="btn btn-outline" type="button" data-enc="ordinal" aria-pressed="false">2. Ordinal <code>.map()</code></button>
+                <button class="btn btn-outline" type="button" data-enc="onehot" aria-pressed="false">3. One-Hot Dummies</button>
+              </div>
+            </div>
+            <div class="card teal" id="encExplain" aria-live="polite"></div>
+            <pre class="code" tabindex="0" role="region" aria-label="Categorical encoding pandas code" id="encCode"><code></code></pre>
+          </div>
+          <div class="stack">
+            <div class="table-wrapper" tabindex="0" role="region" aria-label="Live encoded California Housing feature table">
+              <table class="cmp" id="encTable">
+                <caption class="visually-hidden">Comparison of raw text, ordinal mapping, and one-hot encoded columns on California districts</caption>
+                <thead id="encHead"></thead>
+                <tbody id="encBody"></tbody>
+              </table>
+            </div>
+            <div class="card amber compact">
+              <span class="pill amber">EDA vs. Production ML Rule</span>
+              <p><code>pd.get_dummies()</code> is awesome for quick notebooks, but what if a new test district has an unseen region like <code>"Sierra"</code>? In production pipelines, use scikit-learn&rsquo;s <strong><code>OneHotEncoder(handle_unknown="ignore")</code></strong> so columns always stay locked to Training!</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 13: PART 4 — LIVE INTERACTIVE PANDAS CALIFORNIA HOUSING SANDBOX (INTERACTIVE #7) -->
+      <section class="slide" data-title="Live pandas CA Housing Playground">
+        <div class="kicker">PART 04 &bull; HANDS-ON SANDBOX &bull; PLAY WITH REAL DATA!</div>
+        <h2>Live <code>pandas</code> Playground: Query &amp; Explore California Housing</h2>
+        <div class="split-42-58">
+          <div class="stack">
+            <div class="ctrl-panel">
+              <div class="btn-row">
+                <button class="btn btn-teal" type="button" data-quest="priciest">Quest: Priciest</button>
+                <button class="btn btn-rose" type="button" data-quest="outliers">Quest: Tahoe Outliers</button>
+                <button class="btn btn-indigo" type="button" data-quest="bargain">Quest: Coastal Value</button>
+                <button class="btn btn-outline" type="button" data-quest="reset">Reset</button>
+              </div>
+              <div class="grid-2" style="flex:0 0 auto;gap:8px;">
+                <div class="stack-sm">
+                  <label class="ctrl-label" for="pgRegion">Filter Region</label>
+                  <select class="ctrl-select" id="pgRegion">
+                    <option value="ALL">All California (420)</option>
+                    <option value="Bay Area">Bay Area</option>
+                    <option value="SoCal / LA">SoCal / LA</option>
+                    <option value="San Diego">San Diego</option>
+                    <option value="NorCal / Sac">NorCal / Sac</option>
+                    <option value="Inland / Other">Inland / Other</option>
+                  </select>
+                </div>
+                <div class="stack-sm">
+                  <label class="ctrl-label" for="pgSort"><code>sort_values()</code></label>
+                  <select class="ctrl-select" id="pgSort">
+                    <option value="price_desc">Price_k (High &rarr; Low)</option>
+                    <option value="price_asc">Price_k (Low &rarr; High)</option>
+                    <option value="rooms_desc">AveRooms (High &rarr; Low)</option>
+                    <option value="rpp_desc">RoomsPerPerson (High &rarr; Low)</option>
+                    <option value="dist_asc">DistToHubMi (Nearest)</option>
+                  </select>
+                </div>
+              </div>
+              <div class="slider-row">
+                <div class="slider-head"><label for="pgMinInc">Min <code>MedInc</code> ($10k)</label><span id="pgMinIncVal" class="win">0.5 ($5k)</span></div>
+                <input type="range" id="pgMinInc" min="0.5" max="12.0" step="0.5" value="0.5">
+              </div>
+              <div class="slider-row">
+                <div class="slider-head"><label for="pgMaxRooms">Max <code>AveRooms</code></label><span id="pgMaxRoomsVal" class="win">15 rooms</span></div>
+                <input type="range" id="pgMaxRooms" min="5" max="142" step="1" value="15">
+              </div>
+              <label class="check-row"><input type="checkbox" id="pgNoCap"><span>Exclude <code>$500k</code> Census Cap (<code>Price_k &lt; 500</code>)</span></label>
+            </div>
+            <pre class="code" tabindex="0" role="region" aria-label="Live generated pandas query code" id="pgCode"><code></code></pre>
+            <div class="kpi-row">
+              <div class="kpi"><div class="val" id="pgKpiN">409</div><div class="lbl">Rows Matched</div></div>
+              <div class="kpi indigo"><div class="val" id="pgKpiMed">$181.8k</div><div class="lbl">Median Price</div></div>
+              <div class="kpi blue"><div class="val" id="pgKpiRpp">1.93</div><div class="lbl">Mean Rm/Person</div></div>
+            </div>
+          </div>
+          <div class="stack">
+            <canvas id="canvasPlayground" width="600" height="232" role="img" aria-label="Live California Housing scatter map highlighting neighborhoods matching your pandas query"></canvas>
+            <div class="table-wrapper scroll-sm" tabindex="0" role="region" aria-label="Top matching rows from live pandas query">
+              <table class="cmp">
+                <caption class="visually-hidden">Top 6 matching California Housing rows sorted by your selected column</caption>
+                <thead>
+                  <tr>
+                    <th scope="col">Region</th>
+                    <th scope="col">MedInc</th>
+                    <th scope="col">Rooms</th>
+                    <th scope="col">Rm/Pers</th>
+                    <th scope="col">Hub Mi</th>
+                    <th scope="col">Price_k</th>
+                  </tr>
+                </thead>
+                <tbody id="pgTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 14: PART 5 — HANDOFF TO SCIKIT-LEARN: X, y, SPLIT & RESIDUAL TABLE -->
+      <section class="slide" data-title="Handoff to scikit-learn: X, y & Results">
+        <div class="kicker">PART 05 &bull; CONNECTING PANDAS TO MACHINE LEARNING</div>
+        <h2>Building <code>X</code> &amp; <code>y</code>, Splitting, and Debugging Predictions in <code>pandas</code></h2>
+        <div class="split-bar mb-12">
+          <div class="split-train">80% Training DataFrame &mdash; X_train (16,396 rows &times; 12 features)</div>
+          <div class="split-test">20% Test (4,099)</div>
+        </div>
+        <div class="split-50-50">
+          <div class="stack">
+            <pre class="code" tabindex="0" role="region" aria-label="Splitting DataFrame into X and y and fitting scikit-learn model"><code><span class="kw">from</span> sklearn.model_selection <span class="kw">import</span> train_test_split
+<span class="kw">from</span> sklearn.linear_model <span class="kw">import</span> LinearRegression
+
+<span class="cm"># 1. Separate 2D feature DataFrame X and 1D target Series y</span>
+<span class="hl">X = df_clean[ENG_COLS]       <span class="cm"># shape (20495, 12) -&gt; 2D!</span></span>
+<span class="hl">y = df_clean[<span class="str">"Price_k"</span>]      <span class="cm"># shape (20495,)    -&gt; 1D!</span></span>
+
+<span class="cm"># 2. Split BEFORE scaling or imputing!</span>
+X_train, X_test, y_train, y_test = <span class="fn">train_test_split</span>(
+    X, y, test_size=<span class="num">0.2</span>, random_state=<span class="num">42</span>
+)
+
+<span class="cm"># 3. scikit-learn accepts DataFrames directly!</span>
+model = <span class="fn">LinearRegression</span>().<span class="fn">fit</span>(X_train, y_train)
+preds = model.<span class="fn">predict</span>(X_test)</code></pre>
+          </div>
+          <div class="stack">
+            <div class="card teal compact">
+              <span class="pill">Bonus Superpower: Error Detective DataFrame!</span>
+              <p>Wrap predictions right back into <code>pandas</code> to find your model&rsquo;s biggest misses in 3 lines:</p>
+              <pre class="code" tabindex="0" role="region" aria-label="Creating an error analysis DataFrame with residuals"><code>results = X_test.<span class="fn">assign</span>(
+    Actual=y_test,
+    Pred=preds,
+    AbsErr=(y_test - preds).<span class="fn">abs</span>()
+)
+<span class="hl">results.<span class="fn">sort_values</span>(<span class="str">"AbsErr"</span>, ascending=<span class="kw">False</span>).<span class="fn">head</span>(<span class="num">5</span>)</span></code></pre>
+            </div>
+            <div class="card indigo compact">
+              <span class="pill indigo">Shape Trap Check</span>
+              <p>Training on 1 feature? Use double brackets <code>X_train[["MedInc"]]</code> (2D DataFrame), NOT <code>X_train["MedInc"]</code> (1D Series, which triggers <code>ValueError: Expected 2D array</code>)!</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 15: PART 5 — PREVENTING DATA LEAKAGE WITH PIPELINE (INTERACTIVE #8) -->
+      <section class="slide" data-title="Preventing Data Leakage & Pipelines">
+        <div class="kicker">PART 05 &bull; THE #1 REAL-WORLD ML BUG</div>
+        <h2>Preventing Data Leakage: <code>pandas</code> + <code>ColumnTransformer</code> Pipeline</h2>
+        <p class="lead">Toggle between the <strong>Leaky Shortcut</strong> (a classic beginner bug!) and the <strong>Leak-Free <code>Pipeline</code></strong> that passes raw <code>pandas</code> DataFrames straight into ML safely:</p>
+        <div class="split-42-58">
+          <div class="stack">
+            <div class="ctrl-panel">
+              <span class="ctrl-label">Compare Two ML Workflows:</span>
+              <div class="btn-row" role="group" aria-label="Compare leaky versus leak-free pipeline" id="leakBtns">
+                <button class="btn btn-outline active-choice" type="button" data-leak="wrong" aria-pressed="true">&#x2717; Leaky (Wrong!)</button>
+                <button class="btn btn-teal" type="button" data-leak="right" aria-pressed="false">&#x2713; Safe Pipeline (Right!)</button>
+              </div>
+            </div>
+            <div class="card rose" id="leakExplain" aria-live="polite"></div>
+            <div class="card blue compact">
+              <span class="pill blue">Why Teams Love <code>ColumnTransformer</code></span>
+              <p>It selects numeric vs. categorical columns <strong>by their <code>pandas</code> column names</strong>, fits imputers/scalers/encoders on <code>X_train</code> only, and applies the exact same rules to <code>X_test</code> automatically!</p>
+            </div>
+          </div>
+          <div>
+            <pre class="code" tabindex="0" role="region" aria-label="Comparison code for leaky vs safe scikit-learn pipeline" id="leakCode"><code></code></pre>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 16: PART 5 — IMPACT OF PANDAS PREP ON CA HOUSING ACCURACY (INTERACTIVE #9) -->
+      <section class="slide" data-title="Impact of pandas Prep on ML Accuracy">
+        <div class="kicker">PART 05 &bull; MEASURING THE PAYOFF ON CALIFORNIA HOUSING</div>
+        <h2>How Better <code>pandas</code> Prep Boosts Real House-Price Accuracy</h2>
+        <p class="lead">Every bar below is graded on the <strong>exact same 4,099 unseen California residential test districts</strong> from Class 10. Toggle between Test <code>R&sup2;</code> and Test RMSE:</p>
+        <div class="split-42-58">
+          <div class="stack">
+            <div class="ctrl-panel">
+              <span class="ctrl-label">Choose Evaluation Metric:</span>
+              <div class="btn-row" role="group" aria-label="Leaderboard metric switcher" id="perfBtns">
+                <button class="btn btn-outline active-choice" type="button" data-perf="r2" aria-pressed="true">Test R&sup2; (Higher = Better)</button>
+                <button class="btn btn-outline" type="button" data-perf="rmse" aria-pressed="false">Test RMSE ($k, Lower = Better)</button>
+              </div>
+            </div>
+            <div class="card teal compact">
+              <span class="pill">What Each pandas Step Unlocked</span>
+              <ul>
+                <li><strong>v1 &rarr; v2:</strong> Multi-column selection <code>df[RAW_COLS]</code> cuts error by <strong>&minus;$15.7k</strong>.</li>
+                <li><strong>v2 &rarr; v3:</strong> 4 vectorized <code>pandas</code> features (<code>RoomsPerPerson</code>, <code>DistToHubMi</code>, etc.) push Linear Regression to <strong>R&sup2; = 0.683 (&plusmn;$64.8k)</strong>!</li>
+                <li><strong>Same DataFrame &rarr; Random Forest:</strong> Swapping 1 line jumps to <strong>R&sup2; = 0.833 (&plusmn;$47.1k)</strong>!</li>
+              </ul>
+            </div>
+            <div class="card amber compact">
+              <p><strong>Key Lesson:</strong> Better data prep &amp; domain features in <code>pandas</code> often matter <em>more</em> than tweaking model hyperparameters!</p>
+            </div>
+          </div>
+          <div>
+            <canvas id="canvasPerf" width="600" height="385" role="img" aria-label="Bar chart showing California Housing test accuracy improving from single feature to multi-feature, pandas feature engineering, and Random Forest"></canvas>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 17: PART 5 — 6 CLASSIC PANDAS PITFALLS & PRO GUARDRAILS -->
+      <section class="slide" data-title="6 Classic pandas Pitfalls">
+        <div class="kicker">PART 05 &bull; SAVE HOURS OF DEBUGGING</div>
+        <h2>6 Classic <code>pandas</code> Pitfalls Every ML Student Hits (and How to Fix Them)</h2>
+        <div class="bp-grid">
+          <div class="bp-step" style="background:#fff1f2;border-color:#fecdd3;">
+            <span class="bp-num" style="background:var(--rose);color:#fff;">1</span>
+            <h3><code>SettingWithCopyWarning</code></h3>
+            <p><strong>Trap:</strong> <code>sub = df[mask]; sub["x"] = 1</code> edits a slice view ambiguously.<br><strong>Fix:</strong> Call <code>sub = df.loc[mask].copy()</code> right after filtering!</p>
+          </div>
+          <div class="bp-step" style="background:#fffbeb;border-color:#fde68a;">
+            <span class="bp-num" style="background:var(--amber);color:#fff;">2</span>
+            <h3><code>and</code> / <code>or</code> in Masks</h3>
+            <p><strong>Trap:</strong> <code>df[df.MedInc &gt; 5 and df.HouseAge &lt; 20]</code> crashes.<br><strong>Fix:</strong> Use <code>&amp;</code>, <code>|</code>, <code>~</code> and wrap every check in <code>(...)</code>.</p>
+          </div>
+          <div class="bp-step" style="background:#f0f9ff;border-color:#bae6fd;">
+            <span class="bp-num" style="background:var(--blue);color:#fff;">3</span>
+            <h3>1D Series vs 2D DataFrame</h3>
+            <p><strong>Trap:</strong> <code>model.fit(df["MedInc"], y)</code> raises a 2D shape error.<br><strong>Fix:</strong> Use double brackets <code>df[["MedInc"]]</code> for <code>X</code>!</p>
+          </div>
+          <div class="bp-step" style="background:#f0fdfa;border-color:#99f6e4;">
+            <span class="bp-num" style="background:var(--teal);color:#fff;">4</span>
+            <h3><code>inplace=True</code> Returns <code>None</code></h3>
+            <p><strong>Trap:</strong> <code>df = df.dropna(inplace=True)</code> wipes <code>df</code> to <code>None</code>!<br><strong>Fix:</strong> Drop <code>inplace=True</code>; always write <code>df = df.dropna()</code>.</p>
+          </div>
+          <div class="bp-step" style="background:#eef2ff;border-color:#c7d2fe;">
+            <span class="bp-num" style="background:var(--indigo);color:#fff;">5</span>
+            <h3>Row-by-Row <code>.iterrows()</code></h3>
+            <p><strong>Trap:</strong> Looping row-by-row over 20k+ districts crawls.<br><strong>Fix:</strong> Vectorize with column math, <code>np.where()</code>, or <code>pd.cut()</code>.</p>
+          </div>
+          <div class="bp-step" style="background:#ecfdf5;border-color:#a7f3d0;">
+            <span class="bp-num" style="background:var(--green);color:#fff;">6</span>
+            <h3>Preprocessing Before Split</h3>
+            <p><strong>Trap:</strong> Calling <code>fillna(df.median())</code> or <code>StandardScaler</code> on full <code>df</code> leaks Test data.<br><strong>Fix:</strong> Split first, then fit inside a <code>Pipeline</code>!</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 18: PART 6 — INTERACTIVE QUIZ (Q1–Q3) -->
+      <section class="slide" data-title="Mastery Quiz (Q1–Q3)">
+        <div class="quiz-header">
+          <div>
+            <div class="kicker" style="margin-bottom:2px;">PART 06 &bull; INTERACTIVE PANDAS FOR ML CHECK</div>
+            <h2 style="margin-bottom:0;">Mastery Check: Core Concepts &amp; Selection (1&ndash;3 of 6)</h2>
+          </div>
+          <div class="score-badge" aria-live="polite">
+            <span>Quiz Score:</span>
+            <span class="quizScoreDisplay" style="color:#fff;">0 / 6 (0 answered)</span>
+            <button class="btn btn-outline js-reset-quiz" style="padding:2px 9px;font-size:0.72rem;min-block-size:26px;" type="button">Reset</button>
+          </div>
+        </div>
+        <div class="quiz-grid-3" id="quizPage1"></div>
+      </section>
+
+      <!-- SLIDE 19: PART 6 — INTERACTIVE QUIZ (Q4–Q6) -->
+      <section class="slide" data-title="Mastery Quiz (Q4–Q6)">
+        <div class="quiz-header">
+          <div>
+            <div class="kicker" style="margin-bottom:2px;">PART 06 &bull; INTERACTIVE PANDAS FOR ML CHECK</div>
+            <h2 style="margin-bottom:0;">Mastery Check: Cleaning, Encoding &amp; ML Pipelines (4&ndash;6 of 6)</h2>
+          </div>
+          <div class="score-badge" aria-live="polite">
+            <span>Quiz Score:</span>
+            <span class="quizScoreDisplay" style="color:#fff;">0 / 6 (0 answered)</span>
+            <button class="btn btn-outline js-reset-quiz" style="padding:2px 9px;font-size:0.72rem;min-block-size:26px;" type="button">Reset</button>
+          </div>
+        </div>
+        <div class="quiz-grid-3" id="quizPage2"></div>
+      </section>
+
+      <!-- SLIDE 20: WRAP-UP & HANDS-ON PLAY CHALLENGES -->
+      <section class="slide slide-end" data-title="Cheat Sheet & Play Challenges">
+        <div class="kicker">SUMMARY &bull; YOUR HANDS-ON CALIFORNIA HOUSING PLAYBOOK</div>
+        <h2 class="end-title">You&rsquo;re Ready to Wrangle Real ML Data in <code>pandas</code>!</h2>
+        <p class="subtitle">Open the paired <strong>Class 10 Companion <code>pandas</code> Colab Lab</strong> (or jump back to Slide 13&rsquo;s live playground) and try these <strong>3 hands-on <code>pandas</code> play quests</strong> on the 20,640-neighborhood dataset:</p>
+        <div class="grid-3 mb-18">
+          <div class="card glass">
+            <h3 class="accent-mint">Quest 1: Coastal vs. Inland Audit</h3>
+            <p>Create a <code>Region</code> column using GPS distance, run <code>df.groupby("Region")["Price_k"].agg(["count","median","mean"])</code>, and check which region has the biggest gap between mean and median!</p>
+          </div>
+          <div class="card glass">
+            <h3 class="accent-sky">Quest 2: Hunt the $500k Cap</h3>
+            <p>Use boolean masking to filter <code>df[df["Price_k"] &gt;= 500]</code>. Use <code>.describe()</code> and <code>.sort_values("MedInc")</code> to discover neighborhoods capped at $500k even with low reported income!</p>
+          </div>
+          <div class="card glass">
+            <h3 class="accent-gold">Quest 3: Engineer &amp; Pipeline</h3>
+            <p>Invent <code>IncomePerPerson = df["MedInc"] / df["AveOccup"]</code>, check its correlation with <code>Price_k</code>, then plug it into a leak-free <code>ColumnTransformer</code> + <code>Pipeline</code> to beat &plusmn;$64.8k!</p>
+          </div>
+        </div>
+        <div class="btn-row">
+          <button class="btn btn-hero" type="button" data-goto="0">Restart Deck</button>
+          <button class="btn btn-ghost" type="button" data-goto="12">Play in CA Sandbox (Slide 13)</button>
+          <button class="btn btn-ghost" type="button" data-goto="17">Retake 6-Question Quiz</button>
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <footer class="nav-bar">
+    <div class="nav-title">
+      <span>Class 10 Companion: pandas for ML</span>
+      <span style="color:#475569;" aria-hidden="true">|</span>
+      <span class="nav-slide-name" id="navSlideName">pandas for Machine Learning</span>
+    </div>
+    <nav class="dots" id="navDots" aria-label="Slide pagination"></nav>
+    <div class="nav-controls">
+      <button class="nav-btn" id="prevBtn" type="button">&larr; Prev</button>
+      <span class="slide-counter" id="slideCounter" aria-live="polite">1 / 20</span>
+      <button class="nav-btn" id="nextBtn" type="button">Next &rarr;</button>
+      <button class="nav-btn" id="fsBtn" type="button" aria-label="Toggle fullscreen">&#x26F6;</button>
+    </div>
+  </footer>
+</div>
+
+<script>
+// === REAL VERIFIED CALIFORNIA HOUSING SAMPLE (420 districts from sklearn.datasets.fetch_california_housing) ===
+// Row tuple: [lon, lat, MedInc, AveRooms, AveOccup, HouseAge, Price_k]
+const EDA_PTS = [[-117.27,34.39,4.22,6.4,3.4,6.0,125.7],[-122.3,37.98,3.65,4.8,2.3,25.0,164.3],[-122.55,38.07,6.72,7.4,2.8,5.0,345.0],[-117.92,33.62,6.58,5.8,2.3,35.0,458.5],[-121.74,39.15,2.8,5.8,3.0,20.0,71.2],[-122.44,37.79,15.0,8.0,2.7,52.0,500.0],[-118.4,34.02,3.12,3.4,1.8,19.0,300.0],[-118.16,33.94,3.94,5.1,3.0,25.0,232.9],[-118.42,34.03,5.09,5.7,2.9,45.0,427.3],[-122.13,37.43,5.21,5.3,2.3,40.0,438.4],[-118.32,34.02,2.0,4.9,3.3,47.0,114.2],[-122.08,37.87,2.92,4.8,1.4,24.0,102.7],[-117.8,33.92,4.63,6.4,2.5,16.0,277.5],[-118.3,33.75,4.23,5.6,3.1,19.0,416.1],[-119.75,34.44,1.84,4.3,2.1,28.0,327.3],[-121.9,37.67,7.26,7.5,3.1,15.0,332.4],[-118.35,34.09,2.54,3.4,2.0,35.0,236.1],[-121.15,38.21,4.04,6.0,3.1,18.0,174.2],[-117.88,33.83,6.47,6.7,3.3,22.0,241.2],[-121.98,37.37,5.09,5.0,3.1,35.0,217.5],[-120.61,35.1,2.4,5.1,3.3,14.0,142.1],[-118.43,34.13,8.3,6.6,2.3,37.0,500.0],[-118.31,33.96,3.71,4.8,2.7,47.0,140.3],[-118.39,34.22,5.08,5.2,3.7,35.0,186.8],[-122.65,38.48,5.51,6.7,2.9,17.0,231.8],[-121.96,37.31,7.05,6.3,2.7,26.0,365.5],[-121.27,38.67,3.89,4.8,2.1,15.0,128.7],[-122.09,37.37,5.3,6.4,2.3,34.0,442.1],[-117.93,34.04,4.93,5.7,4.1,23.0,181.0],[-121.29,38.63,3.32,5.9,2.6,24.0,213.0],[-117.87,33.89,6.42,7.2,3.4,19.0,275.0],[-117.87,33.63,10.83,6.8,2.1,9.0,500.0],[-119.73,36.83,5.08,6.8,3.2,14.0,111.4],[-117.85,33.8,4.33,5.5,5.0,40.0,194.1],[-119.43,36.59,1.77,4.4,4.1,15.0,63.3],[-124.13,40.79,3.58,5.8,2.5,32.0,92.8],[-118.31,33.95,4.0,4.9,3.5,44.0,133.5],[-121.85,37.36,3.05,3.0,3.4,15.0,159.6],[-120.66,35.1,2.1,5.9,2.6,19.0,268.3],[-121.42,37.74,2.83,5.8,2.4,38.0,152.5],[-117.95,33.83,5.06,5.3,3.1,35.0,216.7],[-115.49,32.67,1.13,3.9,3.3,29.0,84.7],[-122.03,37.33,7.49,6.6,2.8,23.0,412.3],[-118.24,33.95,0.97,4.1,3.8,21.0,107.6],[-119.68,37.19,2.82,6.1,2.9,10.0,96.1],[-121.48,39.1,2.6,5.2,2.6,19.0,92.4],[-120.45,34.63,4.93,6.7,2.7,25.0,180.1],[-117.22,32.87,3.35,4.4,2.3,14.0,171.0],[-117.25,34.16,3.72,6.2,2.7,37.0,116.6],[-122.02,37.94,4.12,5.4,2.2,19.0,267.1],[-122.04,37.99,3.89,5.6,2.9,38.0,139.9],[-118.35,33.87,3.62,4.1,2.4,28.0,257.0],[-119.18,34.16,3.96,4.4,3.6,27.0,186.0],[-118.42,33.92,5.06,5.9,2.7,41.0,346.0],[-115.39,32.76,6.26,6.1,2.6,16.0,146.3],[-118.32,34.04,2.53,3.7,3.3,39.0,172.7],[-118.49,34.24,5.29,6.1,2.8,35.0,244.2],[-118.22,34.05,1.94,2.8,4.1,43.0,139.3],[-119.46,36.61,3.62,5.5,2.9,13.0,108.3],[-119.05,34.35,2.24,3.0,4.4,39.0,146.6],[-119.84,36.83,7.42,8.3,2.7,17.0,229.7],[-119.71,34.43,2.2,3.4,2.0,18.0,255.0],[-117.68,33.52,5.75,6.4,2.7,5.0,322.8],[-122.03,37.98,3.45,5.8,2.3,44.0,148.9],[-118.13,33.82,5.54,5.7,2.9,44.0,232.2],[-118.29,34.08,2.4,3.2,3.5,25.0,173.9],[-117.08,32.63,2.28,4.8,2.9,28.0,146.3],[-118.31,33.94,3.77,5.7,3.0,40.0,153.8],[-122.46,40.52,5.21,6.3,3.2,13.0,146.5],[-118.18,33.78,1.56,3.6,3.2,52.0,162.5],[-122.04,37.96,2.91,4.2,2.5,16.0,106.3],[-118.91,34.28,5.22,5.7,3.1,6.0,280.2],[-118.49,34.03,4.18,4.7,1.7,30.0,435.1],[-117.86,33.75,1.8,3.7,4.1,5.0,154.2],[-122.17,37.75,1.62,3.8,2.8,38.0,85.1],[-122.46,37.71,2.48,3.7,3.5,44.0,214.3],[-117.33,34.06,1.05,4.3,3.1,42.0,67.0],[-118.38,34.19,2.44,3.5,4.1,37.0,176.3],[-121.81,38.84,2.85,5.3,3.6,37.0,275.0],[-122.24,37.75,4.95,6.1,2.6,45.0,247.1],[-117.21,34.49,3.63,5.9,3.0,14.0,116.2],[-120.97,37.69,3.86,5.7,2.9,14.0,174.4],[-121.4,37.74,4.15,5.7,2.6,20.0,322.4],[-119.4,35.06,2.92,5.0,2.8,21.0,52.1],[-118.42,34.23,5.66,5.6,3.5,33.0,186.7],[-118.45,34.26,4.84,5.5,3.1,35.0,195.6],[-120.02,36.8,2.16,5.2,4.3,25.0,55.3],[-118.11,33.83,4.27,6.0,3.2,36.0,220.9],[-117.89,33.94,4.72,5.0,2.7,20.0,227.0],[-122.03,37.62,3.89,6.4,3.1,35.0,209.5],[-118.3,33.74,2.42,5.0,2.5,40.0,255.0],[-117.09,32.61,3.65,4.6,3.2,21.0,113.0],[-117.88,33.89,4.5,5.2,1.9,16.0,173.3],[-122.28,37.78,2.58,4.0,2.9,29.0,173.4],[-115.52,32.77,2.24,5.2,3.5,18.0,79.2],[-121.45,38.56,4.63,6.9,2.2,52.0,233.8],[-118.15,34.7,3.96,6.0,2.6,36.0,116.3],[-118.03,33.91,4.24,5.8,4.4,35.0,164.1],[-117.96,33.65,5.74,6.3,2.7,24.0,289.8],[-118.24,34.16,9.58,8.0,2.7,52.0,406.2],[-122.25,37.46,7.11,7.0,2.7,33.0,443.3],[-117.33,34.09,2.93,4.5,3.9,29.0,84.5],[-118.97,35.36,1.57,4.5,3.9,31.0,46.7],[-122.86,38.61,3.4,4.6,2.6,52.0,183.3],[-118.05,34.15,8.2,8.2,3.0,32.0,500.0],[-117.65,34.07,1.45,4.2,2.0,35.0,113.2],[-116.96,32.79,2.61,4.4,3.4,19.0,123.8],[-117.89,33.86,3.3,3.9,3.4,28.0,193.8],[-118.29,34.06,1.56,1.8,3.2,42.0,70.0],[-118.11,33.95,6.43,6.5,2.6,34.0,452.3],[-118.32,33.86,6.44,5.3,2.9,34.0,252.3],[-122.18,38.29,8.01,7.2,2.4,18.0,393.0],[-122.05,37.9,4.81,5.3,2.1,32.0,321.2],[-118.91,36.79,3.79,20.2,2.3,19.0,78.6],[-118.35,34.17,2.04,5.0,2.1,47.0,225.0],[-117.27,33.03,3.98,5.7,3.6,25.0,215.8],[-122.21,37.48,2.85,4.1,3.3,39.0,247.2],[-122.07,37.36,7.5,7.8,2.8,21.0,500.0],[-121.25,38.72,5.22,7.4,3.4,15.0,162.7],[-122.08,37.39,3.21,4.5,2.2,46.0,334.3],[-121.8,38.01,2.72,5.8,2.6,44.0,110.2],[-118.18,33.86,3.67,4.5,2.7,43.0,161.3],[-122.47,37.72,3.21,4.6,2.2,47.0,350.0],[-122.39,37.73,2.22,4.9,2.8,46.0,195.1],[-117.08,32.57,2.57,4.3,3.1,9.0,88.3],[-122.4,37.73,3.45,4.5,3.0,45.0,225.4],[-121.79,37.33,6.68,6.1,3.7,13.0,277.8],[-118.57,34.17,3.19,5.5,2.4,31.0,500.0],[-120.96,37.67,4.3,6.6,2.4,18.0,163.2],[-121.7,38.1,3.34,5.4,2.4,19.0,89.7],[-117.09,32.91,7.05,7.4,3.1,16.0,282.2],[-121.83,36.62,2.77,4.6,2.7,33.0,161.8],[-121.29,36.9,5.83,6.5,3.1,17.0,374.2],[-117.91,33.76,3.85,4.9,3.4,22.0,167.4],[-122.44,37.73,4.39,5.3,3.3,52.0,270.0],[-118.37,34.08,2.67,3.9,1.6,28.0,312.5],[-122.12,37.89,4.12,4.7,1.8,30.0,257.1],[-118.21,34.09,2.46,4.0,4.6,39.0,144.2],[-121.94,37.33,4.75,5.2,2.4,37.0,251.1],[-118.43,33.99,3.8,4.9,2.8,45.0,323.0],[-120.02,36.95,1.84,4.5,4.2,25.0,53.9],[-118.36,33.86,5.55,4.9,2.4,35.0,297.4],[-121.24,37.9,2.62,8.3,3.3,16.0,137.5],[-119.85,36.82,5.58,7.1,3.3,15.0,88.9],[-120.85,37.77,2.47,4.7,2.6,37.0,77.1],[-118.34,34.01,1.62,3.3,2.0,38.0,266.7],[-118.39,34.08,3.51,4.4,1.6,52.0,430.8],[-121.83,37.38,4.55,4.4,3.2,15.0,209.9],[-122.16,37.77,4.38,5.8,2.6,47.0,161.9],[-118.34,33.95,5.44,5.3,3.9,33.0,194.1],[-116.95,32.96,4.5,6.3,3.0,18.0,222.6],[-118.44,34.06,5.5,4.5,2.0,28.0,500.0],[-119.06,34.36,2.42,4.2,2.6,48.0,189.9],[-117.94,34.05,3.77,5.3,4.1,34.0,163.5],[-121.25,38.0,2.9,7.8,3.2,21.0,135.0],[-117.1,32.7,1.51,4.3,3.2,42.0,86.3],[-122.74,38.44,2.66,5.2,3.0,23.0,147.9],[-118.58,34.21,4.03,5.1,3.0,13.0,299.3],[-121.96,38.33,4.98,6.6,3.0,3.0,158.3],[-118.35,34.02,1.51,3.8,2.6,34.0,118.8],[-121.67,40.87,2.91,5.5,2.7,31.0,77.8],[-117.44,33.96,12.54,6.9,2.8,29.0,112.5],[-117.19,34.1,4.01,6.1,3.3,5.0,97.7],[-122.05,37.87,6.72,7.1,2.6,30.0,397.5],[-119.79,36.78,2.03,4.7,2.8,38.0,58.8],[-118.42,33.96,5.62,6.1,2.4,44.0,365.9],[-116.93,32.87,3.6,6.2,2.6,17.0,211.9],[-117.12,32.76,2.43,4.0,2.2,33.0,139.0],[-121.81,37.35,4.47,5.4,4.6,28.0,172.6],[-121.46,38.56,3.33,4.9,1.9,52.0,122.8],[-118.26,34.08,1.79,2.7,3.2,50.0,166.7],[-117.1,32.68,2.49,4.4,3.4,45.0,99.6],[-118.47,34.3,3.67,4.4,4.1,16.0,192.2],[-118.87,34.18,3.47,4.3,2.4,21.0,212.8],[-117.17,32.75,3.65,4.9,2.1,38.0,249.0],[-121.77,36.93,3.02,4.2,4.0,24.0,184.3],[-122.49,37.74,3.46,5.2,2.7,52.0,321.3],[-117.23,33.38,2.84,5.1,2.6,18.0,173.2],[-121.75,37.69,3.72,5.1,2.7,26.0,183.8],[-117.08,32.82,7.13,7.8,3.4,16.0,278.6],[-118.4,34.11,15.0,8.0,2.2,32.0,500.0],[-121.0,37.65,0.68,2.4,1.0,17.0,187.5],[-124.16,40.79,1.78,4.5,2.1,52.0,76.9],[-117.92,34.13,2.86,4.8,4.2,42.0,132.6],[-122.08,37.69,2.85,5.5,2.6,43.0,181.0],[-121.46,38.57,3.15,5.4,2.0,52.0,158.9],[-117.98,33.81,2.58,4.6,3.0,28.0,181.8],[-122.42,37.76,2.54,3.7,2.3,52.0,250.0],[-118.05,34.16,4.56,5.4,2.3,36.0,376.8],[-121.94,38.03,1.49,3.9,2.7,27.0,87.1],[-122.01,37.91,7.69,8.3,3.0,21.0,367.7],[-117.27,33.93,3.1,6.9,2.3,2.0,164.8],[-122.49,37.86,4.54,4.3,1.6,52.0,442.0],[-122.28,37.85,2.9,4.6,2.1,52.0,119.4],[-117.86,34.13,2.59,5.1,2.4,40.0,209.5],[-122.04,37.37,5.23,6.0,2.7,23.0,430.1],[-120.55,38.46,3.2,8.0,2.4,16.0,129.2],[-116.8,33.52,3.83,8.0,2.6,3.0,163.5],[-118.15,34.69,3.25,5.2,2.9,32.0,107.5],[-117.83,33.66,6.54,5.2,1.7,15.0,272.8],[-119.0,34.19,4.29,4.9,1.8,5.0,227.9],[-116.22,34.21,2.21,7.8,2.4,23.0,42.5],[-122.48,38.54,4.21,5.6,2.9,37.0,256.6],[-117.4,34.0,2.07,4.2,3.6,31.0,76.2],[-118.04,33.8,5.03,5.6,2.9,33.0,245.1],[-122.49,38.27,3.56,5.4,1.8,8.0,213.2],[-122.35,37.98,3.76,5.5,3.3,34.0,132.9],[-118.53,34.25,3.39,4.2,2.0,20.0,323.1],[-122.3,38.29,3.04,4.3,2.6,25.0,142.1],[-118.35,33.97,2.23,3.2,3.0,25.0,159.4],[-122.0,37.36,3.42,4.2,2.2,25.0,337.0],[-118.3,34.0,1.69,4.5,3.1,52.0,116.0],[-118.28,34.18,6.88,7.1,2.8,50.0,365.6],[-118.37,34.15,3.14,3.8,1.9,23.0,263.1],[-122.42,37.77,2.78,3.5,2.0,52.0,350.0],[-119.71,36.81,2.05,4.0,2.3,9.0,55.0],[-117.69,33.64,5.76,6.1,3.0,18.0,215.8],[-119.68,34.43,2.99,4.4,3.8,33.0,236.0],[-119.03,35.42,2.61,5.2,2.6,38.0,67.9],[-119.48,35.17,3.12,6.4,2.2,36.0,37.5],[-116.48,33.94,1.8,6.7,1.9,10.0,81.0],[-118.45,34.32,4.26,5.1,2.9,23.0,189.4],[-118.02,33.8,5.88,10.5,4.0,24.0,193.8],[-118.19,33.83,4.9,5.9,2.7,42.0,406.3],[-117.87,34.08,5.6,5.9,2.7,33.0,267.2],[-122.01,37.03,5.9,6.4,2.9,21.0,355.3],[-118.16,34.71,4.17,6.8,3.0,27.0,117.2],[-115.59,32.85,4.88,6.5,3.5,20.0,90.8],[-118.13,34.14,3.26,3.7,1.7,29.0,163.9],[-117.99,34.0,6.7,7.2,3.3,26.0,382.5],[-122.01,37.58,5.76,6.0,3.6,17.0,231.8],[-122.34,37.95,3.28,5.6,3.2,38.0,111.7],[-117.91,33.84,1.59,3.7,3.7,16.0,165.4],[-118.22,33.83,3.91,5.0,3.1,44.0,174.4],[-117.7,33.47,3.59,4.6,3.0,21.0,305.6],[-116.97,32.79,2.66,4.2,2.6,32.0,113.6],[-119.01,35.37,1.73,4.5,4.1,45.0,84.4],[-117.01,32.77,2.67,5.1,2.4,34.0,164.2],[-121.21,37.79,1.67,4.1,2.3,33.0,96.9],[-122.18,38.07,5.33,6.2,2.6,10.0,201.8],[-121.96,37.28,4.02,5.0,2.9,28.0,273.9],[-121.27,38.11,2.45,4.2,2.8,11.0,103.0],[-118.47,34.01,3.77,4.2,2.0,27.0,413.0],[-118.25,34.09,3.56,4.9,2.3,52.0,210.0],[-118.46,34.18,4.51,4.5,2.1,33.0,251.4],[-119.6,37.29,2.62,6.4,2.6,13.0,137.5],[-118.07,33.8,3.64,4.6,2.2,17.0,193.1],[-119.83,34.43,2.14,2.7,2.3,31.0,205.0],[-118.39,34.19,3.05,4.3,3.1,41.0,192.0],[-118.37,34.19,2.67,4.1,3.1,19.0,185.1],[-118.08,33.93,3.52,4.6,3.5,39.0,158.0],[-117.49,33.9,3.61,4.9,2.5,7.0,159.1],[-117.94,33.82,3.88,6.7,3.4,34.0,215.4],[-119.01,35.38,1.44,3.8,2.0,36.0,50.6],[-119.07,36.08,3.0,5.5,3.6,5.0,71.0],[-117.8,33.74,5.3,6.6,2.9,30.0,247.2],[-118.0,33.81,4.36,5.5,3.5,33.0,201.8],[-120.42,34.96,4.43,5.3,2.7,20.0,160.7],[-117.91,34.11,3.52,4.4,3.4,20.0,153.0],[-118.09,33.8,4.48,5.3,2.6,36.0,253.9],[-121.26,36.32,2.3,3.6,4.1,30.0,206.3],[-122.33,37.99,3.91,4.5,1.8,4.0,112.5],[-121.26,37.98,2.13,4.4,2.8,32.0,55.7],[-118.48,35.14,3.69,5.7,3.2,4.0,115.8],[-118.23,34.22,4.55,5.3,2.5,36.0,361.0],[-117.74,33.85,6.95,9.3,3.0,4.0,314.0],[-118.13,33.88,3.53,3.9,2.5,32.0,166.1],[-122.21,37.43,9.78,6.7,2.2,20.0,500.0],[-120.84,37.4,2.62,5.5,2.7,7.0,103.8],[-121.07,39.15,2.47,5.2,2.3,15.0,143.4],[-118.38,34.11,7.11,5.5,1.8,38.0,416.7],[-118.4,34.04,9.27,7.4,2.6,40.0,500.0],[-118.14,33.91,3.07,4.4,2.4,34.0,180.8],[-121.32,38.66,5.08,5.9,2.6,26.0,163.4],[-121.48,38.62,3.83,6.1,3.3,23.0,96.6],[-120.48,37.32,2.14,4.6,2.2,13.0,130.6],[-120.08,41.79,2.09,7.6,2.4,34.0,56.1],[-117.25,32.79,3.08,2.8,1.5,27.0,275.0],[-122.1,37.38,7.57,7.0,2.6,37.0,500.0],[-117.8,33.85,5.81,6.9,2.6,16.0,304.9],[-118.35,33.85,5.64,6.7,3.0,35.0,348.2],[-121.38,38.68,1.76,2.1,1.6,40.0,93.8],[-117.94,33.86,4.65,5.6,2.7,36.0,194.7],[-117.98,34.09,3.5,5.2,4.4,31.0,161.3],[-117.87,33.71,3.53,3.2,2.4,13.0,262.5],[-117.64,34.08,2.45,4.2,2.9,33.0,122.6],[-117.15,32.91,4.82,5.4,3.7,10.0,183.2],[-122.41,37.74,3.64,5.2,3.0,52.0,230.0],[-118.32,33.98,3.23,5.1,3.1,40.0,104.3],[-117.16,32.89,4.36,4.7,2.7,5.0,189.1],[-119.36,35.55,2.7,7.0,3.2,29.0,125.0],[-118.16,34.13,7.72,6.3,2.1,36.0,500.0],[-117.23,32.86,5.23,5.0,1.8,16.0,188.3],[-117.14,32.92,3.22,3.4,2.0,7.0,106.3],[-118.88,34.21,6.59,8.0,3.3,26.0,300.0],[-118.26,33.97,1.55,4.6,3.3,46.0,100.6],[-122.42,37.77,2.58,3.4,2.1,52.0,325.0],[-119.25,34.21,5.68,6.8,3.2,12.0,301.8],[-116.88,32.81,4.2,5.8,3.1,35.0,143.2],[-122.28,37.86,1.93,4.6,2.2,52.0,169.9],[-121.98,36.99,3.59,5.0,2.5,14.0,262.4],[-121.9,37.33,4.23,3.7,2.1,11.0,166.7],[-121.08,38.89,2.67,4.9,2.4,41.0,139.0],[-117.73,34.09,3.53,5.1,4.5,36.0,117.8],[-117.06,32.79,8.76,8.0,2.4,17.0,331.8],[-118.34,34.05,3.19,5.0,2.8,50.0,213.5],[-118.32,33.83,5.24,4.5,2.5,19.0,310.0],[-121.55,39.1,1.29,4.4,2.8,27.0,47.0],[-122.41,37.8,0.88,2.7,2.4,30.0,450.0],[-118.07,34.09,2.55,4.9,3.6,40.0,198.1],[-117.76,34.06,1.99,3.9,3.4,33.0,103.6],[-121.82,37.31,5.51,5.2,4.4,15.0,219.4],[-122.28,37.9,7.18,7.4,2.5,52.0,362.9],[-117.96,34.08,3.97,5.1,4.2,28.0,173.1],[-118.43,34.07,10.35,7.3,2.2,34.0,500.0],[-119.12,34.25,3.56,4.4,8.5,31.0,194.1],[-121.29,37.96,1.24,3.4,2.4,52.0,112.5],[-118.29,33.89,3.59,4.7,2.6,35.0,200.6],[-117.06,32.58,3.48,4.9,2.5,13.0,107.6],[-118.96,35.36,2.48,4.8,3.6,35.0,54.0],[-118.36,33.92,4.1,4.8,3.1,46.0,226.8],[-120.83,37.77,1.68,4.3,2.6,20.0,116.7],[-120.32,37.29,1.62,3.7,4.3,9.0,56.3],[-118.43,34.3,1.71,4.4,4.0,28.0,164.6],[-117.9,34.06,5.64,6.9,3.0,33.0,266.2],[-122.02,37.34,5.79,6.1,2.9,28.0,344.7],[-118.16,34.04,1.51,4.0,3.3,22.0,181.9],[-117.98,33.7,6.37,7.0,3.5,24.0,278.0],[-122.41,37.71,3.48,4.9,3.6,47.0,226.3],[-116.51,33.94,1.74,5.8,2.3,12.0,66.0],[-119.17,34.17,3.59,5.1,4.8,32.0,182.1],[-117.09,32.73,2.89,4.7,3.0,26.0,124.1],[-118.2,33.98,2.15,3.5,4.5,43.0,159.4],[-121.26,38.27,4.41,6.0,3.3,20.0,144.6],[-122.48,37.51,4.76,5.8,2.8,22.0,318.5],[-118.19,34.05,2.74,4.7,5.2,35.0,135.2],[-121.31,37.97,3.67,5.9,2.2,45.0,123.1],[-118.32,34.03,2.9,5.5,3.3,50.0,127.8],[-118.09,34.12,5.62,6.0,2.7,38.0,359.9],[-121.91,37.44,4.78,6.0,3.4,26.0,225.8],[-119.85,37.1,3.38,5.7,2.8,8.0,80.7],[-121.91,37.69,5.93,7.3,3.1,23.0,259.6],[-121.04,37.78,2.56,6.2,3.1,32.0,200.0],[-120.6,37.35,2.47,5.5,2.9,34.0,66.1],[-118.12,34.19,8.78,7.5,3.0,52.0,444.1],[-122.41,37.59,5.65,6.7,2.5,40.0,422.4],[-118.3,33.99,1.83,5.1,3.7,47.0,96.5],[-122.29,37.9,3.33,5.4,2.4,49.0,276.8],[-121.46,38.6,1.97,4.0,1.7,29.0,135.6],[-118.36,33.96,2.55,3.7,2.9,26.0,151.3],[-118.26,33.78,1.99,3.4,3.5,21.0,164.7],[-118.95,35.37,2.16,4.8,3.0,34.0,61.3],[-117.22,32.82,3.8,5.1,2.0,22.0,303.1],[-120.46,34.64,2.02,3.8,3.4,11.0,118.8],[-120.76,38.47,3.5,6.3,2.5,17.0,123.8],[-119.37,36.19,2.49,4.7,3.2,24.0,66.1],[-117.93,33.81,4.9,5.8,2.9,18.0,166.3],[-121.56,39.51,1.37,5.6,3.2,47.0,57.9],[-118.15,34.02,2.82,3.6,4.0,43.0,150.6],[-121.97,36.98,3.71,5.9,2.8,17.0,252.4],[-117.33,34.13,2.24,7.5,3.9,30.0,93.2],[-123.07,38.46,2.36,6.2,2.0,31.0,112.5],[-122.8,39.08,1.47,5.5,2.3,17.0,65.0],[-122.66,38.44,4.37,6.6,2.9,17.0,215.9],[-121.27,38.11,3.87,5.4,3.1,15.0,120.1],[-117.97,33.68,7.37,7.2,3.6,16.0,390.8],[-117.89,33.88,5.38,6.6,3.2,33.0,229.6],[-117.11,32.82,4.38,4.9,2.0,16.0,166.5],[-118.22,34.19,3.21,4.6,2.1,36.0,331.3],[-117.67,34.03,4.71,5.9,3.4,20.0,165.5],[-117.97,33.94,4.12,5.8,2.9,36.0,217.0],[-122.31,37.55,2.62,3.6,2.2,45.0,272.9],[-118.1,33.96,3.95,4.2,3.1,36.0,192.1],[-118.21,33.9,1.96,3.7,3.8,41.0,102.3],[-117.01,32.79,3.44,4.7,2.4,31.0,155.3],[-118.43,34.15,3.22,4.2,1.7,28.0,295.8],[-121.92,38.02,4.21,5.4,3.8,16.0,125.0],[-117.77,34.07,2.87,4.6,3.8,36.0,124.0],[-117.65,33.62,6.29,7.0,2.9,15.0,275.0],[-118.3,34.06,2.21,2.2,2.1,20.0,75.0],[-117.26,33.04,6.35,6.3,3.1,18.0,278.3],[-121.82,37.42,6.11,7.1,3.0,13.0,329.4],[-119.19,34.16,4.42,5.3,3.5,35.0,183.4],[-117.93,33.9,9.91,8.2,3.0,30.0,500.0],[-121.99,37.34,5.27,5.4,2.5,27.0,315.6],[-119.64,36.85,4.99,6.9,3.6,15.0,157.3],[-117.11,32.68,1.91,1.1,2.5,36.0,125.0],[-122.54,37.94,4.41,4.7,1.9,39.0,435.2],[-124.15,40.78,3.17,6.1,2.6,41.0,104.2],[-121.88,37.44,5.27,5.5,3.5,17.0,186.9],[-118.2,34.12,2.92,4.2,3.4,41.0,162.0],[-121.42,38.47,2.33,4.4,2.6,11.0,97.8],[-121.36,38.15,4.36,6.4,2.8,42.0,185.7],[-122.1,37.68,2.54,4.7,2.5,37.0,174.0],[-118.13,34.18,6.42,6.3,2.7,52.0,310.9],[-118.35,34.17,4.44,4.9,2.5,42.0,216.0],[-122.14,37.67,4.79,6.0,2.9,37.0,186.9],[-117.88,33.85,2.32,4.3,1.8,25.0,225.0],[-117.31,34.15,3.33,5.0,2.2,7.0,122.2],[-118.92,36.04,2.92,5.4,2.5,28.0,98.5],[-118.88,35.34,2.11,5.3,3.0,20.0,105.3],[-122.26,37.5,3.61,4.6,1.7,24.0,341.5],[-120.82,37.54,6.13,8.2,3.3,20.0,164.8],[-117.07,32.57,2.59,4.8,3.1,17.0,131.4],[-121.29,38.9,3.17,5.0,2.7,45.0,108.7],[-122.49,37.85,12.25,7.1,1.9,38.0,500.0],[-122.37,37.81,2.79,5.6,4.7,26.0,250.0],[-118.4,34.19,4.11,4.0,2.4,30.0,216.7],[-121.24,38.67,4.02,6.1,3.0,28.0,131.7],[-122.16,37.76,2.51,4.8,3.0,45.0,95.5],[-120.1,38.91,1.88,141.9,2.7,33.0,500.0],[-120.08,38.8,4.62,132.5,2.4,34.0,162.5],[-114.49,33.97,1.62,62.4,1.8,17.0,87.5],[-120.06,39.01,4.07,61.8,2.3,19.0,437.5],[-121.25,40.27,2.62,59.9,1.8,25.0,67.5],[-120.16,39.01,4.97,56.3,2.1,16.0,206.3],[-119.02,37.64,3.24,52.8,2.4,14.0,221.4],[-120.06,39.15,1.19,52.7,2.3,22.0,170.0],[-119.34,37.12,3.88,50.8,1.7,23.0,125.0],[-120.19,38.42,3.12,47.5,2.5,11.0,77.5]];
+
+const CA_CITIES = [
+  { name: 'SF', lon: -122.42, lat: 37.77 },
+  { name: 'LA', lon: -118.24, lat: 34.05 },
+  { name: 'San Diego', lon: -117.16, lat: 32.72 },
+  { name: 'Sacramento', lon: -121.49, lat: 38.58 },
+  { name: 'Fresno', lon: -119.79, lat: 36.74 }
+];
+
+function distMi(lat, lon, clat, clon) {
+  return Math.hypot((lat - clat) * 69.0, (lon - clon) * 55.0);
+}
+
+function classifyRegion(lat, lon) {
+  if (distMi(lat, lon, 37.77, -122.42) <= 55) return 'Bay Area';
+  if (distMi(lat, lon, 34.05, -118.24) <= 55) return 'SoCal / LA';
+  if (distMi(lat, lon, 32.72, -117.16) <= 45) return 'San Diego';
+  if (lat >= 38.0 && lon <= -120.8) return 'NorCal / Sac';
+  return 'Inland / Other';
+}
+
+// Enrich all 420 real districts with derived pandas columns
+const CA_DATA = EDA_PTS.map((p, idx) => {
+  const [lon, lat, medInc, aveRooms, aveOccup, houseAge, priceK] = p;
+  const region = classifyRegion(lat, lon);
+  const dHub = Math.min(
+    distMi(lat, lon, 37.77, -122.42),
+    distMi(lat, lon, 34.05, -118.24),
+    distMi(lat, lon, 32.72, -117.16)
+  );
+  const ageBucket = houseAge <= 15 ? 'New (<=15y)' : (houseAge <= 35 ? 'Mid (16-35y)' : 'Older (>35y)');
+  const incTier = medInc < 3.0 ? 'Low (<$30k)' : (medInc < 6.0 ? 'Mid ($30-60k)' : 'High (>=$60k)');
+  return {
+    id: idx, lon, lat, MedInc: medInc, AveRooms: aveRooms, AveOccup: aveOccup,
+    HouseAge: houseAge, Price_k: priceK, Region: region,
+    DistToHubMi: +dHub.toFixed(1),
+    RoomsPerPerson: +(aveRooms / aveOccup).toFixed(2),
+    AgeBucket: ageBucket, IncomeTier: incTier
+  };
+});
+
+// 6 iconic verified California districts from CA_DATA with custom index labels 101-106
+const SAMPLE_ROWS = [
+  { label: 101, ...CA_DATA[5],   note: 'SF ($500k cap)' },
+  { label: 102, ...CA_DATA[2],   note: 'Marin / Bay' },
+  { label: 103, ...CA_DATA[8],   note: 'West LA Coast' },
+  { label: 104, ...CA_DATA[115], note: 'San Diego' },
+  { label: 105, ...CA_DATA[26],  note: 'Sacramento' },
+  { label: 106, ...CA_DATA[410], note: 'Tahoe Outlier' }
+];
+
+function medianOf(arr) {
+  if (!arr.length) return 0;
+  const s = arr.slice().sort((a, b) => a - b);
+  const m = Math.floor(s.length / 2);
+  return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2;
+}
+function meanOf(arr) {
+  return arr.length ? arr.reduce((a, b) => a + b, 0) / arr.length : 0;
+}
+
+// === SLIDE NAVIGATION ===
+const slides = Array.from(document.querySelectorAll('.slide'));
+let current = 0;
+const dotsWrap = document.getElementById('navDots');
+
+slides.forEach((s, i) => {
+  const b = document.createElement('button');
+  b.type = 'button';
+  b.className = 'nav-dot' + (i === 0 ? ' active' : '');
+  b.setAttribute('aria-label', `Slide ${i + 1}: ${s.dataset.title}`);
+  if (i === 0) b.setAttribute('aria-current', 'step');
+  b.title = `${i + 1}. ${s.dataset.title}`;
+  b.addEventListener('click', () => goTo(i));
+  dotsWrap.appendChild(b);
+});
+
+function goTo(idx) {
+  if (idx < 0 || idx >= slides.length) return;
+  slides[current].classList.remove('active');
+  dotsWrap.children[current].classList.remove('active');
+  dotsWrap.children[current].removeAttribute('aria-current');
+  current = idx;
+  slides[current].classList.add('active');
+  dotsWrap.children[current].classList.add('active');
+  dotsWrap.children[current].setAttribute('aria-current', 'step');
+  document.getElementById('slideCounter').textContent = `${current + 1} / ${slides.length}`;
+  document.getElementById('navSlideName').textContent = slides[current].dataset.title;
+  document.getElementById('prevBtn').disabled = current === 0;
+  document.getElementById('nextBtn').disabled = current === slides.length - 1;
+  document.getElementById('progressFill').style.width = `${((current + 1) / slides.length) * 100}%`;
+
+  // Redraw canvas-based slides on activation
+  if (current === 6) drawNanSlide();
+  if (current === 8) drawFeatCorrSlide();
+  if (current === 9) drawGroupBySlide();
+  if (current === 12) updatePlayground();
+  if (current === 15) drawPerfSlide();
+}
+
+function step(d) { goTo(current + d); }
+
+document.getElementById('prevBtn').addEventListener('click', () => step(-1));
+document.getElementById('nextBtn').addEventListener('click', () => step(1));
+document.getElementById('fsBtn').addEventListener('click', () => {
+  if (!document.fullscreenElement) document.documentElement.requestFullscreen().catch(() => {});
+  else document.exitFullscreen().catch(() => {});
+});
+document.querySelectorAll('[data-goto]').forEach(btn => {
+  btn.addEventListener('click', () => goTo(Number(btn.dataset.goto)));
+});
+
+document.addEventListener('keydown', (e) => {
+  const tag = e.target.tagName;
+  if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+  if (e.key === ' ' && (tag === 'BUTTON' || tag === 'A')) return;
+  if (e.key === 'ArrowRight' || e.key === 'PageDown' || e.key === ' ') { e.preventDefault(); step(1); }
+  if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); step(-1); }
+});
+
+// === SLIDE 3: INTERACTIVE ANATOMY EXPLORER ===
+const ANAT_INFO = {
+  df: {
+    pill: '2D Labeled Table',
+    title: 'DataFrame (df) — shape (6, 6)',
+    body: 'A 2D table of named columns sharing a single row Index. Each column can hold a different data type (text Region + float MedInc + float Price_k). Pass a numeric DataFrame straight into <code>model.fit(X, y)</code>!',
+    code: `type(df)     # pandas.core.frame.DataFrame\ndf.shape     # (6, 6) -> (rows, columns)`
+  },
+  series: {
+    pill: '1D Labeled Column',
+    title: 'Series (df["Price_k"]) — shape (6,)',
+    body: 'Pulling a single column returns a <strong>1D Series</strong> (values + the same row Index <code>101..106</code>). Perfect for your ML target vector <code>y = df["Price_k"]</code>!',
+    code: `y = df["Price_k"]   # Series, shape (6,)\ny.median()          # 386.15 ($386.2k)`
+  },
+  index: {
+    pill: 'Row Labels',
+    title: 'Index (df.index) — [101, 102, ..., 106]',
+    body: 'Every row has a persistent label (default <code>0, 1, 2...</code>, or district IDs like <code>101..106</code>). After filtering or shuffling, <strong>Index labels stay attached</strong> to their original rows unless you call <code>.reset_index(drop=True)</code>.',
+    code: `df.index             # Index([101, 102, 103, 104, 105, 106])\ndf.reset_index(drop=True)  # Re-number 0..5 cleanly`
+  },
+  cols: {
+    pill: 'Column Names',
+    title: 'Columns (df.columns) — Feature Labels',
+    body: 'Readable names keep you from ever confusing column #1 with column #4. scikit-learn saves these names in <code>model.feature_names_in_</code> when you train on a DataFrame!',
+    code: `list(df.columns)\n# ['Region', 'MedInc', 'AveRooms', 'AveOccup', 'HouseAge', 'Price_k']`
+  },
+  row: {
+    pill: 'Single Record',
+    title: 'Single District Row (df.loc[103])',
+    body: 'Selecting 1 row with <code>.loc[103]</code> returns a 1D Series whose index is the column names (West LA Coast: <code>MedInc=5.09</code>, <code>Price_k=$427.3k</code>).',
+    code: `df.loc[103]\n# Region: 'SoCal / LA', MedInc: 5.09, Price_k: 427.3`
+  },
+  dtypes: {
+    pill: 'Column Data Types',
+    title: 'Column Types (df.dtypes)',
+    body: 'ML models require numeric dtypes (<code>float64</code>, <code>int64</code>). Checking <code>df.dtypes</code> immediately exposes text columns like <code>Region (object/str)</code> that must be encoded before <code>.fit()</code>!',
+    code: `df.dtypes\n# Region: object (text!) | MedInc..Price_k: float64`
+  }
+};
+
+function renderAnatomy(mode) {
+  const tbody = document.getElementById('anatBody');
+  const headCells = Array.from(document.querySelectorAll('#anatHeadRow th'));
+  headCells.forEach(th => {
+    th.className = '';
+    const parts = (th.dataset.part || '').split(' ');
+    if (mode === 'cols' && parts.includes('cols')) th.className = 'hi-indigo';
+    if (mode === 'index' && parts.includes('index')) th.className = 'hi-amber';
+    if (mode === 'series' && parts.includes('series')) th.className = 'hi-teal';
+  });
+
+  tbody.innerHTML = SAMPLE_ROWS.map(r => {
+    const isRow = mode === 'row' && r.label === 103;
+    const cIdx = mode === 'index' ? 'hi-amber' : (isRow ? 'hi-indigo' : '');
+    const cReg = mode === 'dtypes' ? 'hi-rose' : (mode === 'df' ? 'hi-teal' : (isRow ? 'hi-indigo' : ''));
+    const cNum = mode === 'dtypes' ? 'hi-teal' : (mode === 'df' ? 'hi-teal' : (isRow ? 'hi-indigo' : ''));
+    const cPri = mode === 'series' ? 'hi-teal' : cNum;
+    const regTxt = mode === 'dtypes' ? `${r.Region} (str)` : r.Region;
+    return `<tr>
+      <th scope="row" class="${cIdx}">${r.label}</th>
+      <td class="${cReg}">${regTxt}</td>
+      <td class="${cNum}">${r.MedInc.toFixed(2)}</td>
+      <td class="${cNum}">${r.AveRooms.toFixed(1)}</td>
+      <td class="${cNum}">${r.AveOccup.toFixed(1)}</td>
+      <td class="${cNum}">${r.HouseAge.toFixed(0)}</td>
+      <td class="${cPri}">$${r.Price_k.toFixed(1)}k</td>
+    </tr>`;
+  }).join('');
+
+  const info = ANAT_INFO[mode];
+  document.getElementById('anatExplain').innerHTML = `
+    <span class="pill">${info.pill}</span>
+    <h3>${info.title}</h3>
+    <p>${info.body}</p>`;
+  document.getElementById('anatCode').querySelector('code').textContent = info.code;
+}
+
+document.querySelectorAll('#anatBtns button').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('#anatBtns button').forEach(b => {
+      const on = b === btn;
+      b.classList.toggle('active-choice', on);
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+    renderAnatomy(btn.dataset.anat);
+  });
+});
+
+// === SLIDE 5: INTERACTIVE .loc vs .iloc SLICER ===
+const SLICE_MODES = {
+  series: {
+    type: 'Series (1D)', shape: '(6,)', sk: 'Target y only',
+    pill: 'Single Bracket -> 1D Series',
+    title: 'df["MedInc"] returns a 1D Series',
+    body: 'Great for computing stats (<code>.mean()</code>) or grabbing target <code>y</code>, but <strong>passing a 1D Series as <code>X</code> crashes scikit-learn</strong>! Use double brackets for 1-feature models.',
+    match: (rIdx, cIdx) => cIdx === 1
+  },
+  df2d: {
+    type: 'DataFrame (2D)', shape: '(6, 1)', sk: 'Valid X!',
+    pill: 'Double Brackets -> 2D DataFrame',
+    title: 'df[["MedInc"]] keeps a 2D Table Shape!',
+    body: 'That extra pair of brackets wraps the column in a <code>(6, 1)</code> 2D DataFrame&mdash;exactly what <code>LinearRegression().fit(X, y)</code> expects for our Class 10 baseline!',
+    match: (rIdx, cIdx) => cIdx === 1
+  },
+  loc: {
+    type: 'DataFrame (2D)', shape: '(3, 2)', sk: 'Label Inclusive',
+    pill: '.loc[row_labels, col_names]',
+    title: '.loc[101:103, ["Region","Price_k"]] INCLUDES 103!',
+    body: 'Unlike standard Python slicing, <code>.loc[]</code> slices by <strong>label</strong> and is <strong>inclusive on both ends</strong>&mdash;so rows <code>101</code>, <code>102</code>, AND <code>103</code> are all returned!',
+    match: (rIdx, cIdx) => rIdx <= 2 && (cIdx === 0 || cIdx === 3)
+  },
+  iloc: {
+    type: 'DataFrame (2D)', shape: '(3, 2)', sk: 'Pos Exclusive',
+    pill: '.iloc[row_pos, col_pos]',
+    title: '.iloc[0:3, 0:2] STOPS BEFORE 3 and 2!',
+    body: '<code>.iloc[]</code> ignores custom labels (<code>101..106</code>) and uses pure <strong>0-based integer positions</strong>&mdash;Python style, so <code>0:3</code> picks positions <code>0, 1, 2</code> and <code>0:2</code> picks cols <code>0, 1</code>!',
+    match: (rIdx, cIdx) => rIdx < 3 && cIdx < 2
+  },
+  cond: {
+    type: 'DataFrame (2D)', shape: '(3, 3)', sk: 'Filter + Select',
+    pill: 'Best Practice: Mask + Columns',
+    title: 'Boolean Filter + Column Pick in One Step',
+    body: '<code>df.loc[df["Price_k"] &gt;= 400, ["Region","MedInc","Price_k"]]</code> cleanly filters high-price districts AND selects only the columns you need&mdash;avoiding chained bracket bugs!',
+    match: (rIdx, cIdx) => SAMPLE_ROWS[rIdx].Price_k >= 400 && (cIdx === 0 || cIdx === 1 || cIdx === 3)
+  }
+};
+
+function renderSlice(mode) {
+  const m = SLICE_MODES[mode];
+  const hiClass = mode === 'series' ? 'hi-amber' : (mode === 'iloc' ? 'hi-indigo' : 'hi-teal');
+  document.getElementById('sliceBody').innerHTML = SAMPLE_ROWS.map((r, rIdx) => {
+    const vals = [r.Region, r.MedInc.toFixed(2), r.AveRooms.toFixed(1), '$' + r.Price_k.toFixed(1) + 'k'];
+    const cells = vals.map((v, cIdx) => `<td class="${m.match(rIdx, cIdx) ? hiClass : ''}">${v}</td>`).join('');
+    return `<tr><td>${rIdx}</td><th scope="row">${r.label}</th>${cells}</tr>`;
+  }).join('');
+  document.getElementById('sliceExplain').innerHTML = `
+    <span class="pill">${m.pill}</span>
+    <h3>${m.title}</h3>
+    <p>${m.body}</p>`;
+  document.getElementById('sliceType').textContent = m.type;
+  document.getElementById('sliceShape').textContent = m.shape;
+  document.getElementById('sliceSklearn').textContent = m.sk;
+}
+
+document.querySelectorAll('#sliceBtns button').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('#sliceBtns button').forEach(b => {
+      const on = b === btn;
+      b.classList.toggle('active-choice', on);
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+    renderSlice(btn.dataset.slice);
+  });
+});
+
+// === SLIDE 6: LIVE BOOLEAN MASK BUILDER (420 REAL DISTRICTS) ===
+function updateFilterLab() {
+  const cRooms = document.getElementById('fltRooms').checked;
+  const cCap = document.getElementById('fltCap').checked;
+  const cInc = document.getElementById('fltInc').checked;
+  const cCoast = document.getElementById('fltCoast').checked;
+
+  const conds = [];
+  if (cRooms) conds.push('(df["AveRooms"] <= 15)');
+  if (cCap) conds.push('(df["Price_k"] < 500)');
+  if (cInc) conds.push('(df["MedInc"] >= 5.0)');
+  if (cCoast) conds.push('df["Region"].isin(["Bay Area", "SoCal / LA"])');
+
+  const passes = r => (
+    (!cRooms || r.AveRooms <= 15) &&
+    (!cCap || r.Price_k < 500) &&
+    (!cInc || r.MedInc >= 5.0) &&
+    (!cCoast || r.Region === 'Bay Area' || r.Region === 'SoCal / LA')
+  );
+
+  const matched = CA_DATA.filter(passes);
+  document.getElementById('fltCount').textContent = `${matched.length} / ${CA_DATA.length}`;
+  document.getElementById('fltMedPrice').textContent = matched.length ? `$${medianOf(matched.map(r => r.Price_k)).toFixed(1)}k` : '—';
+  document.getElementById('fltMeanInc').textContent = matched.length ? `$${(meanOf(matched.map(r => r.MedInc)) * 10).toFixed(1)}k` : '—';
+
+  const codeStr = conds.length === 0
+    ? `# No filter active — keeping all 420 districts\ndf_sub = df.copy()`
+    : `mask = (\n    ${conds.join('\n    & ')}\n)\ndf_sub = df.loc[mask].copy()   # ${matched.length} rows kept!`;
+  document.getElementById('fltCode').querySelector('code').textContent = codeStr;
+
+  // Show a rich preview: 5 kept rows + 2 filtered-out rows (if any) so students see both True & False mask outcomes
+  const dropped = CA_DATA.filter(r => !passes(r));
+  const preview = [
+    ...matched.slice(0, 5).map(r => ({ ...r, kept: true })),
+    ...dropped.slice(0, 2).map(r => ({ ...r, kept: false }))
+  ];
+  document.getElementById('fltTableBody').innerHTML = preview.map(r => `
+    <tr class="${r.kept ? 'row-tint-teal' : 'row-dim'}">
+      <th scope="row">${r.kept ? '&#x2713; True' : '&#x2717; False'}</th>
+      <td>${r.Region}</td>
+      <td>${r.MedInc.toFixed(2)}</td>
+      <td>${r.AveRooms.toFixed(1)}</td>
+      <td>${r.HouseAge.toFixed(0)}</td>
+      <td>$${r.Price_k.toFixed(1)}k</td>
+    </tr>
+  `).join('');
+}
+
+['fltRooms', 'fltCap', 'fltInc', 'fltCoast'].forEach(id => {
+  document.getElementById(id).addEventListener('change', updateFilterLab);
+});
+
+// === SLIDE 7: MISSING VALUE (NaN) SIMULATOR ===
+const NAN_BINS = ['0-1', '1-3', '3-4', '4-5', '5-6', '6-7', '7-8', '8-15'];
+const NAN_TRUE_HIST = [0, 10, 41, 120, 123, 71, 29, 15]; // Exact 409 clean CA districts true distribution
+const NAN_STRATS = {
+  dropna: {
+    rows: '343', mean: '5.30', std: '1.33',
+    hist: [0, 8, 38, 105, 94, 58, 25, 15],
+    spikeIdx: -1,
+    cardClass: 'card amber',
+    pill: 'Drops 16.1% of Training Data',
+    title: 'dropna(): Clean, But Throws Away 66 Districts!',
+    body: 'Removing rows with missing values keeps the distribution shape intact, but when multiple columns have 5&ndash;15% blanks, <code>dropna()</code> can wipe out half your training dataset!',
+    code: `df_drop = df.dropna(subset=["AveRooms"]).copy()\n# Kept 343 / 409 rows (lost 66 neighborhoods!)`
+  },
+  zero: {
+    rows: '409', mean: '4.44', std: '2.30',
+    hist: [66, 8, 38, 105, 94, 58, 25, 15],
+    spikeIdx: 0,
+    cardClass: 'card rose',
+    pill: 'Dangerous Distortion!',
+    title: 'fillna(0): Creates 66 Fake 0-Room Houses!',
+    body: 'Replacing <code>NaN</code> with <code>0</code> invents an impossible spike at 0 rooms, dragging the mean from <code>5.31 &rarr; 4.44</code> and nearly doubling Std Dev (<code>1.28 &rarr; 2.30</code>). Linear Regression weights get badly twisted!',
+    code: `df["AveRooms"] = df["AveRooms"].fillna(0)  # BAD!\n# Creates 66 fake 0-room houses -> mean drops to 4.44!`
+  },
+  median: {
+    rows: '409', mean: '5.28', std: '1.22',
+    hist: [0, 8, 38, 105, 160, 58, 25, 15],
+    spikeIdx: 4,
+    cardClass: 'card teal',
+    pill: 'Strong ML Baseline',
+    title: 'fillna(train_median = 5.2): Keeps All 409 Rows Safely',
+    body: 'Median resists extreme outliers (unlike mean!) and preserves mean <code>5.28</code> (true <code>5.31</code>). Notice the single spike in the <code>5&ndash;6</code> bin&mdash;always compute the median on <code>X_train</code> only!',
+    code: `med = X_train["AveRooms"].median()  # 5.20 (Train ONLY!)\nX_train["AveRooms"] = X_train["AveRooms"].fillna(med)\nX_test["AveRooms"]  = X_test["AveRooms"].fillna(med)`
+  },
+  group: {
+    rows: '409', mean: '5.28', std: '1.22',
+    hist: [0, 8, 38, 137, 128, 58, 25, 15],
+    spikeIdx: -1,
+    cardClass: 'card green',
+    pill: 'Pro ML Pattern',
+    title: 'Region Median + Missingness Indicator Flag',
+    body: 'Filling by regional median (Bay Area <code>5.4</code> vs San Diego <code>4.8</code>) smooths the spike, AND adding <code>AveRooms_missing = df["AveRooms"].isna().astype(int)</code> lets the model learn if missingness itself is a signal!',
+    code: `df["AveRooms_missing"] = df["AveRooms"].isna().astype(int)\n# Fit regional medians on X_train, then map into train & test!`
+  }
+};
+
+let activeNan = 'dropna';
+function drawNanSlide() {
+  const st = NAN_STRATS[activeNan];
+  document.getElementById('nanRows').textContent = st.rows;
+  document.getElementById('nanMean').textContent = st.mean;
+  document.getElementById('nanStd').textContent = st.std;
+  const card = document.getElementById('nanExplain');
+  card.className = st.cardClass + ' compact';
+  card.innerHTML = `<span class="pill">${st.pill}</span><h3>${st.title}</h3><p>${st.body}</p>`;
+  document.getElementById('nanCode').querySelector('code').textContent = st.code;
+
+  const c = document.getElementById('canvasNan');
+  const ctx = c.getContext('2d');
+  const W = c.width, H = c.height;
+  ctx.clearRect(0, 0, W, H);
+  ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, W, H);
+
+  const pad = { l: 48, r: 20, t: 38, b: 46 };
+  const plotW = W - pad.l - pad.r, plotH = H - pad.t - pad.b;
+  const maxY = 175;
+  const sy = v => H - pad.b - (v / maxY) * plotH;
+
+  ctx.strokeStyle = '#e2e8f0'; ctx.lineWidth = 1;
+  ctx.font = '11px -apple-system, sans-serif'; ctx.fillStyle = '#64748b';
+  [0, 40, 80, 120, 160].forEach(v => {
+    const py = sy(v);
+    ctx.beginPath(); ctx.moveTo(pad.l, py); ctx.lineTo(W - pad.r, py); ctx.stroke();
+    ctx.textAlign = 'right'; ctx.fillText(String(v), pad.l - 8, py + 4);
+  });
+  ctx.strokeStyle = '#334155'; ctx.lineWidth = 1.5;
+  ctx.beginPath(); ctx.moveTo(pad.l, pad.t); ctx.lineTo(pad.l, H - pad.b); ctx.lineTo(W - pad.r, H - pad.b); ctx.stroke();
+
+  const slotW = plotW / NAN_BINS.length;
+  const barW = slotW * 0.64;
+
+  NAN_BINS.forEach((lbl, i) => {
+    const bx = pad.l + i * slotW + (slotW - barW) / 2;
+    const val = st.hist[i];
+    const trueVal = NAN_TRUE_HIST[i];
+
+    // Filled strategy bar
+    const by = sy(val);
+    ctx.fillStyle = (i === st.spikeIdx) ? '#e11d48' : '#0d9488';
+    ctx.beginPath();
+    ctx.roundRect(bx, by, barW, H - pad.b - by, [5, 5, 0, 0]);
+    ctx.fill();
+
+    // Dashed outline of True underlying distribution
+    const ty = sy(trueVal);
+    ctx.save();
+    ctx.setLineDash([4, 3]);
+    ctx.strokeStyle = '#0f172a';
+    ctx.lineWidth = 1.6;
+    ctx.strokeRect(bx, ty, barW, H - pad.b - ty);
+    ctx.restore();
+
+    if (val > 0) {
+      ctx.fillStyle = (i === st.spikeIdx) ? '#9f1239' : '#0f172a';
+      ctx.font = 'bold 11px -apple-system, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(String(val), bx + barW / 2, Math.min(by, ty) - 5);
+    }
+
+    ctx.fillStyle = '#334155'; ctx.font = 'bold 11px -apple-system, sans-serif'; ctx.textAlign = 'center';
+    ctx.fillText(lbl, bx + barW / 2, H - pad.b + 17);
+  });
+
+  ctx.fillStyle = '#475569'; ctx.font = 'bold 11px -apple-system, sans-serif'; ctx.textAlign = 'center';
+  ctx.fillText('AveRooms Bin (Rooms per Household)', pad.l + plotW / 2, H - 8);
+
+  // Legend
+  ctx.textAlign = 'left'; ctx.font = 'bold 11.5px -apple-system, sans-serif';
+  ctx.fillStyle = '#0d9488'; ctx.fillText('■ After Strategy', pad.l + 6, 22);
+  ctx.fillStyle = '#e11d48'; ctx.fillText('■ Distortion Spike', pad.l + 145, 22);
+  ctx.fillStyle = '#0f172a'; ctx.fillText('┄ Dashed = True Distribution', pad.l + 295, 22);
+}
+
+document.querySelectorAll('#nanBtns button').forEach(btn => {
+  btn.addEventListener('click', () => {
+    activeNan = btn.dataset.nan;
+    document.querySelectorAll('#nanBtns button').forEach(b => {
+      const on = b === btn;
+      b.classList.toggle('active-choice', on);
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+    drawNanSlide();
+  });
+});
+
+// === SLIDE 9: ENGINEERED FEATURE CORRELATION BOOST CHART ===
+function drawFeatCorrSlide() {
+  const c = document.getElementById('canvasFeatCorr');
+  const ctx = c.getContext('2d');
+  const W = c.width, H = c.height;
+  ctx.clearRect(0, 0, W, H);
+  ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, W, H);
+
+  const items = [
+    { name: 'MedInc (Raw)', r: 0.672, eng: false },
+    { name: 'RoomsPerPerson (Eng!)', r: 0.455, eng: true },
+    { name: 'DistToHubMi (Eng!)', r: -0.415, eng: true },
+    { name: 'AveRooms (Raw)', r: 0.327, eng: false },
+    { name: 'AveOccup (Raw)', r: -0.256, eng: false },
+    { name: 'Latitude (Raw)', r: -0.083, eng: false }
+  ];
+
+  const pad = { l: 156, r: 54, t: 34, b: 30 };
+  const plotW = W - pad.l - pad.r;
+  const zeroX = pad.l + plotW * 0.44;
+  const rowH = (H - pad.t - pad.b) / items.length;
+  const scale = (plotW * 0.52) / 0.72;
+
+  ctx.strokeStyle = '#e2e8f0'; ctx.lineWidth = 1;
+  ctx.font = '10.5px -apple-system, sans-serif'; ctx.fillStyle = '#64748b';
+  [-0.5, -0.25, 0, 0.25, 0.5, 0.7].forEach(v => {
+    const px = zeroX + v * scale;
+    ctx.beginPath(); ctx.moveTo(px, pad.t); ctx.lineTo(px, H - pad.b); ctx.stroke();
+    ctx.textAlign = 'center'; ctx.fillText((v > 0 ? '+' : '') + v.toFixed(2), px, H - 10);
+  });
+
+  ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 1.6;
+  ctx.beginPath(); ctx.moveTo(zeroX, pad.t); ctx.lineTo(zeroX, H - pad.b); ctx.stroke();
+
+  items.forEach((it, i) => {
+    const cy = pad.t + i * rowH + rowH / 2;
+    const bh = rowH * 0.6;
+    const bw = it.r * scale;
+    ctx.fillStyle = it.eng ? (it.r >= 0 ? '#0d9488' : '#4f46e5') : '#94a3b8';
+    ctx.fillRect(bw >= 0 ? zeroX : zeroX + bw, cy - bh / 2, Math.abs(bw), bh);
+
+    ctx.fillStyle = it.eng ? '#0f172a' : '#475569';
+    ctx.font = (it.eng ? 'bold ' : '') + '11.5px -apple-system, sans-serif';
+    ctx.textAlign = 'right';
+    ctx.fillText(it.name, pad.l - 10, cy + 4);
+
+    ctx.fillStyle = it.eng ? '#0f172a' : '#64748b';
+    ctx.font = 'bold 11px -apple-system, sans-serif';
+    ctx.textAlign = bw >= 0 ? 'left' : 'right';
+    ctx.fillText((it.r >= 0 ? '+' : '') + it.r.toFixed(3), zeroX + bw + (bw >= 0 ? 6 : -6), cy + 4);
+  });
+
+  ctx.fillStyle = '#0f172a'; ctx.font = 'bold 12px -apple-system, sans-serif'; ctx.textAlign = 'center';
+  ctx.fillText('Correlation (r) With Price_k on Clean CA Districts (Teal/Indigo = Engineered!)', W / 2, 20);
+}
+
+// === SLIDE 10: INTERACTIVE GROUPBY EXPLORER ===
+let gbCol = 'Region';
+let gbMet = 'mean';
+
+function computeGroupBy(col) {
+  const map = new Map();
+  CA_DATA.forEach(r => {
+    const k = r[col];
+    if (!map.has(k)) map.set(k, []);
+    map.get(k).push(r);
+  });
+  const rows = Array.from(map.entries()).map(([key, list]) => ({
+    key,
+    count: list.length,
+    mean: +meanOf(list.map(x => x.Price_k)).toFixed(1),
+    median: +medianOf(list.map(x => x.Price_k)).toFixed(1),
+    meanInc: +meanOf(list.map(x => x.MedInc)).toFixed(2)
+  }));
+  rows.sort((a, b) => b[gbMet] - a[gbMet]);
+  return rows;
+}
+
+function drawGroupBySlide() {
+  const rows = computeGroupBy(gbCol);
+  document.getElementById('gbKeyHead').textContent = gbCol;
+  document.getElementById('gbTableBody').innerHTML = rows.map((r, i) => `
+    <tr class="${i === 0 ? 'row-tint-teal' : ''}">
+      <th scope="row">${r.key}</th>
+      <td>${r.count}</td>
+      <td class="${gbMet === 'mean' ? 'win' : ''}">$${r.mean.toFixed(1)}k</td>
+      <td class="${gbMet === 'median' ? 'win' : ''}">$${r.median.toFixed(1)}k</td>
+      <td>${r.meanInc.toFixed(2)} ($${(r.meanInc * 10).toFixed(0)}k)</td>
+    </tr>
+  `).join('');
+
+  document.getElementById('gbCode').querySelector('code').textContent =
+`df.groupby("${gbCol}")["Price_k"].agg(
+    count="count", mean="mean", median="median"
+).sort_values("${gbMet}", ascending=False)`;
+
+  const c = document.getElementById('canvasGroupBy');
+  const ctx = c.getContext('2d');
+  const W = c.width, H = c.height;
+  ctx.clearRect(0, 0, W, H);
+  ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, W, H);
+
+  const pad = { l: 118, r: 62, t: 32, b: 26 };
+  const plotW = W - pad.l - pad.r;
+  const maxVal = Math.max(...rows.map(r => r[gbMet])) * 1.15;
+  const rowH = (H - pad.t - pad.b) / rows.length;
+  const palette = ['#0d9488', '#0284c7', '#4f46e5', '#d97706', '#64748b'];
+
+  rows.forEach((r, i) => {
+    const cy = pad.t + i * rowH + rowH / 2;
+    const bh = Math.min(30, rowH * 0.62);
+    const bw = (r[gbMet] / maxVal) * plotW;
+
+    ctx.fillStyle = palette[i % palette.length];
+    ctx.beginPath();
+    ctx.roundRect(pad.l, cy - bh / 2, Math.max(4, bw), bh, [0, 6, 6, 0]);
+    ctx.fill();
+
+    ctx.fillStyle = '#0f172a'; ctx.font = 'bold 11.5px -apple-system, sans-serif'; ctx.textAlign = 'right';
+    ctx.fillText(r.key, pad.l - 10, cy + 4);
+
+    ctx.textAlign = 'left';
+    const lbl = gbMet === 'count' ? `${r.count} rows` : `$${r[gbMet].toFixed(1)}k`;
+    ctx.fillText(lbl, pad.l + bw + 7, cy + 4);
+  });
+
+  ctx.strokeStyle = '#334155'; ctx.lineWidth = 1.5;
+  ctx.beginPath(); ctx.moveTo(pad.l, pad.t); ctx.lineTo(pad.l, H - pad.b); ctx.stroke();
+
+  const metName = gbMet === 'count' ? 'District Count' : (gbMet === 'mean' ? 'Mean Home Price ($k)' : 'Median Home Price ($k)');
+  ctx.fillStyle = '#0f172a'; ctx.font = 'bold 12.5px -apple-system, sans-serif'; ctx.textAlign = 'center';
+  ctx.fillText(`groupby("${gbCol}") — ${metName}`, W / 2, 20);
+}
+
+document.querySelectorAll('#gbColBtns button').forEach(btn => {
+  btn.addEventListener('click', () => {
+    gbCol = btn.dataset.gbcol;
+    document.querySelectorAll('#gbColBtns button').forEach(b => {
+      const on = b === btn;
+      b.classList.toggle('active-choice', on);
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+    drawGroupBySlide();
+  });
+});
+document.querySelectorAll('#gbMetBtns button').forEach(btn => {
+  btn.addEventListener('click', () => {
+    gbMet = btn.dataset.gbmet;
+    document.querySelectorAll('#gbMetBtns button').forEach(b => {
+      const on = b === btn;
+      b.classList.toggle('active-choice', on);
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+    drawGroupBySlide();
+  });
+});
+
+// === SLIDE 12: INTERACTIVE CATEGORICAL ENCODER ===
+const ENC_ROWS = [
+  { id: 101, Region: 'Bay Area',       AgeBucket: 'Older', MedInc: 15.0 },
+  { id: 102, Region: 'Bay Area',       AgeBucket: 'New',   MedInc: 6.72 },
+  { id: 103, Region: 'SoCal / LA',     AgeBucket: 'Older', MedInc: 5.09 },
+  { id: 104, Region: 'San Diego',      AgeBucket: 'Mid',   MedInc: 3.98 },
+  { id: 105, Region: 'NorCal / Sac',   AgeBucket: 'New',   MedInc: 3.89 }
+];
+
+function renderEncoding(mode) {
+  const head = document.getElementById('encHead');
+  const body = document.getElementById('encBody');
+  const exp = document.getElementById('encExplain');
+  const code = document.getElementById('encCode').querySelector('code');
+
+  if (mode === 'raw') {
+    head.innerHTML = `<tr><th scope="col">ID</th><th scope="col">MedInc</th><th scope="col">Region (str)</th><th scope="col">AgeBucket (str)</th></tr>`;
+    body.innerHTML = ENC_ROWS.map(r => `<tr><th scope="row">${r.id}</th><td>${r.MedInc.toFixed(2)}</td><td class="cell-nan">"${r.Region}"</td><td class="cell-nan">"${r.AgeBucket}"</td></tr>`).join('');
+    exp.className = 'card rose compact';
+    exp.innerHTML = `<span class="pill rose">Not ML-Ready Yet!</span><h3>Strings Crash <code>model.fit()</code></h3><p>Linear Regression computes <code>w &times; x</code>. It cannot multiply a weight by <code>"Bay Area"</code>! Notice <code>AgeBucket</code> has a natural order (New &lt; Mid &lt; Older), while <code>Region</code> does NOT.</p>`;
+    code.textContent = `model.fit(df[["MedInc", "Region"]], y)\n# ValueError: could not convert string to float: 'Bay Area'`;
+  } else if (mode === 'ordinal') {
+    const mapAge = { New: 0, Mid: 1, Older: 2 };
+    head.innerHTML = `<tr><th scope="col">ID</th><th scope="col">MedInc</th><th scope="col">AgeBucket</th><th scope="col">Age_Code (0/1/2)</th></tr>`;
+    body.innerHTML = ENC_ROWS.map(r => `<tr><th scope="row">${r.id}</th><td>${r.MedInc.toFixed(2)}</td><td>${r.AgeBucket}</td><td class="hi-indigo">${mapAge[r.AgeBucket]}</td></tr>`).join('');
+    exp.className = 'card indigo compact';
+    exp.innerHTML = `<span class="pill indigo">Great for Ordered Categories</span><h3>Ordinal <code>.map()</code> Preserves Rank</h3><p><code>New=0 &lt; Mid=1 &lt; Older=2</code> makes sense because older really is &gt; newer. <strong>Never</strong> do this to <code>Region</code>&mdash;assigning Bay=0, LA=1, Sac=2 tricks Linear Regression into thinking <code>Sac = 2 &times; LA</code>!</p>`;
+    code.textContent = `order = {"New": 0, "Mid": 1, "Older": 2}\ndf["Age_Code"] = df["AgeBucket"].map(order)`;
+  } else {
+    head.innerHTML = `<tr><th scope="col">ID</th><th scope="col">MedInc</th><th scope="col">Bay</th><th scope="col">LA</th><th scope="col">SD</th><th scope="col">Sac</th></tr>`;
+    body.innerHTML = ENC_ROWS.map(r => {
+      const b = r.Region === 'Bay Area' ? 1 : 0;
+      const l = r.Region === 'SoCal / LA' ? 1 : 0;
+      const s = r.Region === 'San Diego' ? 1 : 0;
+      const n = r.Region === 'NorCal / Sac' ? 1 : 0;
+      return `<tr><th scope="row">${r.id}</th><td>${r.MedInc.toFixed(2)}</td>
+        <td class="${b ? 'hi-teal' : 'muted-txt'}">${b}</td>
+        <td class="${l ? 'hi-teal' : 'muted-txt'}">${l}</td>
+        <td class="${s ? 'hi-teal' : 'muted-txt'}">${s}</td>
+        <td class="${n ? 'hi-teal' : 'muted-txt'}">${n}</td></tr>`;
+    }).join('');
+    exp.className = 'card teal compact';
+    exp.innerHTML = `<span class="pill">Gold Standard for Unordered Text</span><h3>One-Hot Encoding: Fair 0/1 Switches!</h3><p>Each region gets its own binary <code>0/1</code> switch column so the model learns an independent price boost (or drop) for every California region without inventing a fake ranking!</p>`;
+    code.textContent = `# Quick EDA:\nX_oh = pd.get_dummies(df, columns=["Region"], dtype=int)\n# Production ML: OneHotEncoder(handle_unknown="ignore")`;
+  }
+}
+
+document.querySelectorAll('#encBtns button').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('#encBtns button').forEach(b => {
+      const on = b === btn;
+      b.classList.toggle('active-choice', on);
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+    renderEncoding(btn.dataset.enc);
+  });
+});
+
+// === SLIDE 13: LIVE PANDAS CALIFORNIA HOUSING PLAYGROUND ===
+function updatePlayground() {
+  const reg = document.getElementById('pgRegion').value;
+  const sortBy = document.getElementById('pgSort').value;
+  const minInc = parseFloat(document.getElementById('pgMinInc').value);
+  const maxRooms = parseInt(document.getElementById('pgMaxRooms').value, 10);
+  const noCap = document.getElementById('pgNoCap').checked;
+
+  document.getElementById('pgMinIncVal').textContent = `${minInc.toFixed(1)} ($${(minInc * 10).toFixed(0)}k)`;
+  document.getElementById('pgMaxRoomsVal').textContent = `${maxRooms} rooms`;
+
+  const matchSet = new Set();
+  const matched = [];
+  CA_DATA.forEach(r => {
+    const ok = (reg === 'ALL' || r.Region === reg) &&
+               r.MedInc >= minInc &&
+               r.AveRooms <= maxRooms &&
+               (!noCap || r.Price_k < 500);
+    if (ok) { matchSet.add(r.id); matched.push(r); }
+  });
+
+  const sorters = {
+    price_desc: [(a, b) => b.Price_k - a.Price_k, '"Price_k", ascending=False'],
+    price_asc:  [(a, b) => a.Price_k - b.Price_k, '"Price_k", ascending=True'],
+    rooms_desc: [(a, b) => b.AveRooms - a.AveRooms, '"AveRooms", ascending=False'],
+    rpp_desc:   [(a, b) => b.RoomsPerPerson - a.RoomsPerPerson, '"RoomsPerPerson", ascending=False'],
+    dist_asc:   [(a, b) => a.DistToHubMi - b.DistToHubMi, '"DistToHubMi", ascending=True']
+  };
+  matched.sort(sorters[sortBy][0]);
+
+  document.getElementById('pgKpiN').textContent = `${matched.length}`;
+  document.getElementById('pgKpiMed').textContent = matched.length ? `$${medianOf(matched.map(r => r.Price_k)).toFixed(1)}k` : '—';
+  document.getElementById('pgKpiRpp').textContent = matched.length ? meanOf(matched.map(r => r.RoomsPerPerson)).toFixed(2) : '—';
+
+  const parts = [];
+  if (reg !== 'ALL') parts.push(`Region == "${reg}"`);
+  if (minInc > 0.5) parts.push(`MedInc >= ${minInc.toFixed(1)}`);
+  if (maxRooms < 142) parts.push(`AveRooms <= ${maxRooms}`);
+  if (noCap) parts.push(`Price_k < 500`);
+  const qLine = parts.length ? `\n  .query('${parts.join(' and ')}')` : '';
+  document.getElementById('pgCode').querySelector('code').textContent =
+`result = (
+  df.assign(RoomsPerPerson=df["AveRooms"] / df["AveOccup"])${qLine}
+  .sort_values(${sorters[sortBy][1]})
+)   # -> ${matched.length} districts matched!`;
+
+  // Render Top 6 table rows
+  document.getElementById('pgTableBody').innerHTML = matched.length
+    ? matched.slice(0, 6).map(r => `
+        <tr class="${r.AveRooms > 15 ? 'row-tint-rose' : (r.Price_k >= 500 ? 'row-tint-amber' : '')}">
+          <th scope="row">${r.Region}</th>
+          <td>${r.MedInc.toFixed(2)}</td>
+          <td>${r.AveRooms.toFixed(1)}</td>
+          <td>${r.RoomsPerPerson.toFixed(2)}</td>
+          <td>${r.DistToHubMi.toFixed(0)} mi</td>
+          <td class="win">$${r.Price_k.toFixed(1)}k</td>
+        </tr>`).join('')
+    : `<tr><td colspan="6" style="text-align:center;padding:12px;">No districts match these filters &mdash; loosen a slider or click Reset!</td></tr>`;
+
+  // Draw live California Scatter Map
+  const c = document.getElementById('canvasPlayground');
+  const ctx = c.getContext('2d');
+  const W = c.width, H = c.height;
+  const pad = { l: 48, r: 16, t: 24, b: 32 };
+  ctx.clearRect(0, 0, W, H);
+  ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, W, H);
+
+  const sx = lon => pad.l + ((lon - (-124.6)) / (-114.0 - (-124.6))) * (W - pad.l - pad.r);
+  const sy = lat => H - pad.b - ((lat - 32.3) / (42.2 - 32.3)) * (H - pad.t - pad.b);
+
+  ctx.strokeStyle = '#e2e8f0'; ctx.lineWidth = 1;
+  ctx.font = '10px -apple-system, sans-serif'; ctx.fillStyle = '#64748b';
+  [-124, -122, -120, -118, -116, -114].forEach(lon => {
+    const px = sx(lon);
+    ctx.beginPath(); ctx.moveTo(px, pad.t); ctx.lineTo(px, H - pad.b); ctx.stroke();
+    ctx.textAlign = 'center'; ctx.fillText(lon + '°', px, H - 12);
+  });
+  [33, 35, 37, 39, 41].forEach(lat => {
+    const py = sy(lat);
+    ctx.beginPath(); ctx.moveTo(pad.l, py); ctx.lineTo(W - pad.r, py); ctx.stroke();
+    ctx.textAlign = 'right'; ctx.fillText(lat + '°N', pad.l - 6, py + 3);
+  });
+
+  // Draw unmatched points faint gray first
+  CA_DATA.forEach(r => {
+    if (matchSet.has(r.id)) return;
+    ctx.beginPath(); ctx.arc(sx(r.lon), sy(r.lat), 2.5, 0, Math.PI * 2);
+    ctx.fillStyle = 'rgba(148, 163, 184, 0.25)'; ctx.fill();
+  });
+
+  // Draw matched points colored by Price_k (teal -> amber -> rose)
+  matched.forEach(r => {
+    const px = sx(r.lon), py = sy(r.lat);
+    const col = r.AveRooms > 15 ? '#7c3aed' : (r.Price_k >= 350 ? '#e11d48' : (r.Price_k >= 200 ? '#d97706' : '#0d9488'));
+    ctx.beginPath(); ctx.arc(px, py, r.AveRooms > 15 ? 5.5 : 3.8, 0, Math.PI * 2);
+    ctx.fillStyle = col; ctx.globalAlpha = 0.86; ctx.fill(); ctx.globalAlpha = 1;
+    if (r.AveRooms > 15) { ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 1.2; ctx.stroke(); }
+  });
+
+  CA_CITIES.forEach(ct => {
+    const px = sx(ct.lon), py = sy(ct.lat);
+    ctx.beginPath(); ctx.arc(px, py, 4, 0, Math.PI * 2);
+    ctx.fillStyle = '#0f172a'; ctx.fill();
+    ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.3; ctx.stroke();
+    ctx.fillStyle = '#0f172a'; ctx.font = 'bold 10.5px -apple-system, sans-serif';
+    ctx.textAlign = ct.name === 'SF' ? 'right' : 'left';
+    ctx.fillText(ct.name, px + (ct.name === 'SF' ? -7 : 7), py + 3);
+  });
+
+  ctx.textAlign = 'left'; ctx.font = 'bold 10.5px -apple-system, sans-serif';
+  ctx.fillStyle = '#0d9488'; ctx.fillText('● <$200k', pad.l + 4, 15);
+  ctx.fillStyle = '#d97706'; ctx.fillText('● $200-350k', pad.l + 80, 15);
+  ctx.fillStyle = '#e11d48'; ctx.fillText('● >$350k', pad.l + 175, 15);
+  ctx.fillStyle = '#7c3aed'; ctx.fillText('● >15 Rooms Outlier', pad.l + 250, 15);
+}
+
+['pgRegion', 'pgSort', 'pgNoCap'].forEach(id => document.getElementById(id).addEventListener('change', updatePlayground));
+['pgMinInc', 'pgMaxRooms'].forEach(id => document.getElementById(id).addEventListener('input', updatePlayground));
+
+document.querySelectorAll('[data-quest]').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const q = btn.dataset.quest;
+    if (q === 'priciest') {
+      document.getElementById('pgRegion').value = 'ALL';
+      document.getElementById('pgMinInc').value = '6.0';
+      document.getElementById('pgMaxRooms').value = '15';
+      document.getElementById('pgNoCap').checked = false;
+      document.getElementById('pgSort').value = 'price_desc';
+    } else if (q === 'outliers') {
+      document.getElementById('pgRegion').value = 'ALL';
+      document.getElementById('pgMinInc').value = '0.5';
+      document.getElementById('pgMaxRooms').value = '142';
+      document.getElementById('pgNoCap').checked = false;
+      document.getElementById('pgSort').value = 'rooms_desc';
+    } else if (q === 'bargain') {
+      document.getElementById('pgRegion').value = 'Bay Area';
+      document.getElementById('pgMinInc').value = '3.5';
+      document.getElementById('pgMaxRooms').value = '15';
+      document.getElementById('pgNoCap').checked = true;
+      document.getElementById('pgSort').value = 'price_asc';
+    } else {
+      document.getElementById('pgRegion').value = 'ALL';
+      document.getElementById('pgMinInc').value = '0.5';
+      document.getElementById('pgMaxRooms').value = '15';
+      document.getElementById('pgNoCap').checked = false;
+      document.getElementById('pgSort').value = 'price_desc';
+    }
+    updatePlayground();
+  });
+});
+
+// === SLIDE 15: LEAKY VS SAFE PIPELINE TOGGLE ===
+function renderLeak(mode) {
+  const card = document.getElementById('leakExplain');
+  const code = document.getElementById('leakCode').querySelector('code');
+  if (mode === 'wrong') {
+    card.className = 'card rose';
+    card.innerHTML = `<span class="pill rose">&#x2717; Data Leakage Bug!</span>
+      <h3>Peeking at the Test Set Before Splitting</h3>
+      <p>Computing <code>df.median()</code> or <code>scaler.fit_transform(X)</code> on the <strong>full dataset</strong> lets test-set averages sneak into training! Your test score looks artificially optimistic and fails on real unseen neighborhoods.</p>`;
+    code.innerHTML = `<span class="cm"># WRONG: Transforms use ALL rows BEFORE splitting!</span>
+<span class="hl-rose">df[<span class="str">"AveRooms"</span>] = df[<span class="str">"AveRooms"</span>].<span class="fn">fillna</span>(df[<span class="str">"AveRooms"</span>].<span class="fn">median</span>())</span>
+<span class="hl-rose">X_scaled = <span class="fn">StandardScaler</span>().<span class="fn">fit_transform</span>(df[RAW_COLS])</span>
+<span class="hl-rose">X_all    = pd.<span class="fn">get_dummies</span>(df, columns=[<span class="str">"Region"</span>])</span>
+
+<span class="cm"># Too late! Test set statistics already leaked above!</span>
+X_train, X_test, y_train, y_test = <span class="fn">train_test_split</span>(
+    X_scaled, df[<span class="str">"Price_k"</span>], test_size=<span class="num">0.2</span>, random_state=<span class="num">42</span>
+)
+model = <span class="fn">LinearRegression</span>().<span class="fn">fit</span>(X_train, y_train)`;
+  } else {
+    card.className = 'card green';
+    card.innerHTML = `<span class="pill green">&#x2713; Zero Leakage &amp; Production-Ready!</span>
+      <h3>Split First, Then Run <code>Pipeline</code> on DataFrames</h3>
+      <p><code>pipe.fit(X_train, y_train)</code> computes medians, means/SDs, and One-Hot categories <strong>strictly on Training rows</strong>, then applies those exact learned rules when calling <code>pipe.predict(X_test)</code>!</p>`;
+    code.innerHTML = `<span class="kw">from</span> sklearn.compose <span class="kw">import</span> ColumnTransformer
+<span class="kw">from</span> sklearn.pipeline <span class="kw">import</span> Pipeline
+<span class="kw">from</span> sklearn.impute <span class="kw">import</span> SimpleImputer
+<span class="kw">from</span> sklearn.preprocessing <span class="kw">import</span> StandardScaler, OneHotEncoder
+
+<span class="cm"># 1. Split RAW DataFrame FIRST!</span>
+<span class="hl">X_train, X_test, y_train, y_test = <span class="fn">train_test_split</span>(</span>
+<span class="hl">    df[NUM_COLS + [<span class="str">"Region"</span>]], df[<span class="str">"Price_k"</span>], test_size=<span class="num">0.2</span>, random_state=<span class="num">42</span></span>
+<span class="hl">)</span>
+<span class="cm"># 2. Route columns by pandas name inside ColumnTransformer</span>
+prep = <span class="fn">ColumnTransformer</span>([
+    (<span class="str">"num"</span>, <span class="fn">Pipeline</span>([(<span class="str">"imp"</span>, <span class="fn">SimpleImputer</span>(strategy=<span class="str">"median"</span>)),
+                      (<span class="str">"sc"</span>,  <span class="fn">StandardScaler</span>())]), NUM_COLS),
+    (<span class="str">"cat"</span>, <span class="fn">OneHotEncoder</span>(handle_unknown=<span class="str">"ignore"</span>), [<span class="str">"Region"</span>]),
+])
+<span class="hl">pipe = <span class="fn">Pipeline</span>([(<span class="str">"prep"</span>, prep), (<span class="str">"model"</span>, <span class="fn">LinearRegression</span>())])</span>
+pipe.<span class="fn">fit</span>(X_train, y_train)          <span class="cm"># Fits ONLY on X_train!</span>
+preds = pipe.<span class="fn">predict</span>(X_test)        <span class="cm"># Zero leakage!</span>`;
+  }
+}
+
+document.querySelectorAll('#leakBtns button').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('#leakBtns button').forEach(b => {
+      const on = b === btn;
+      b.classList.toggle('active-choice', on);
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+    renderLeak(btn.dataset.leak);
+  });
+});
+
+// === SLIDE 16: VERIFIED CLASS 10 CALIFORNIA HOUSING LEADERBOARD ===
+let perfMetric = 'r2';
+function drawPerfSlide() {
+  const items = [
+    { label: 'v1: 1 Column\n(MedInc Only)', r2: 0.472, rmse: 83.6, color: '#94a3b8' },
+    { label: 'v2: 8 Raw\nColumns', r2: 0.651, rmse: 67.9, color: '#0284c7' },
+    { label: 'v3: + 4 pandas\nEng. Features', r2: 0.683, rmse: 64.8, color: '#0d9488' },
+    { label: 'Random Forest\n(Same DataFrame)', r2: 0.833, rmse: 47.1, color: '#059669' }
+  ];
+  const c = document.getElementById('canvasPerf');
+  const ctx = c.getContext('2d');
+  const W = c.width, H = c.height;
+  const pad = { l: 58, r: 22, t: 38, b: 62 };
+  ctx.clearRect(0, 0, W, H);
+  ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, W, H);
+
+  const plotW = W - pad.l - pad.r, plotH = H - pad.t - pad.b;
+  const yMax = perfMetric === 'r2' ? 0.95 : 95;
+  const sy = v => H - pad.b - (v / yMax) * plotH;
+
+  ctx.strokeStyle = '#e2e8f0'; ctx.lineWidth = 1;
+  ctx.font = '11px -apple-system, sans-serif'; ctx.fillStyle = '#64748b';
+  const ticks = perfMetric === 'r2' ? [0, 0.2, 0.4, 0.6, 0.8] : [0, 20, 40, 60, 80];
+  ticks.forEach(v => {
+    const py = sy(v);
+    ctx.beginPath(); ctx.moveTo(pad.l, py); ctx.lineTo(W - pad.r, py); ctx.stroke();
+    ctx.textAlign = 'right';
+    ctx.fillText(perfMetric === 'r2' ? v.toFixed(1) : '$' + v + 'k', pad.l - 8, py + 4);
+  });
+  ctx.strokeStyle = '#334155'; ctx.lineWidth = 1.6;
+  ctx.beginPath(); ctx.moveTo(pad.l, pad.t); ctx.lineTo(pad.l, H - pad.b); ctx.lineTo(W - pad.r, H - pad.b); ctx.stroke();
+
+  const slotW = plotW / items.length;
+  const barW = slotW * 0.56;
+  items.forEach((it, i) => {
+    const val = it[perfMetric];
+    const bx = pad.l + i * slotW + (slotW - barW) / 2;
+    const by = sy(val);
+    ctx.fillStyle = it.color;
+    ctx.beginPath(); ctx.roundRect(bx, by, barW, H - pad.b - by, [8, 8, 0, 0]); ctx.fill();
+
+    ctx.fillStyle = '#0f172a'; ctx.font = 'bold 13px -apple-system, sans-serif'; ctx.textAlign = 'center';
+    ctx.fillText(perfMetric === 'r2' ? val.toFixed(3) : '±$' + val.toFixed(1) + 'k', bx + barW / 2, by - 8);
+
+    ctx.font = 'bold 11px -apple-system, sans-serif'; ctx.fillStyle = '#334155';
+    it.label.split('\n').forEach((ln, li) => ctx.fillText(ln, bx + barW / 2, H - pad.b + 18 + li * 15));
+  });
+
+  ctx.fillStyle = '#0f172a'; ctx.font = 'bold 13px -apple-system, sans-serif'; ctx.textAlign = 'center';
+  ctx.fillText(
+    perfMetric === 'r2'
+      ? 'Same 4,099 CA Test Districts: Test R² (Higher = Better)'
+      : 'Same 4,099 CA Test Districts: Test RMSE in $k (Lower = Better)',
+    pad.l + plotW / 2, 22
+  );
+}
+
+document.querySelectorAll('#perfBtns button').forEach(btn => {
+  btn.addEventListener('click', () => {
+    perfMetric = btn.dataset.perf;
+    document.querySelectorAll('#perfBtns button').forEach(b => {
+      const on = b === btn;
+      b.classList.toggle('active-choice', on);
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+    drawPerfSlide();
+  });
+});
+
+// === SLIDES 18 & 19: 6-QUESTION INTERACTIVE QUIZ ===
+const QUIZ = [
+  {
+    id: 0, page: 1, tag: 'Q1 • 1D vs 2D Shape',
+    q: 'You train a 1-feature model on California MedInc. Why does model.fit(df["MedInc"], y) fail while df[["MedInc"]] works?',
+    opts: [
+      'df["MedInc"] returns a 1D Series, whereas scikit-learn requires a 2D DataFrame/array for X.',
+      'Single brackets delete the column from df.',
+      'MedInc is stored as text strings.',
+      'scikit-learn only supports 8 or more features.'
+    ],
+    ans: 0,
+    exp: 'Single brackets produce a 1D Series of shape (n,). Double brackets df[["MedInc"]] preserve a 2D DataFrame of shape (n, 1)!'
+  },
+  {
+    id: 1, page: 1, tag: 'Q2 • .loc vs .iloc',
+    q: 'If df.index is [101, 102, 103, 104, 105], how many rows does df.loc[101:103] return compared to df.iloc[0:3]?',
+    opts: [
+      '.loc returns 2 rows; .iloc returns 3 rows.',
+      'Both return 3 rows: .loc[101:103] is label-inclusive (101,102,103) and .iloc[0:3] is position-exclusive (0,1,2).',
+      '.loc crashes because 101 is not 0.',
+      'Both return 4 rows.'
+    ],
+    ans: 1,
+    exp: '.loc includes the stop label (101, 102, 103 = 3 rows), while .iloc uses Python half-open indexing (positions 0, 1, 2 = 3 rows)!'
+  },
+  {
+    id: 2, page: 1, tag: 'Q3 • Boolean Masks',
+    q: 'Which pandas line correctly filters residential districts with AveRooms <= 15 AND Price_k < 500 without a slice warning?',
+    opts: [
+      'df[df["AveRooms"] <= 15 and df["Price_k"] < 500]',
+      'df[df["AveRooms"] <= 15 & df["Price_k"] < 500]',
+      'df.loc[(df["AveRooms"] <= 15) & (df["Price_k"] < 500)].copy()',
+      'df.dropna(AveRooms=15, Price_k=500)'
+    ],
+    ans: 2,
+    exp: 'Element-wise boolean masks require &, parentheses around each comparison, and .copy() to prevent SettingWithCopyWarning!'
+  },
+  {
+    id: 3, page: 2, tag: 'Q4 • Missing Values & Leakage',
+    q: 'Suppose AveRooms has missing NaN values. What is the safest way to impute them before Linear Regression?',
+    opts: [
+      'Replace NaNs with 0 on the whole dataset.',
+      'Compute the median on the full df, fill NaNs, then run train_test_split().',
+      'Split first, then fit SimpleImputer(strategy="median") on X_train inside a Pipeline.',
+      'Delete the entire AveRooms column immediately.'
+    ],
+    ans: 2,
+    exp: 'Splitting first and fitting SimpleImputer on X_train only prevents test-set leakage AND avoids fake 0-room spikes!'
+  },
+  {
+    id: 4, page: 2, tag: 'Q5 • Encoding Categories',
+    q: 'Why should we use One-Hot encoding (not 0, 1, 2, 3 numbers) for California Region names in Linear Regression?',
+    opts: [
+      'Because 0, 1, 2, 3 forces a fake mathematical order (e.g., implying Inland = 3 × Bay Area).',
+      'Because pandas cannot store integers in a DataFrame.',
+      'Because One-Hot encoding automatically removes outliers.',
+      'Because Linear Regression cannot read numbers larger than 1.'
+    ],
+    ans: 0,
+    exp: 'Region names have no numeric order; One-Hot 0/1 switches let each region learn its own independent price offset.'
+  },
+  {
+    id: 5, page: 2, tag: 'Q6 • Vectorization & Joins',
+    q: 'You want to attach a 5-row region_info lookup table onto all 20,640 districts without dropping any districts or duplicating rows. Which call is safest?',
+    opts: [
+      'Loop row-by-row with df.iterrows() and assign each cell.',
+      'pd.merge(df, region_info, on="Region", how="left", validate="many_to_one")',
+      'pd.concat([df, region_info], axis=0)',
+      'df.drop_duplicates(subset=["Region"])'
+    ],
+    ans: 1,
+    exp: 'A left merge preserves all 20,640 training rows, and validate="many_to_one" immediately throws an error if region_info has duplicate keys!'
+  }
+];
+
+const quizState = new Array(QUIZ.length).fill(null);
+
+function buildQuiz() {
+  [1, 2].forEach(pg => {
+    const wrap = document.getElementById('quizPage' + pg);
+    wrap.innerHTML = '';
+    QUIZ.filter(q => q.page === pg).forEach(q => {
+      const card = document.createElement('div');
+      card.className = 'q-card';
+      const optsHtml = q.opts.map((opt, oi) =>
+        `<button class="q-opt" type="button" data-qid="${q.id}" data-oi="${oi}"><strong>${String.fromCharCode(65 + oi)}.</strong><span>${opt}</span></button>`
+      ).join('');
+      card.innerHTML = `
+        <span class="pill indigo">${q.tag}</span>
+        <div class="q-prompt">${q.q}</div>
+        <div class="q-opts">${optsHtml}</div>
+        <div class="q-fb" id="qfb-${q.id}" aria-live="polite"></div>`;
+      wrap.appendChild(card);
+    });
+  });
+
+  document.querySelectorAll('.q-opt').forEach(btn => {
+    btn.addEventListener('click', () => answerQuiz(Number(btn.dataset.qid), Number(btn.dataset.oi)));
+  });
+}
+
+function answerQuiz(qid, oi) {
+  if (quizState[qid] !== null) return;
+  const q = QUIZ[qid];
+  quizState[qid] = oi === q.ans;
+  const btns = document.querySelectorAll(`.q-opt[data-qid="${qid}"]`);
+  btns.forEach((b, i) => {
+    b.disabled = true;
+    if (i === q.ans) b.classList.add('correct');
+    else if (i === oi) b.classList.add('wrong');
+  });
+  const fb = document.getElementById(`qfb-${qid}`);
+  fb.className = 'q-fb show ' + (oi === q.ans ? 'ok' : 'no');
+  fb.innerHTML = `<strong>${oi === q.ans ? '&#x2713; Spot on!' : '&#x2717; Not quite.'}</strong> ${q.exp}`;
+  updateQuizScore();
+}
+
+function updateQuizScore() {
+  const answered = quizState.filter(v => v !== null).length;
+  const correct = quizState.filter(v => v === true).length;
+  document.querySelectorAll('.quizScoreDisplay').forEach(el => {
+    el.textContent = `${correct} / ${QUIZ.length} (${answered} answered)`;
+  });
+}
+
+function resetQuiz() {
+  for (let i = 0; i < quizState.length; i++) quizState[i] = null;
+  buildQuiz();
+  updateQuizScore();
+}
+
+document.querySelectorAll('.js-reset-quiz').forEach(btn => btn.addEventListener('click', resetQuiz));
+
+// === INITIALIZE ALL INTERACTIVE LABS ===
+renderAnatomy('df');
+renderSlice('series');
+updateFilterLab();
+drawNanSlide();
+drawFeatCorrSlide();
+drawGroupBySlide();
+renderEncoding('raw');
+updatePlayground();
+renderLeak('wrong');
+drawPerfSlide();
+buildQuiz();
+updateQuizScore();
+goTo(0);
+</script>
+</body>
+</html>

@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "synced_at": "2026-12-27T18:30:06Z",
+  "synced_at": "2026-12-27T21:02:36Z",
   "site": {
     "title": "Chat-GP-Teen · AI/ML Class",
     "tagline": "Hands-on AI & Machine Learning",
@@ -9,8 +9,8 @@
   },
   "stats": {
     "lessons": 10,
-    "decks": 10,
-    "notebooks": 11
+    "decks": 11,
+    "notebooks": 12
   },
   "lessons": [
     {
@@ -324,7 +324,7 @@
       "id": "10",
       "number": 10,
       "title": "Real-World Linear Regression: Predicting California House Prices",
-      "description": "Apply Linear Regression to 20,640 real California neighborhoods with pandas, Train/Test Splits, California residual error maps, StandardScaler, and feature engineering.",
+      "description": "Apply Linear Regression to 20,640 real California neighborhoods with pandas, Train/Test Splits, residual error maps, StandardScaler, and feature engineering — plus a companion pandas for ML deep-dive deck and interactive Colab playground.",
       "date": null,
       "decks": [
         {
@@ -336,6 +336,16 @@
           "multi_file": false,
           "modified_time": "2026-12-27T00:54:40.419Z",
           "size": 148079
+        },
+        {
+          "id": "week-10-pandas-for-ml-california-housing-8th-grade-v1",
+          "title": "Class 10 Companion Deck: pandas for Machine Learning (California Housing)",
+          "summary": "Deep-dive 20-slide interactive deck covering Series, DataFrame, .loc/.iloc, boolean masks, missing values, groupby(), merge(), encoding, leak-free Pipelines, and a live California Housing sandbox.",
+          "filename": "week 10 pandas_for_ml_california_housing_8th_grade-v1.html",
+          "url": "/content/decks/week%2010%20pandas_for_ml_california_housing_8th_grade-v1.html",
+          "multi_file": false,
+          "modified_time": "2026-12-27T21:02:07.316Z",
+          "size": 151902
         }
       ],
       "notebooks": [
@@ -348,8 +358,20 @@
           "download_url": null,
           "colab_url": "https://colab.research.google.com/drive/1hntokIgh0I-ovLTx7Iuusf8___SnvqAC",
           "github_url": null,
-          "modified_time": "2026-12-27T00:54:42.685Z",
-          "size": 59021
+          "modified_time": "2026-12-27T20:20:57.352Z",
+          "size": 1202264
+        },
+        {
+          "id": "week-10-pandas-for-ml-california-housing-8th-grade-v1",
+          "title": "Week 10 Companion Lab: Hands-On pandas for ML (California Housing)",
+          "summary": "Interactive Colab playground pairing with the pandas deck: explore all 20,640 California neighborhoods, compare NaN strategies, benchmark vectorized features, build ColumnTransformer Pipelines, and tackle 3 play quests.",
+          "filename": "week 10 pandas_for_ml_california_housing_8th_grade-v1.ipynb",
+          "preview_url": null,
+          "download_url": null,
+          "colab_url": "https://colab.research.google.com/drive/1hsS25qDNyLF4sCU3i2Sz_WeWWPqBtkmL",
+          "github_url": null,
+          "modified_time": "2026-12-27T21:02:09.479Z",
+          "size": 50860
         }
       ]
     }

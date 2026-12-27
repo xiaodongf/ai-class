@@ -1,425 +1,515 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Python Masterclass: 5-Week Comprehensive Curriculum Review</title>
-  <style>
-    :root {
-      --bg: #f8fafc;
-      --card-bg: #ffffff;
-      --accent: #0284c7;
-      --accent-purple: #6366f1;
-      --accent-green: #059669;
-      --accent-rose: #e11d48;
-      --accent-amber: #d97706;
-      --text: #0f172a;
-      --text-muted: #475569;
-      --border: #e2e8f0;
-      --code-bg: #f1f5f9;
-      --code-border: #cbd5e1;
-    }
-
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      line-height: 1.5;
-      padding: 2.5rem 1.5rem;
-    }
-
-    .deck-container {
-      max-width: 980px;
-      margin: 0 auto;
-      display: flex;
-      flex-direction: column;
-      gap: 2.5rem;
-    }
-
-    .slide {
-      background: var(--card-bg);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 2.5rem;
-      box-shadow: 0 4px 20px -2px rgba(0, 0, 0, 0.05);
-    }
-
-    .slide-cover {
-      padding: 4rem 2.5rem;
-      text-align: center;
-      background: radial-gradient(circle at top right, rgba(2, 132, 199, 0.08), transparent 45%),
-                  radial-gradient(circle at bottom left, rgba(99, 102, 241, 0.08), transparent 45%),
-                  #ffffff;
-      border: 2px solid #e0f2fe;
-    }
-
-    .slide-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 1.5rem;
-      border-bottom: 1px solid var(--border);
-      padding-bottom: 0.75rem;
-    }
-
-    .tag {
-      font-size: 0.75rem;
-      text-transform: uppercase;
-      letter-spacing: 0.08em;
-      padding: 0.35rem 0.85rem;
-      border-radius: 9999px;
-      font-weight: 700;
-      display: inline-block;
-    }
-
-    .tag-blue { background: #e0f2fe; color: var(--accent); }
-    .tag-amber { background: #fef3c7; color: var(--accent-amber); }
-    .tag-purple { background: #ede9fe; color: var(--accent-purple); }
-    .tag-green { background: #dcfce7; color: var(--accent-green); }
-    .tag-rose { background: #ffe4e6; color: var(--accent-rose); }
-
-    h1 { font-size: 2.4rem; font-weight: 800; color: var(--text); margin-bottom: 0.75rem; letter-spacing: -0.02em; }
-    h2 { font-size: 1.6rem; font-weight: 700; color: var(--text); letter-spacing: -0.01em; }
-    h3 { font-size: 1.15rem; color: var(--accent); margin-bottom: 0.5rem; }
-    p { color: var(--text-muted); margin-bottom: 1rem; font-size: 1rem; }
-
-    .grid-2 {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 1.25rem;
-      margin-top: 1rem;
-    }
-
-    .grid-3 {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 1rem;
-      margin-top: 1rem;
-    }
-
-    .card {
-      background: #f8fafc;
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 1.25rem;
-    }
-
-    pre {
-      background: var(--code-bg);
-      border: 1px solid var(--code-border);
-      border-radius: 8px;
-      padding: 0.9rem;
-      overflow-x: auto;
-      font-family: "JetBrains Mono", Consolas, Menlo, monospace;
-      font-size: 0.83rem;
-      color: #1e293b;
-      margin: 0.65rem 0;
-      line-height: 1.45;
-    }
-
-    code {
-      font-family: "JetBrains Mono", Consolas, monospace;
-      color: #0369a1;
-      background: #e0f2fe;
-      padding: 0.15rem 0.35rem;
-      border-radius: 4px;
-      font-size: 0.9em;
-    }
-
-    ul { list-style: none; margin-top: 0.5rem; }
-    li { position: relative; padding-left: 1.3rem; margin-bottom: 0.45rem; color: var(--text-muted); font-size: 0.92rem; }
-    li::before {
-      content: "•";
-      position: absolute;
-      left: 0.35rem;
-      color: var(--accent);
-      font-weight: bold;
-    }
-
-    .timeline-table {
-      width: 100%;
-      border-collapse: collapse;
-      margin-top: 1rem;
-      font-size: 0.9rem;
-    }
-    .timeline-table th, .timeline-table td {
-      border: 1px solid var(--border);
-      padding: 0.75rem 1rem;
-      text-align: left;
-    }
-    .timeline-table th {
-      background: #f1f5f9;
-      font-weight: 700;
-      color: var(--text);
-    }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Weeks 6–7 Review: 5-Week Python Masterclass Curriculum Summary</title>
+<style>
+  :root {
+    --bg: #f8fafc;
+    --surface: #ffffff;
+    --ink: #0f172a;
+    --muted: #475569;
+    --subtle: #64748b;
+    --border: #e2e8f0;
+    --teal: #0d9488;
+    --teal-soft: #ccfbf1;
+    --teal-dark: #115e59;
+    --blue: #0284c7;
+    --blue-soft: #e0f2fe;
+    --indigo: #4f46e5;
+    --indigo-soft: #eef2ff;
+    --amber: #d97706;
+    --amber-soft: #fef3c7;
+    --rose: #e11d48;
+    --rose-soft: #ffe4e6;
+    --green: #059669;
+    --green-soft: #dcfce7;
+    --code-bg: #0f172a;
+    --shadow: 0 12px 32px rgba(15, 23, 42, 0.08);
+  }
+  html, body {
+    box-sizing: border-box;
+    height: 100%;
+    margin: 0;
+    padding: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    background: #e2e8f0;
+    color: var(--ink);
+    overflow: hidden;
+  }
+  *, *::before, *::after { box-sizing: inherit; }
+  h1, h2, h3, p, ul, ol, pre, figure { margin: 0; }
+  .app { display: flex; flex-direction: column; height: 100dvh; width: 100%; }
+  .progress-track { height: 4px; background: #cbd5e1; width: 100%; flex-shrink: 0; }
+  .progress-fill { height: 100%; background: linear-gradient(90deg, var(--teal), var(--indigo)); width: 0%; transition: width 0.25s ease; }
+  .stage { flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; padding: 14px 20px; overflow: hidden; }
+  .deck {
+    width: 100%; max-width: 1140px; height: 100%; max-height: 690px;
+    background: var(--surface); border-radius: 18px; box-shadow: var(--shadow);
+    border: 1px solid #cbd5e1; position: relative; overflow: hidden;
+  }
+  .slide {
+    position: absolute; inset: 0; padding: 30px 44px 28px;
+    display: none; flex-direction: column; overflow-y: auto; gap: 14px;
+    animation: fadeIn 0.2s ease;
+  }
+  .slide.active { display: flex; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+  @media (prefers-reduced-motion: reduce) {
+    .slide { animation: none; }
+    .progress-fill, .btn, .nav-dot { transition: none; }
+  }
+  .slide-hero {
+    background: linear-gradient(135deg, #0f172a 0%, #1e293b 50%, #0f766e 100%);
+    color: #fff; justify-content: center;
+  }
+  .slide-end {
+    background: linear-gradient(135deg, #0f172a 0%, #1e3a5f 55%, #0d9488 100%);
+    color: #fff; justify-content: center;
+  }
+  .kicker {
+    font-size: 0.76rem; font-weight: 800; letter-spacing: 0.1em;
+    text-transform: uppercase; color: var(--teal);
+  }
+  .slide-hero .kicker, .slide-end .kicker { color: #5eead4; }
+  h1 { font-size: clamp(1.95rem, 3.6vw, 3rem); font-weight: 850; line-height: 1.12; letter-spacing: -0.02em; }
+  h2 { font-size: clamp(1.4rem, 2.3vw, 2rem); font-weight: 800; line-height: 1.18; letter-spacing: -0.015em; color: var(--ink); }
+  .slide-hero h2, .slide-end h2 { color: #fff; }
+  .subtitle { font-size: clamp(0.98rem, 1.45vw, 1.18rem); color: #cbd5e1; max-width: 760px; line-height: 1.5; }
+  .lead { font-size: 0.96rem; color: var(--muted); line-height: 1.5; }
+  .hero-pills { display: flex; flex-wrap: wrap; gap: 10px; margin: 6px 0; }
+  .hero-pill {
+    background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.22);
+    color: #f1f5f9; padding: 7px 14px; border-radius: 999px; font-size: 0.85rem; font-weight: 600;
+  }
+  .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; align-items: stretch; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; align-items: stretch; }
+  .grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; align-items: stretch; }
+  .card {
+    background: var(--bg); border: 1.5px solid var(--border); border-radius: 14px;
+    padding: 16px 18px; display: flex; flex-direction: column; gap: 9px;
+  }
+  .card.teal { background: #f0fdfa; border-color: #99f6e4; }
+  .card.blue { background: #f0f9ff; border-color: #bae6fd; }
+  .card.indigo { background: #eef2ff; border-color: #c7d2fe; }
+  .card.amber { background: #fffbeb; border-color: #fde68a; }
+  .card.rose { background: #fff1f2; border-color: #fecdd3; }
+  .card.green { background: #ecfdf5; border-color: #a7f3d0; }
+  .card.glass { background: rgba(255,255,255,0.1); border-color: rgba(255,255,255,0.22); color: #fff; }
+  .card.glass p, .card.glass li { color: #e2e8f0; }
+  .card h3 { font-size: 1.05rem; font-weight: 800; color: var(--ink); }
+  .card.glass h3 { color: #5eead4; }
+  .card p { font-size: 0.92rem; color: var(--muted); line-height: 1.48; }
+  .pill {
+    display: inline-block; width: fit-content; font-size: 0.7rem; font-weight: 800;
+    text-transform: uppercase; letter-spacing: 0.06em; padding: 3px 10px;
+    border-radius: 999px; background: var(--teal-soft); color: var(--teal-dark);
+  }
+  .pill.blue { background: var(--blue-soft); color: #0369a1; }
+  .pill.indigo { background: var(--indigo-soft); color: #3730a3; }
+  .pill.amber { background: var(--amber-soft); color: #92400e; }
+  .pill.rose { background: var(--rose-soft); color: #9f1239; }
+  .pill.green { background: var(--green-soft); color: #065f46; }
+  code {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    background: #e0f2fe; color: #0369a1; padding: 1px 5px; border-radius: 4px; font-size: 0.88em;
+  }
+  .slide-hero code, .slide-end code, .eq-box.dark code {
+    background: rgba(255,255,255,0.14); color: #7dd3fc;
+  }
+  pre {
+    background: var(--code-bg); color: #e2e8f0; border-radius: 11px;
+    padding: 13px 15px; overflow-x: auto; border: 1px solid #1e293b;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.83rem; line-height: 1.55;
+  }
+  pre code { background: transparent; color: inherit; padding: 0; font-size: inherit; }
+  .kw { color: #7dd3fc; font-weight: 600; }
+  .fn { color: #fde047; }
+  .st { color: #86efac; }
+  .num { color: #fda4af; }
+  .cm { color: #94a3b8; font-style: italic; }
+  ul.clean { list-style: none; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+  ul.clean li { position: relative; padding-inline-start: 18px; font-size: 0.92rem; color: var(--muted); line-height: 1.46; }
+  ul.clean li::before { content: ""; position: absolute; inset-inline-start: 0; top: 8px; width: 7px; height: 7px; border-radius: 50%; background: var(--teal); }
+  ul.clean li strong { color: var(--ink); }
+  .card.glass ul.clean li strong { color: #fff; }
+  .eq-box {
+    background: #fff; border: 2px dashed var(--teal); border-radius: 12px;
+    padding: 11px 16px; font-size: 1rem; font-weight: 700; color: var(--ink); text-align: center;
+  }
+  .eq-box.dark { background: #0f172a; color: #5eead4; border-style: solid; border-color: #14b8a6; }
+  table.cmp { width: 100%; border-collapse: collapse; font-size: 0.88rem; background: #fff; border-radius: 10px; overflow: hidden; border: 1.5px solid var(--border); }
+  table.cmp th, table.cmp td { padding: 9px 12px; text-align: start; border-bottom: 1px solid var(--border); vertical-align: top; }
+  table.cmp th { background: #0f172a; color: #f8fafc; font-weight: 700; font-size: 0.8rem; }
+  table.cmp tbody tr:not(:last-child) td { border-bottom: 1px solid var(--border); }
+  table.cmp tbody tr:last-child td { border-bottom: none; }
+  .btn-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    min-height: 38px; padding: 8px 16px; border-radius: 9px; font-family: inherit;
+    font-size: 0.88rem; font-weight: 700; border: 1.5px solid transparent;
+    cursor: pointer; text-decoration: none; transition: background 0.14s ease, border-color 0.14s ease;
+  }
+  .btn-hero { background: #14b8a6; color: #042f2e; font-size: 0.96rem; padding: 11px 20px; }
+  .btn-hero:hover:not(:disabled) { background: #2dd4bf; }
+  .btn-teal { background: var(--teal); color: #fff; }
+  .btn-teal:hover:not(:disabled) { background: var(--teal-dark); }
+  .btn-outline { background: #fff; color: var(--ink); border-color: #cbd5e1; }
+  .btn-outline:hover:not(:disabled) { background: #f1f5f9; border-color: #94a3b8; }
+  .btn-outline.active-choice { background: #0f172a; color: #fff; border-color: #0f172a; }
+  .btn-ghost { background: rgba(255,255,255,0.1); color: #fff; border-color: rgba(255,255,255,0.32); padding: 11px 18px; }
+  .btn-ghost:hover:not(:disabled) { background: rgba(255,255,255,0.2); }
+  .btn:disabled { opacity: 0.4; cursor: not-allowed; }
+  .ctrl-panel { background: var(--bg); border: 1.5px solid var(--border); border-radius: 12px; padding: 13px 16px; display: flex; flex-direction: column; gap: 10px; }
+  .reveal-box { display: none; }
+  .reveal-box.is-open { display: block; }
+  .nav-bar {
+    height: 56px; background: #0f172a; color: #e2e8f0;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 22px; flex-shrink: 0; gap: 12px;
+  }
+  .nav-title { font-size: 0.85rem; font-weight: 700; color: #cbd5e1; display: flex; align-items: center; gap: 10px; min-width: 0; }
+  .nav-slide-name { color: #5eead4; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .nav-controls { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+  .nav-btn {
+    background: rgba(255,255,255,0.1); color: #fff; border: 1px solid rgba(255,255,255,0.2);
+    min-height: 34px; padding: 6px 13px; border-radius: 8px; font-family: inherit;
+    font-size: 0.83rem; font-weight: 700; cursor: pointer;
+  }
+  .nav-btn:hover:not(:disabled) { background: rgba(255,255,255,0.2); }
+  .nav-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+  .slide-counter { font-size: 0.84rem; font-weight: 700; color: #94a3b8; min-width: 58px; text-align: center; }
+  .dots { display: flex; gap: 6px; align-items: center; }
+  .nav-dot {
+    width: 10px; height: 10px; border-radius: 50%; background: #475569; border: none;
+    cursor: pointer; padding: 0; transition: transform 0.18s ease, background 0.18s ease;
+  }
+  .nav-dot.active { background: #2dd4bf; transform: scale(1.25); }
+  :where(a, button, input, pre):focus-visible { outline: 3px solid #2dd4bf; outline-offset: 2px; }
+  .slice-cells { display: flex; flex-wrap: wrap; gap: 8px; }
+  .slice-cell {
+    flex: 1; min-width: 92px; padding: 10px 8px; border-radius: 10px;
+    border: 1.5px solid var(--border); background: #fff; text-align: center;
+  }
+  .slice-cell.picked { background: #ccfbf1; border-color: var(--teal); color: var(--teal-dark); font-weight: 800; }
+  .slice-idx { font-size: 0.72rem; color: var(--subtle); font-family: ui-monospace, Menlo, monospace; }
+  .pixel-grid { display: grid; gap: 3px; width: fit-content; margin: 0 auto; }
+  .pixel-cell {
+    width: 44px; height: 44px; border-radius: 6px; border: 1px solid #cbd5e1;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 0.74rem; font-weight: 800; font-family: ui-monospace, Menlo, monospace;
+  }
+  .stack-frame {
+    padding: 9px 14px; border-radius: 9px; border: 1.5px solid var(--border);
+    background: #fff; font-family: ui-monospace, Menlo, monospace; font-size: 0.85rem;
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  .stack-frame.active-frame { background: #eef2ff; border-color: var(--indigo); color: #312e81; font-weight: 800; }
+  .stack-frame.resolved-frame { background: #ecfdf5; border-color: var(--green); color: #065f46; }
+  @media (max-width: 860px) {
+    .stage { padding: 8px; }
+    .slide { padding: 20px 18px; }
+    .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; }
+    .dots { display: none; }
+    .nav-bar { padding: 0 12px; }
+    .nav-title > span:first-child, .nav-title > span:nth-child(2) { display: none; }
+  }
+</style>
 </head>
 <body>
-  <div class="deck-container">
+<div class="app">
+  <div class="progress-track" aria-hidden="true"><div class="progress-fill" id="progressFill"></div></div>
+  <main class="stage" aria-label="Weeks 6–7 Review: 5-Week Python Masterclass Curriculum Summary">
+    <div class="deck" id="deck">
 
-    <!-- COVER -->
-    <div class="slide slide-cover">
-      <span class="tag tag-blue" style="margin-bottom: 1.25rem;">Curriculum Milestone Review</span>
-      <h1>5-Week Python Masterclass Summary</h1>
-      <p style="font-size: 1.2rem; color: #334155; max-width: 720px; margin: 0 auto 2rem auto;">
-        From Core Syntax to Recursive Algorithms &amp; Rule-Based AI: A Complete Technical Roadmap for William &amp; Lucy.
-      </p>
-      <div style="display: inline-flex; gap: 1.25rem; justify-content: center; flex-wrap: wrap;">
-        <span style="font-size: 0.95rem; color: var(--text-muted); background: #f1f5f9; padding: 0.4rem 1rem; border-radius: 8px; border: 1px solid var(--border);">
-          🎯 <strong>Focus:</strong> Data Structures • NumPy • OOP • Recursion • Game AI
-        </span>
-        <span style="font-size: 0.95rem; color: var(--text-muted); background: #f1f5f9; padding: 0.4rem 1rem; border-radius: 8px; border: 1px solid var(--border);">
-          ⏱️ <strong>Span:</strong> Weeks 1 through 5
-        </span>
-      </div>
-    </div>
-
-    <!-- CURRICULUM TIMELINE SUMMARY -->
-    <div class="slide">
-      <div class="slide-header">
-        <span class="tag tag-purple">High-Level Roadmap</span>
-        <span style="color: var(--text-muted); font-size: 0.85rem;">Evolution of Concepts</span>
-      </div>
-      <h2>The 5-Week Learning Arc</h2>
-      <p>How our engineering toolset layered together week after week:</p>
-
-      <table class="timeline-table">
-        <thead>
-          <tr>
-            <th>Week</th>
-            <th>Primary Pillar</th>
-            <th>Core Concepts Mastered</th>
-            <th>Deliverable / Capstone</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr>
-            <td><strong>Week 1</strong></td>
-            <td>Python Basics &amp; Control Flow</td>
-            <td>Data types, conditionals, while/for loops, index slicing (<code>log[-3:]</code>)</td>
-            <td>Console Mini-Adventure Engine</td>
-          </tr>
-          <tr>
-            <td><strong>Week 2</strong></td>
-            <td>Data Structures &amp; Manipulation</td>
-            <td>Lists, Dicts, Sets, List Comprehensions, <code>dict.get()</code> lookups</td>
-            <td>Inventory &amp; Market Transaction System</td>
-          </tr>
-          <tr>
-            <td><strong>Week 3</strong></td>
-            <td>Scientific Python &amp; Telemetry</td>
-            <td>NumPy vectorization, 2D arrays, boolean masking, <code>np.clip()</code>, Matplotlib</td>
-            <td>Automated Match Telemetry Dashboard</td>
-          </tr>
-          <tr>
-            <td><strong>Week 4</strong></td>
-            <td>Object-Oriented Architecture</td>
-            <td>Classes, methods, invariants, inheritance, <code>super()</code>, unit assertions</td>
-            <td>Battle Arena Simulator (Fighter / Warrior / Mage)</td>
-          </tr>
-          <tr>
-            <td><strong>Week 5</strong></td>
-            <td>Algorithmic Puzzles &amp; Heuristics</td>
-            <td>Recursion, call stacks, DFS backtracking, rule-based Game AI</td>
-            <td>Towers of Hanoi, Maze Runner &amp; Tic-Tac-Toe AI</td>
-          </tr>
-        </tbody>
-      </table>
-    </div>
-
-    <!-- WEEKS 1 & 2 DEEP DIVE -->
-    <div class="slide">
-      <div class="slide-header">
-        <span class="tag tag-blue">Weeks 1 &amp; 2 Recap</span>
-        <span style="color: var(--text-muted); font-size: 0.85rem;">Python Core Fundamentals</span>
-      </div>
-      <h2>Pillar 1: Data Structures &amp; Clean Slicing</h2>
-      <p>Writing expressive, pythonic code without redundant nested loops:</p>
-
-      <div class="grid-2">
-        <div class="card" style="border-top: 3px solid var(--accent);">
-          <h3>Negative Slicing &amp; Sets</h3>
-          <p>Instant tail extraction without measuring <code>len()</code>:</p>
-          <pre># Last 3 rounds:
-recent = combat_log[-3:]
-
-# O(1) membership lookups:
-visited = set()
-visited.add((r, c))
-if (r, c) in visited:
-    # Never visit twice!</pre>
+      <section class="slide slide-hero active" data-title="5-Week Python Masterclass Review">
+        <div class="kicker">WEEKS 6&ndash;7 &bull; CURRICULUM MILESTONE REVIEW</div>
+        <h1>5-Week Python Masterclass<br><span style="color:#5eead4;">Complete Curriculum Roadmap</span></h1>
+        <p class="subtitle">Connect every skill from Lessons 01&ndash;05 &mdash; core syntax, data structures, NumPy/Matplotlib, OOP guardrails, recursion, and Game AI &mdash; right before launching into Machine Learning!</p>
+        <div class="hero-pills">
+          <span class="hero-pill">Lessons 01&ndash;02: Core Python &amp; Collections</span>
+          <span class="hero-pill">Lesson 03: NumPy &amp; Matplotlib</span>
+          <span class="hero-pill">Lesson 04: OOP &amp; Recursion</span>
+          <span class="hero-pill">Lesson 05: DFS &amp; Tic-Tac-Toe AI</span>
         </div>
-
-        <div class="card" style="border-top: 3px solid var(--accent-purple);">
-          <h3>Comprehensions &amp; Safe Dicts</h3>
-          <p>Transforming and querying data safely:</p>
-          <pre># Filter levels in one line:
-veterans = [x for x in levels if x >= 20]
-
-# Safe access (prevents KeyError):
-gold = player.get("gold", 0)</pre>
+        <div class="btn-row">
+          <button class="btn btn-hero" type="button" data-goto="1">Start Review &rarr;</button>
         </div>
-      </div>
-    </div>
+      </section>
 
-    <!-- WEEK 3 DEEP DIVE -->
-    <div class="slide">
-      <div class="slide-header">
-        <span class="tag tag-amber">Week 3 Recap</span>
-        <span style="color: var(--text-muted); font-size: 0.85rem;">NumPy &amp; Matplotlib</span>
-      </div>
-      <h2>Pillar 2: Vectorized Math &amp; Visualization</h2>
-      <p>Moving from slow single-item loops to vectorized C-speed array operations:</p>
+      <section class="slide" data-title="The 5-Week Learning Arc">
+        <div class="kicker">HIGH-LEVEL ROADMAP</div>
+        <h2>The 5-Lesson Python Learning Arc</h2>
+        <table class="cmp">
+          <thead>
+            <tr>
+              <th scope="col">Lesson</th>
+              <th scope="col">Primary Pillar</th>
+              <th scope="col">Core Concepts Mastered</th>
+              <th scope="col">Hands-On Deliverable</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td><strong>Lesson 01</strong></td><td>Foundations &amp; Core I/O</td><td>Types, <code>input()</code> casting, f-strings, <code>if/else</code>, <code>def</code>, lists, arrays, dicts</td><td>4-Error Bug Hunt &amp; RPG Item Merchant</td></tr>
+            <tr><td><strong>Lesson 02</strong></td><td>Data Structures in Action</td><td>Slicing (<code>[start:stop:step]</code>), loops, <code>enumerate()</code>, <code>.get()</code> tallying, nested dicts/lists</td><td>Dungeon Loot Sorter, Boba Bar &amp; Raid</td></tr>
+            <tr><td><strong>Lesson 03</strong></td><td>Numbers &amp; Visual Intuition</td><td>NumPy vectorization, 2D grids, <code>np.clip()</code>, grayscale pixels, Matplotlib plots</td><td>Night Vision Sensor &amp; Boss Health Curve</td></tr>
+            <tr><td><strong>Lesson 04</strong></td><td>Software Engineering &amp; OOP</td><td>Classes, invariants, <code>try/except/raise</code>, type hints, <code>assert</code>, <code>super()</code>, recursion</td><td>RPG Battle Engine &amp; Recursive Key Hunter</td></tr>
+            <tr><td><strong>Lesson 05</strong></td><td>Puzzles &amp; Game Heuristics</td><td>Towers of Hanoi, DFS backtracking, 2D NumPy win scanners, 4-tier Game AI</td><td>Maze Runner &amp; Interactive Tic-Tac-Toe AI</td></tr>
+          </tbody>
+        </table>
+      </section>
 
-      <div class="grid-2">
-        <div class="card" style="border-top: 3px solid var(--accent-amber);">
-          <h3>NumPy Vectorization &amp; Clamping</h3>
-          <p>Broadcasting operations across arrays instantaneously:</p>
-          <pre>import numpy as np
+      <section class="slide" data-title="Pillar 1: Slicing, Loops & Safe Dicts">
+        <div class="kicker">LESSONS 01 &amp; 02 RECAP</div>
+        <h2>Pillar 1: Slicing, Loops &amp; Safe Dictionaries</h2>
+        <div class="grid-2">
+          <div class="card blue">
+            <h3>Slicing &amp; <code>enumerate()</code></h3>
+            <pre tabindex="0"><code><span class="cm"># Reverse or grab last 2 items cleanly</span>
+rev = loot[::-<span class="num">1</span>]
+tail = loot[-<span class="num">2</span>:]
 
-# Double damage and add bonus in one step:
-boosted = 2 * base_dmg + 5
+<span class="cm"># Numbered iteration without manual i += 1</span>
+<span class="kw">for</span> rank, name <span class="kw">in</span> <span class="fn">enumerate</span>(players, start=<span class="num">1</span>):
+    <span class="fn">print</span>(<span class="st">f"#&#123;rank&#125;: &#123;name&#125;"</span>)</code></pre>
+          </div>
+          <div class="card indigo">
+            <h3>Frequency Counting &amp; Nested State</h3>
+            <pre tabindex="0"><code><span class="cm"># Tally without KeyError</span>
+counts[item] = counts.<span class="fn">get</span>(item, <span class="num">0</span>) + <span class="num">1</span>
 
-# Boolean Masking:
-survivors = hp_arr[hp_arr > 0]
-
-# Value Clamping:
-safe_hp = np.clip(raw_hp, 0, 100)</pre>
+<span class="cm"># Mutate safely when removing from a list</span>
+<span class="kw">for</span> x <span class="kw">in</span> bag[:]:
+    <span class="kw">if</span> x == <span class="st">"Stone"</span>:
+        bag.<span class="fn">remove</span>(x)</code></pre>
+          </div>
         </div>
+      </section>
 
-        <div class="card" style="border-top: 3px solid var(--accent-green);">
-          <h3>Matplotlib Telemetry Dashboards</h3>
-          <p>Plotting curves and calculating delta spikes:</p>
-          <pre>import matplotlib.pyplot as plt
+      <section class="slide" data-title="Pillar 2: NumPy & Matplotlib">
+        <div class="kicker">LESSON 03 RECAP</div>
+        <h2>Pillar 2: Vectorized Math, 2D Grids &amp; Vision</h2>
+        <div class="grid-2">
+          <div class="card amber">
+            <h3>Vectorization &amp; Overflow Guardrails</h3>
+            <pre tabindex="0"><code><span class="kw">import</span> numpy <span class="kw">as</span> np
 
-# Compute round-by-round damage absorbed:
-dmg_taken = np.maximum(0, -np.diff(hp_history))
+<span class="cm"># Element-wise math (not list repetition!)</span>
+boosted = np.<span class="fn">array</span>([<span class="num">10</span>, <span class="num">20</span>, <span class="num">30</span>]) * <span class="num">3</span> + <span class="num">5</span>
 
-# Multi-panel visualization:
-fig, axes = plt.subplots(1, 2, figsize=(12, 4))
-axes[0].plot(rounds, hp_history, marker='o')
-axes[1].bar(rounds[1:], dmg_taken)</pre>
+<span class="cm"># 2D slicing &amp; 8-bit pixel clamping</span>
+grid[<span class="num">2</span>:<span class="num">6</span>, <span class="num">2</span>:<span class="num">6</span>] = <span class="num">5</span>
+safe_img = np.<span class="fn">clip</span>(dark_sensor * <span class="num">3</span>, <span class="num">0</span>, <span class="num">255</span>)</code></pre>
+          </div>
+          <div class="card teal">
+            <h3>Visualizing Curves &amp; Pixel Grids</h3>
+            <pre tabindex="0"><code><span class="kw">import</span> matplotlib.pyplot <span class="kw">as</span> plt
+
+fig, axes = plt.<span class="fn">subplots</span>(<span class="num">1</span>, <span class="num">2</span>, figsize=(<span class="num">9</span>, <span class="num">4</span>))
+axes[<span class="num">0</span>].<span class="fn">plot</span>(levels, levels ** <span class="num">2</span> * <span class="num">15</span>)
+axes[<span class="num">1</span>].<span class="fn">imshow</span>(safe_img, cmap=<span class="st">"gray"</span>,
+               vmin=<span class="num">0</span>, vmax=<span class="num">255</span>)
+plt.<span class="fn">show</span>()</code></pre>
+          </div>
         </div>
-      </div>
-    </div>
+      </section>
 
-    <!-- WEEK 4 DEEP DIVE -->
-    <div class="slide">
-      <div class="slide-header">
-        <span class="tag tag-green">Week 4 Recap</span>
-        <span style="color: var(--text-muted); font-size: 0.85rem;">Object-Oriented Programming</span>
-      </div>
-      <h2>Pillar 3: Classes, Invariants &amp; Inheritance</h2>
-      <p>Encapsulating state inside guarded objects and building robust hierarchies:</p>
-
-      <div class="grid-2">
-        <div class="card" style="border-top: 3px solid var(--accent-green);">
-          <h3>Encapsulation &amp; Invariants</h3>
-          <p>Never let outside code mutate state into illegal states:</p>
-          <pre>class Fighter:
-    def __init__(self, name: str, hp: int):
+      <section class="slide" data-title="Pillar 3: OOP, Guardrails & Inheritance">
+        <div class="kicker">LESSON 04 RECAP</div>
+        <h2>Pillar 3: Classes, Invariants &amp; Inheritance</h2>
+        <div class="grid-2">
+          <div class="card green">
+            <h3>Encapsulation &amp; <code>assert</code> Tests</h3>
+            <pre tabindex="0"><code><span class="kw">class</span> <span class="fn">Fighter</span>:
+    <span class="kw">def</span> <span class="fn">__init__</span>(self, name: <span class="fn">str</span>, hp: <span class="fn">int</span>):
         self.name = name
         self.hp = hp
 
-    def take_damage(self, amount: int) -> None:
-        # Guardrail: HP can never drop below 0
-        self.hp = max(0, self.hp - amount)</pre>
-        </div>
-
-        <div class="card" style="border-top: 3px solid var(--accent-purple);">
-          <h3>Inheritance &amp; <code>super()</code></h3>
-          <p>Extending base behavior without rewriting constructors:</p>
-          <pre>class Warrior(Fighter):
-    def __init__(self, name: str, hp: int, shield: int = 30):
-        super().__init__(name, hp)
+    <span class="kw">def</span> <span class="fn">take_damage</span>(self, amount: <span class="fn">int</span>) -&gt; <span class="kw">None</span>:
+        self.hp = <span class="fn">max</span>(<span class="num">0</span>, self.hp - amount)</code></pre>
+          </div>
+          <div class="card indigo">
+            <h3>Extending With <code>super()</code></h3>
+            <pre tabindex="0"><code><span class="kw">class</span> <span class="fn">Warrior</span>(Fighter):
+    <span class="kw">def</span> <span class="fn">__init__</span>(self, name, hp, shield=<span class="num">30</span>):
+        <span class="fn">super</span>().<span class="fn">__init__</span>(name, hp)
         self.shield = shield
 
-    def take_damage(self, amount: int) -> None:
-        blocked = min(self.shield, amount)
+    <span class="kw">def</span> <span class="fn">take_damage</span>(self, amount: <span class="fn">int</span>) -&gt; <span class="kw">None</span>:
+        blocked = <span class="fn">min</span>(self.shield, amount)
         self.shield -= blocked
-        super().take_damage(amount - blocked)</pre>
+        <span class="fn">super</span>().<span class="fn">take_damage</span>(amount - blocked)</code></pre>
+          </div>
         </div>
-      </div>
+      </section>
+
+      <section class="slide" data-title="Pillar 4: Recursion, Backtracking & Game AI">
+        <div class="kicker">LESSON 05 RECAP</div>
+        <h2>Pillar 4: Recursion, Backtracking &amp; Game Heuristics</h2>
+        <div class="grid-3">
+          <div class="card indigo">
+            <h3>Towers of Hanoi</h3>
+            <ul class="clean">
+              <li>Move <em>N</em> &minus; 1 disks to Aux</li>
+              <li>Move largest disk to Target</li>
+              <li>Move <em>N</em> &minus; 1 disks to Target</li>
+              <li>Requires <strong>2<sup>N</sup> &minus; 1</strong> moves</li>
+            </ul>
+          </div>
+          <div class="card blue">
+            <h3>DFS Maze Runner</h3>
+            <ul class="clean">
+              <li>Drop breadcrumb: <code>visited.add()</code></li>
+              <li>Explore 4 directions safely</li>
+              <li>Hit a dead end? <code>path.pop()</code></li>
+              <li>Unwind cleanly up the call stack</li>
+            </ul>
+          </div>
+          <div class="card green">
+            <h3>4-Tier Tic-Tac-Toe AI</h3>
+            <ul class="clean">
+              <li><strong>Rule 1:</strong> Immediate Win</li>
+              <li><strong>Rule 2:</strong> Emergency Block</li>
+              <li><strong>Rule 3:</strong> Claim Center <code>(1, 1)</code></li>
+              <li><strong>Rule 4:</strong> Claim Open Corners</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <section class="slide slide-end" data-title="Bridging Into Machine Learning (Classes 8–10)">
+        <div class="kicker">WHAT COMES NEXT &bull; LESSONS 08&ndash;10</div>
+        <h1>From Rule-Based Code to Machine Learning!</h1>
+        <p class="subtitle">In Lesson 05 you hand-coded AI rules. Starting in Lesson 08, you feed real numeric datasets into <code>scikit-learn</code> so the computer <em>discovers the rules from data</em>!</p>
+        <div class="grid-2">
+          <div class="card glass">
+            <h3>Tools You Already Mastered</h3>
+            <ul class="clean">
+              <li><strong>NumPy 2D Matrices:</strong> Represent input feature tables (<em>X</em>) and target arrays (<em>y</em>).</li>
+              <li><strong>Matplotlib Charts:</strong> Visualize scatter data, residuals, loss parabolas, and 3D planes.</li>
+              <li><strong>OOP Classes (<code>.fit()</code>, <code>.predict()</code>):</strong> The exact interface used by <code>scikit-learn</code>!</li>
+            </ul>
+          </div>
+          <div class="card glass">
+            <h3>Your Machine Learning Arc Ahead</h3>
+            <ul class="clean">
+              <li><strong>Lesson 08:</strong> ML Foundations &amp; Linear Regression (<code>y = mx + b</code>, MSE, RMSE, <em>R</em>&sup2;).</li>
+              <li><strong>Lesson 09:</strong> Algebra Under the Hood (Parabola Vertex, Gradient Descent) &amp; Multiple Features.</li>
+              <li><strong>Lesson 10:</strong> Real-World California Housing Regression (Train/Test Splits &amp; Scaling).</li>
+            </ul>
+          </div>
+        </div>
+        <div class="btn-row">
+          <button class="btn btn-hero" type="button" data-goto="0">Restart Review</button>
+        </div>
+      </section>
+
     </div>
-
-    <!-- WEEK 5 DEEP DIVE -->
-    <div class="slide">
-      <div class="slide-header">
-        <span class="tag tag-rose">Week 5 Recap</span>
-        <span style="color: var(--text-muted); font-size: 0.85rem;">Puzzles &amp; Game Intelligence</span>
-      </div>
-      <h2>Pillar 4: Recursion, Backtracking &amp; Game Heuristics</h2>
-      <p>Solving complex challenges by breaking them into recursive subproblems and rules:</p>
-
-      <div class="grid-3">
-        <div class="card" style="border-top: 3px solid var(--accent-purple);">
-          <h3>Towers of Hanoi</h3>
-          <p><strong>Divide &amp; Conquer:</strong></p>
-          <ul>
-            <li>Move $N-1$ disks to Aux</li>
-            <li>Move largest disk to Target</li>
-            <li>Move $N-1$ disks to Target</li>
-            <li>$2^N - 1$ optimal moves</li>
-          </ul>
-        </div>
-
-        <div class="card" style="border-top: 3px solid var(--accent);">
-          <h3>DFS Maze Backtracking</h3>
-          <p><strong>Exhaustive Exploration:</strong></p>
-          <ul>
-            <li>Step forward: <code>visited.add()</code></li>
-            <li>Try 4 neighbors (D, R, U, L)</li>
-            <li>Hit a dead end? <code>path.pop()</code></li>
-            <li>Backtrack along call stack</li>
-          </ul>
-        </div>
-
-        <div class="card" style="border-top: 3px solid var(--accent-green);">
-          <h3>Rule-Based Game AI</h3>
-          <p><strong>Prioritized Decisions:</strong></p>
-          <ul>
-            <li><strong>Rule 1:</strong> Immediate Win</li>
-            <li><strong>Rule 2:</strong> Emergency Block</li>
-            <li><strong>Rule 3:</strong> Claim Center <code>(1, 1)</code></li>
-            <li><strong>Rule 4:</strong> Open Slot Fallback</li>
-          </ul>
-        </div>
-      </div>
+  </main>
+  <footer class="nav-bar">
+    <div class="nav-title">
+      <span>Weeks 6–7 · Curriculum Review</span>
+      <span aria-hidden="true" style="color:#475569;">|</span>
+      <span id="navSlideName" class="nav-slide-name" aria-live="polite"></span>
     </div>
-
-    <!-- LOOKING FORWARD TO ML -->
-    <div class="slide">
-      <div class="slide-header">
-        <span class="tag tag-blue">What Comes Next</span>
-        <span style="color: var(--text-muted); font-size: 0.85rem;">Bridging Code into Machine Learning</span>
-      </div>
-      <h2>The Machine Learning Frontier Ahead</h2>
-      <p>Everything built over the last 5 weeks directly maps into the machine learning engineering pipeline:</p>
-
-      <div class="grid-2">
-        <div class="card" style="border-top: 3px solid var(--accent-purple);">
-          <h3 style="color: var(--accent-purple);">What We Built (Foundation)</h3>
-          <ul>
-            <li><strong>Game Simulators &amp; Loops:</strong> Generates battle telemetry datasets.</li>
-            <li><strong>2D NumPy Matrices:</strong> Represents Feature Matrices ($X$) and Grids.</li>
-            <li><strong>Matplotlib Visualizations:</strong> Plots model decision curves and loss degradation.</li>
-            <li><strong>Object-Oriented Encapsulation:</strong> Manages state and hyperparameters cleanly.</li>
-          </ul>
-        </div>
-
-        <div class="card" style="border-top: 3px solid var(--accent-green);">
-          <h3 style="color: var(--accent-green);">What Comes Next in ML</h3>
-          <ul>
-            <li><strong>Feature Engineering:</strong> Extracting fighter stats as matrix vectors $X$.</li>
-            <li><strong>Train / Test Splits:</strong> Locking away test matches to test generalization.</li>
-            <li><strong>Decision Tree Classifiers:</strong> Letting the algorithm discover the winning strategy from 500 combat logs.</li>
-            <li><strong>Evaluation &amp; Accuracy:</strong> Measuring confusion matrices and prediction accuracy.</li>
-          </ul>
-        </div>
-      </div>
+    <nav class="dots" id="navDots" aria-label="Slide picker"></nav>
+    <div class="nav-controls">
+      <button class="nav-btn" id="prevBtn" type="button">&larr; Prev</button>
+      <span class="slide-counter" id="slideCounter" aria-live="polite">1 / 1</span>
+      <button class="nav-btn" id="nextBtn" type="button">Next &rarr;</button>
+      <button class="nav-btn" id="fsBtn" type="button" aria-label="Toggle fullscreen" title="Fullscreen">&#x26F6;</button>
     </div>
+  </footer>
+</div>
+<script>
+(() => {
+  "use strict";
+  const slides = Array.from(document.querySelectorAll(".slide"));
+  const dotsWrap = document.getElementById("navDots");
+  const prevBtn = document.getElementById("prevBtn");
+  const nextBtn = document.getElementById("nextBtn");
+  const fsBtn = document.getElementById("fsBtn");
+  const counterEl = document.getElementById("slideCounter");
+  const nameEl = document.getElementById("navSlideName");
+  const progressFill = document.getElementById("progressFill");
+  let current = 0;
 
-  </div>
+  slides.forEach((s, i) => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "nav-dot" + (i === 0 ? " active" : "");
+    b.setAttribute("aria-label", `Go to slide ${i + 1}: ${s.dataset.title || ""}`);
+    b.title = `${i + 1}. ${s.dataset.title || ""}`;
+    b.addEventListener("click", () => goTo(i));
+    dotsWrap.appendChild(b);
+  });
+
+  function goTo(idx) {
+    if (idx < 0 || idx >= slides.length) return;
+    slides[current].classList.remove("active");
+    slides[current].inert = true;
+    dotsWrap.children[current].classList.remove("active");
+    dotsWrap.children[current].removeAttribute("aria-current");
+    current = idx;
+    slides[current].classList.add("active");
+    slides[current].inert = false;
+    slides[current].scrollTop = 0;
+    dotsWrap.children[current].classList.add("active");
+    dotsWrap.children[current].setAttribute("aria-current", "step");
+    counterEl.textContent = `${current + 1} / ${slides.length}`;
+    nameEl.textContent = slides[current].dataset.title || "";
+    prevBtn.disabled = current === 0;
+    nextBtn.disabled = current === slides.length - 1;
+    progressFill.style.width = `${((current + 1) / slides.length) * 100}%`;
+    if (window.history && window.history.replaceState) {
+      window.history.replaceState(null, "", `#slide-${current + 1}`);
+    }
+  }
+
+  slides.forEach((s, i) => { s.inert = i !== 0; });
+  prevBtn.addEventListener("click", () => goTo(current - 1));
+  nextBtn.addEventListener("click", () => goTo(current + 1));
+  if (fsBtn) {
+    fsBtn.addEventListener("click", () => {
+      if (!document.fullscreenElement) document.documentElement.requestFullscreen().catch(() => {});
+      else document.exitFullscreen().catch(() => {});
+    });
+  }
+  document.querySelectorAll("[data-goto]").forEach((btn) => {
+    btn.addEventListener("click", () => goTo(Number(btn.dataset.goto)));
+  });
+  document.querySelectorAll("[data-reveal]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const target = document.getElementById(btn.dataset.reveal);
+      if (!target) return;
+      const open = target.classList.toggle("is-open");
+      btn.setAttribute("aria-expanded", String(open));
+      btn.textContent = open ? (btn.dataset.hideLabel || "Hide Solution") : (btn.dataset.showLabel || "Reveal Solution");
+    });
+  });
+
+  document.addEventListener("keydown", (e) => {
+    const tag = (e.target && e.target.tagName) || "";
+    if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
+    if (e.key === "ArrowRight" || e.key === "PageDown") { e.preventDefault(); goTo(current + 1); }
+    else if (e.key === "ArrowLeft" || e.key === "PageUp") { e.preventDefault(); goTo(current - 1); }
+    else if (e.key === "Home") { e.preventDefault(); goTo(0); }
+    else if (e.key === "End") { e.preventDefault(); goTo(slides.length - 1); }
+  });
+
+  const m = window.location.hash.match(/^#slide-(\d+)$/);
+  if (m) {
+    const targetIdx = Math.max(0, Math.min(slides.length - 1, Number(m[1]) - 1));
+    goTo(targetIdx);
+  } else {
+    goTo(0);
+  }
+  window.__deckGoTo = goTo;
+})();
+
+
+</script>
 </body>
 </html>

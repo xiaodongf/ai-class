@@ -1,0 +1,698 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Week 2: Data Structures in Action — Slicing, Loops &amp; Dictionaries</title>
+<style>
+  :root {
+    --bg: #f8fafc;
+    --surface: #ffffff;
+    --ink: #0f172a;
+    --muted: #475569;
+    --subtle: #64748b;
+    --border: #e2e8f0;
+    --teal: #0d9488;
+    --teal-soft: #ccfbf1;
+    --teal-dark: #115e59;
+    --blue: #0284c7;
+    --blue-soft: #e0f2fe;
+    --indigo: #4f46e5;
+    --indigo-soft: #eef2ff;
+    --amber: #d97706;
+    --amber-soft: #fef3c7;
+    --rose: #e11d48;
+    --rose-soft: #ffe4e6;
+    --green: #059669;
+    --green-soft: #dcfce7;
+    --code-bg: #0f172a;
+    --shadow: 0 12px 32px rgba(15, 23, 42, 0.08);
+  }
+  html, body {
+    box-sizing: border-box;
+    height: 100%;
+    margin: 0;
+    padding: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    background: #e2e8f0;
+    color: var(--ink);
+    overflow: hidden;
+  }
+  *, *::before, *::after { box-sizing: inherit; }
+  h1, h2, h3, p, ul, ol, pre, figure { margin: 0; }
+  .app { display: flex; flex-direction: column; height: 100dvh; width: 100%; }
+  .progress-track { height: 4px; background: #cbd5e1; width: 100%; flex-shrink: 0; }
+  .progress-fill { height: 100%; background: linear-gradient(90deg, var(--teal), var(--indigo)); width: 0%; transition: width 0.25s ease; }
+  .stage { flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; padding: 14px 20px; overflow: hidden; }
+  .deck {
+    width: 100%; max-width: 1140px; height: 100%; max-height: 690px;
+    background: var(--surface); border-radius: 18px; box-shadow: var(--shadow);
+    border: 1px solid #cbd5e1; position: relative; overflow: hidden;
+  }
+  .slide {
+    position: absolute; inset: 0; padding: 30px 44px 28px;
+    display: none; flex-direction: column; overflow-y: auto; gap: 14px;
+    animation: fadeIn 0.2s ease;
+  }
+  .slide.active { display: flex; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+  @media (prefers-reduced-motion: reduce) {
+    .slide { animation: none; }
+    .progress-fill, .btn, .nav-dot { transition: none; }
+  }
+  .slide-hero {
+    background: linear-gradient(135deg, #0f172a 0%, #1e293b 50%, #0f766e 100%);
+    color: #fff; justify-content: center;
+  }
+  .slide-end {
+    background: linear-gradient(135deg, #0f172a 0%, #1e3a5f 55%, #0d9488 100%);
+    color: #fff; justify-content: center;
+  }
+  .kicker {
+    font-size: 0.76rem; font-weight: 800; letter-spacing: 0.1em;
+    text-transform: uppercase; color: var(--teal);
+  }
+  .slide-hero .kicker, .slide-end .kicker { color: #5eead4; }
+  h1 { font-size: clamp(1.95rem, 3.6vw, 3rem); font-weight: 850; line-height: 1.12; letter-spacing: -0.02em; }
+  h2 { font-size: clamp(1.4rem, 2.3vw, 2rem); font-weight: 800; line-height: 1.18; letter-spacing: -0.015em; color: var(--ink); }
+  .slide-hero h2, .slide-end h2 { color: #fff; }
+  .subtitle { font-size: clamp(0.98rem, 1.45vw, 1.18rem); color: #cbd5e1; max-width: 760px; line-height: 1.5; }
+  .lead { font-size: 0.96rem; color: var(--muted); line-height: 1.5; }
+  .hero-pills { display: flex; flex-wrap: wrap; gap: 10px; margin: 6px 0; }
+  .hero-pill {
+    background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.22);
+    color: #f1f5f9; padding: 7px 14px; border-radius: 999px; font-size: 0.85rem; font-weight: 600;
+  }
+  .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; align-items: stretch; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; align-items: stretch; }
+  .grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; align-items: stretch; }
+  .card {
+    background: var(--bg); border: 1.5px solid var(--border); border-radius: 14px;
+    padding: 16px 18px; display: flex; flex-direction: column; gap: 9px;
+  }
+  .card.teal { background: #f0fdfa; border-color: #99f6e4; }
+  .card.blue { background: #f0f9ff; border-color: #bae6fd; }
+  .card.indigo { background: #eef2ff; border-color: #c7d2fe; }
+  .card.amber { background: #fffbeb; border-color: #fde68a; }
+  .card.rose { background: #fff1f2; border-color: #fecdd3; }
+  .card.green { background: #ecfdf5; border-color: #a7f3d0; }
+  .card.glass { background: rgba(255,255,255,0.1); border-color: rgba(255,255,255,0.22); color: #fff; }
+  .card.glass p, .card.glass li { color: #e2e8f0; }
+  .card h3 { font-size: 1.05rem; font-weight: 800; color: var(--ink); }
+  .card.glass h3 { color: #5eead4; }
+  .card p { font-size: 0.92rem; color: var(--muted); line-height: 1.48; }
+  .pill {
+    display: inline-block; width: fit-content; font-size: 0.7rem; font-weight: 800;
+    text-transform: uppercase; letter-spacing: 0.06em; padding: 3px 10px;
+    border-radius: 999px; background: var(--teal-soft); color: var(--teal-dark);
+  }
+  .pill.blue { background: var(--blue-soft); color: #0369a1; }
+  .pill.indigo { background: var(--indigo-soft); color: #3730a3; }
+  .pill.amber { background: var(--amber-soft); color: #92400e; }
+  .pill.rose { background: var(--rose-soft); color: #9f1239; }
+  .pill.green { background: var(--green-soft); color: #065f46; }
+  code {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    background: #e0f2fe; color: #0369a1; padding: 1px 5px; border-radius: 4px; font-size: 0.88em;
+  }
+  .slide-hero code, .slide-end code, .eq-box.dark code {
+    background: rgba(255,255,255,0.14); color: #7dd3fc;
+  }
+  pre {
+    background: var(--code-bg); color: #e2e8f0; border-radius: 11px;
+    padding: 13px 15px; overflow-x: auto; border: 1px solid #1e293b;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.83rem; line-height: 1.55;
+  }
+  pre code { background: transparent; color: inherit; padding: 0; font-size: inherit; }
+  .kw { color: #7dd3fc; font-weight: 600; }
+  .fn { color: #fde047; }
+  .st { color: #86efac; }
+  .num { color: #fda4af; }
+  .cm { color: #94a3b8; font-style: italic; }
+  ul.clean { list-style: none; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+  ul.clean li { position: relative; padding-inline-start: 18px; font-size: 0.92rem; color: var(--muted); line-height: 1.46; }
+  ul.clean li::before { content: ""; position: absolute; inset-inline-start: 0; top: 8px; width: 7px; height: 7px; border-radius: 50%; background: var(--teal); }
+  ul.clean li strong { color: var(--ink); }
+  .card.glass ul.clean li strong { color: #fff; }
+  .eq-box {
+    background: #fff; border: 2px dashed var(--teal); border-radius: 12px;
+    padding: 11px 16px; font-size: 1rem; font-weight: 700; color: var(--ink); text-align: center;
+  }
+  .eq-box.dark { background: #0f172a; color: #5eead4; border-style: solid; border-color: #14b8a6; }
+  table.cmp { width: 100%; border-collapse: collapse; font-size: 0.88rem; background: #fff; border-radius: 10px; overflow: hidden; border: 1.5px solid var(--border); }
+  table.cmp th, table.cmp td { padding: 9px 12px; text-align: start; border-bottom: 1px solid var(--border); vertical-align: top; }
+  table.cmp th { background: #0f172a; color: #f8fafc; font-weight: 700; font-size: 0.8rem; }
+  table.cmp tbody tr:not(:last-child) td { border-bottom: 1px solid var(--border); }
+  table.cmp tbody tr:last-child td { border-bottom: none; }
+  .btn-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    min-height: 38px; padding: 8px 16px; border-radius: 9px; font-family: inherit;
+    font-size: 0.88rem; font-weight: 700; border: 1.5px solid transparent;
+    cursor: pointer; text-decoration: none; transition: background 0.14s ease, border-color 0.14s ease;
+  }
+  .btn-hero { background: #14b8a6; color: #042f2e; font-size: 0.96rem; padding: 11px 20px; }
+  .btn-hero:hover:not(:disabled) { background: #2dd4bf; }
+  .btn-teal { background: var(--teal); color: #fff; }
+  .btn-teal:hover:not(:disabled) { background: var(--teal-dark); }
+  .btn-outline { background: #fff; color: var(--ink); border-color: #cbd5e1; }
+  .btn-outline:hover:not(:disabled) { background: #f1f5f9; border-color: #94a3b8; }
+  .btn-outline.active-choice { background: #0f172a; color: #fff; border-color: #0f172a; }
+  .btn-ghost { background: rgba(255,255,255,0.1); color: #fff; border-color: rgba(255,255,255,0.32); padding: 11px 18px; }
+  .btn-ghost:hover:not(:disabled) { background: rgba(255,255,255,0.2); }
+  .btn:disabled { opacity: 0.4; cursor: not-allowed; }
+  .ctrl-panel { background: var(--bg); border: 1.5px solid var(--border); border-radius: 12px; padding: 13px 16px; display: flex; flex-direction: column; gap: 10px; }
+  .reveal-box { display: none; }
+  .reveal-box.is-open { display: block; }
+  .nav-bar {
+    height: 56px; background: #0f172a; color: #e2e8f0;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 22px; flex-shrink: 0; gap: 12px;
+  }
+  .nav-title { font-size: 0.85rem; font-weight: 700; color: #cbd5e1; display: flex; align-items: center; gap: 10px; min-width: 0; }
+  .nav-slide-name { color: #5eead4; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .nav-controls { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+  .nav-btn {
+    background: rgba(255,255,255,0.1); color: #fff; border: 1px solid rgba(255,255,255,0.2);
+    min-height: 34px; padding: 6px 13px; border-radius: 8px; font-family: inherit;
+    font-size: 0.83rem; font-weight: 700; cursor: pointer;
+  }
+  .nav-btn:hover:not(:disabled) { background: rgba(255,255,255,0.2); }
+  .nav-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+  .slide-counter { font-size: 0.84rem; font-weight: 700; color: #94a3b8; min-width: 58px; text-align: center; }
+  .dots { display: flex; gap: 6px; align-items: center; }
+  .nav-dot {
+    width: 10px; height: 10px; border-radius: 50%; background: #475569; border: none;
+    cursor: pointer; padding: 0; transition: transform 0.18s ease, background 0.18s ease;
+  }
+  .nav-dot.active { background: #2dd4bf; transform: scale(1.25); }
+  :where(a, button, input, pre):focus-visible { outline: 3px solid #2dd4bf; outline-offset: 2px; }
+  .slice-cells { display: flex; flex-wrap: wrap; gap: 8px; }
+  .slice-cell {
+    flex: 1; min-width: 92px; padding: 10px 8px; border-radius: 10px;
+    border: 1.5px solid var(--border); background: #fff; text-align: center;
+  }
+  .slice-cell.picked { background: #ccfbf1; border-color: var(--teal); color: var(--teal-dark); font-weight: 800; }
+  .slice-idx { font-size: 0.72rem; color: var(--subtle); font-family: ui-monospace, Menlo, monospace; }
+  .pixel-grid { display: grid; gap: 3px; width: fit-content; margin: 0 auto; }
+  .pixel-cell {
+    width: 44px; height: 44px; border-radius: 6px; border: 1px solid #cbd5e1;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 0.74rem; font-weight: 800; font-family: ui-monospace, Menlo, monospace;
+  }
+  .stack-frame {
+    padding: 9px 14px; border-radius: 9px; border: 1.5px solid var(--border);
+    background: #fff; font-family: ui-monospace, Menlo, monospace; font-size: 0.85rem;
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  .stack-frame.active-frame { background: #eef2ff; border-color: var(--indigo); color: #312e81; font-weight: 800; }
+  .stack-frame.resolved-frame { background: #ecfdf5; border-color: var(--green); color: #065f46; }
+  @media (max-width: 860px) {
+    .stage { padding: 8px; }
+    .slide { padding: 20px 18px; }
+    .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; }
+    .dots { display: none; }
+    .nav-bar { padding: 0 12px; }
+    .nav-title > span:first-child, .nav-title > span:nth-child(2) { display: none; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="progress-track" aria-hidden="true"><div class="progress-fill" id="progressFill"></div></div>
+  <main class="stage" aria-label="Week 2: Data Structures in Action — Slicing, Loops &amp; Dictionaries">
+    <div class="deck" id="deck">
+
+      <section class="slide slide-hero active" data-title="Data Structures in Action">
+        <div class="kicker">PYTHON &amp; AI MASTERCLASS &bull; LESSON 02</div>
+        <h1>Data Structures in Action:<br><span style="color:#5eead4;">Slicing, Loops &amp; Nested Systems</span></h1>
+        <p class="subtitle">Level up from static variables to dynamic <strong>list slicing</strong>, <code>for</code> loops with <code>enumerate()</code>, safe dictionary patterns, and nested game architectures.</p>
+        <div class="hero-pills">
+          <span class="hero-pill">Part 1: List Slicing &amp; Methods</span>
+          <span class="hero-pill">Part 2: Loops &amp; enumerate()</span>
+          <span class="hero-pill">Part 3: Dictionaries &amp; Nesting</span>
+          <span class="hero-pill">Part 4: 3 Quests + Boss Challenge</span>
+        </div>
+        <div class="btn-row">
+          <button class="btn btn-hero" type="button" data-goto="1">Start Lesson &rarr;</button>
+          <a class="btn btn-ghost" href="https://colab.research.google.com/drive/1JOZNgLovfHezi5vw024rK8QlHuUo-NQ7" target="_blank" rel="noopener">Open Week 2 Colab</a>
+        </div>
+      </section>
+
+      <section class="slide" data-title="Week 1 Recap vs. Week 2 Level-Up">
+        <div class="kicker">WARM-UP &bull; BRIDGE</div>
+        <h2>Week 1 Recap vs. Week 2 Level-Up</h2>
+        <div class="grid-2">
+          <div class="card">
+            <span class="pill blue">Week 1: Static Access</span>
+            <h3>One Item at a Time</h3>
+            <p>We created variables, flat lists, and single dictionaries &mdash; accessing one slot manually.</p>
+            <pre tabindex="0"><code>hero = <span class="st">"Aria"</span>
+hp = <span class="num">100</span>
+bag = [<span class="st">"Sword"</span>, <span class="st">"Shield"</span>, <span class="st">"Potion"</span>]
+stats = &#123;<span class="st">"atk"</span>: <span class="num">25</span>, <span class="st">"def"</span>: <span class="num">15</span>&#125;</code></pre>
+          </div>
+          <div class="card teal">
+            <span class="pill">Week 2: Dynamic Systems</span>
+            <h3>Slicing, Loops &amp; Nested State</h3>
+            <p>Now we slice sub-lists in one line, automate loops, and manage whole parties of characters.</p>
+            <pre tabindex="0"><code>top_gear = bag[<span class="num">0</span>:<span class="num">2</span>]          <span class="cm"># ['Sword', 'Shield']</span>
+<span class="kw">for</span> item <span class="kw">in</span> bag:
+    <span class="fn">print</span>(<span class="st">f"Equipping: &#123;item&#125;"</span>)
+mana = stats.<span class="fn">get</span>(<span class="st">"mp"</span>, <span class="num">0</span>)    <span class="cm"># safe default</span></code></pre>
+          </div>
+        </div>
+      </section>
+
+      <section class="slide" data-title="Interactive List Slicing Explorer">
+        <div class="kicker">PART 01 &bull; SLICING SYNTAX</div>
+        <h2>List Slicing: <code>loot[start : stop : step]</code></h2>
+        <p class="lead"><strong>Start is inclusive</strong>; <strong>stop is strictly exclusive</strong>. Click any slice expression below to see which slots get selected!</p>
+        <div class="ctrl-panel">
+          <div class="btn-row" id="sliceBtns">
+            <button class="btn btn-outline active-choice" type="button" data-slice="0:2"><code>loot[0:2]</code> (First 2)</button>
+            <button class="btn btn-outline" type="button" data-slice="2:"><code>loot[2:]</code> (Index 2 to end)</button>
+            <button class="btn btn-outline" type="button" data-slice=":3"><code>loot[:3]</code> (First 3)</button>
+            <button class="btn btn-outline" type="button" data-slice="::2"><code>loot[::2]</code> (Every 2nd)</button>
+            <button class="btn btn-outline" type="button" data-slice="-2:"><code>loot[-2:]</code> (Last 2)</button>
+            <button class="btn btn-outline" type="button" data-slice="::-1"><code>loot[::-1]</code> (Reversed)</button>
+          </div>
+          <div class="slice-cells" id="sliceCells" aria-label="Loot list elements"></div>
+          <div class="eq-box dark" id="sliceResult" aria-live="polite"></div>
+        </div>
+      </section>
+
+      <section class="slide" data-title="Advanced Slicing Tricks">
+        <div class="kicker">PART 01 &bull; SLICING PATTERNS</div>
+        <h2>Advanced Slicing: Steps, Tails &amp; Safe Clones</h2>
+        <div class="grid-2">
+          <div class="card">
+            <h3>Step Intervals &amp; Reversal</h3>
+            <p>Jump across elements or reverse any sequence cleanly using the third parameter (<code>step</code>).</p>
+            <pre tabindex="0"><code>nums = [<span class="num">10</span>, <span class="num">20</span>, <span class="num">30</span>, <span class="num">40</span>, <span class="num">50</span>, <span class="num">60</span>]
+
+<span class="cm"># Take every second element</span>
+even_slots = nums[::<span class="num">2</span>]     <span class="cm"># [10, 30, 50]</span>
+
+<span class="cm"># Instant list reverse (returns a new list)</span>
+rev_nums = nums[::-<span class="num">1</span>]      <span class="cm"># [60, 50, 40, 30, 20, 10]</span></code></pre>
+          </div>
+          <div class="card">
+            <h3>Negative Indices &amp; Safe Cloning</h3>
+            <p>Count backward from the tail or duplicate a list before modifying it.</p>
+            <pre tabindex="0"><code><span class="cm"># Last 3 elements</span>
+tail_items = nums[-<span class="num">3</span>:]     <span class="cm"># [40, 50, 60]</span>
+
+<span class="cm"># Trim first and last elements</span>
+middle_items = nums[<span class="num">1</span>:-<span class="num">1</span>]  <span class="cm"># [20, 30, 40, 50]</span>
+
+<span class="cm"># Safe shallow clone (won't alter original)</span>
+safe_backup = nums[:]</code></pre>
+          </div>
+        </div>
+      </section>
+
+      <section class="slide" data-title="List Methods With Game Examples">
+        <div class="kicker">PART 01 &bull; MUTATING LISTS</div>
+        <h2>List Methods With Game Examples</h2>
+        <div class="grid-3">
+          <div class="card blue">
+            <span class="pill blue">Adding</span>
+            <h3><code>.append()</code> &amp; <code>.insert()</code></h3>
+            <p>Add to the back or place an item at a specific index.</p>
+            <pre tabindex="0"><code>inv = [<span class="st">"Dagger"</span>]
+inv.<span class="fn">append</span>(<span class="st">"Torch"</span>)
+inv.<span class="fn">insert</span>(<span class="num">0</span>, <span class="st">"Crown"</span>)
+<span class="cm"># ['Crown', 'Dagger', 'Torch']</span></code></pre>
+          </div>
+          <div class="card rose">
+            <span class="pill rose">Removing</span>
+            <h3><code>.remove()</code> &amp; <code>.pop()</code></h3>
+            <p>Delete by name or pop an item off and capture it.</p>
+            <pre tabindex="0"><code>inv.<span class="fn">remove</span>(<span class="st">"Dagger"</span>)
+dropped = inv.<span class="fn">pop</span>()
+<span class="cm"># dropped == 'Torch'</span>
+<span class="cm"># inv == ['Crown']</span></code></pre>
+          </div>
+          <div class="card teal">
+            <span class="pill">Organizing</span>
+            <h3><code>.sort()</code> &amp; <code>.count()</code></h3>
+            <p>Sort scores in-place or count duplicates.</p>
+            <pre tabindex="0"><code>scores = [<span class="num">45</span>, <span class="num">90</span>, <span class="num">12</span>, <span class="num">90</span>]
+scores.<span class="fn">sort</span>()
+<span class="cm"># [12, 45, 90, 90]</span>
+total_90 = scores.<span class="fn">count</span>(<span class="num">90</span>)
+<span class="cm"># total_90 == 2</span></code></pre>
+          </div>
+        </div>
+      </section>
+
+      <section class="slide" data-title="For Loops & enumerate()">
+        <div class="kicker">PART 02 &bull; ITERATION</div>
+        <h2><code>for</code> Loops &amp; the Pythonic <code>enumerate()</code></h2>
+        <div class="grid-2">
+          <div class="card rose">
+            <span class="pill rose">Clunky Pattern</span>
+            <h3>Manual Counter Variables</h3>
+            <p>Tracking ranks by hand adds extra lines and makes off-by-one bugs easy.</p>
+            <pre tabindex="0"><code>players = [<span class="st">"Aria"</span>, <span class="st">"Kai"</span>, <span class="st">"Maya"</span>]
+i = <span class="num">1</span>
+<span class="kw">for</span> p <span class="kw">in</span> players:
+    <span class="fn">print</span>(<span class="st">f"Rank #&#123;i&#125;: &#123;p&#125;"</span>)
+    i += <span class="num">1</span>  <span class="cm"># easy to forget!</span></code></pre>
+          </div>
+          <div class="card green">
+            <span class="pill green">Pythonic Way</span>
+            <h3><code>enumerate(items, start=1)</code></h3>
+            <p>Yields both the rank number and the item automatically on every iteration.</p>
+            <pre tabindex="0"><code>players = [<span class="st">"Aria"</span>, <span class="st">"Kai"</span>, <span class="st">"Maya"</span>]
+
+<span class="kw">for</span> rank, p <span class="kw">in</span> <span class="fn">enumerate</span>(players, start=<span class="num">1</span>):
+    <span class="fn">print</span>(<span class="st">f"Rank #&#123;rank&#125;: &#123;p&#125;"</span>)
+<span class="cm"># Rank #1: Aria</span>
+<span class="cm"># Rank #2: Kai</span>
+<span class="cm"># Rank #3: Maya</span></code></pre>
+          </div>
+        </div>
+      </section>
+
+      <section class="slide" data-title="Dictionaries: Stats, Counting & .items()">
+        <div class="kicker">PART 03 &bull; DICTIONARIES</div>
+        <h2>Dictionaries: Safe Lookups, Tallying &amp; <code>.items()</code></h2>
+        <div class="grid-2">
+          <div class="card">
+            <h3>Updating &amp; Reading Stats</h3>
+            <pre tabindex="0"><code>hero = &#123;<span class="st">"name"</span>: <span class="st">"Kai"</span>, <span class="st">"hp"</span>: <span class="num">90</span>, <span class="st">"level"</span>: <span class="num">3</span>&#125;
+
+hero[<span class="st">"hp"</span>] -= <span class="num">25</span>          <span class="cm"># hp becomes 65</span>
+hero[<span class="st">"shield"</span>] = <span class="num">40</span>       <span class="cm"># add new key</span>
+
+<span class="cm"># Loop through key AND value cleanly</span>
+<span class="kw">for</span> k, v <span class="kw">in</span> hero.<span class="fn">items</span>():
+    <span class="fn">print</span>(<span class="st">f"&#123;k.upper()&#125;: &#123;v&#125;"</span>)</code></pre>
+          </div>
+          <div class="card teal">
+            <span class="pill">Frequency Counter Pattern</span>
+            <h3>Tallying With <code>.get(key, 0) + 1</code></h3>
+            <p>The #1 dictionary idiom for counting orders, votes, or word frequencies:</p>
+            <pre tabindex="0"><code>orders = [<span class="st">"Matcha"</span>, <span class="st">"Taro"</span>, <span class="st">"Matcha"</span>]
+counts = &#123;&#125;
+<span class="kw">for</span> drink <span class="kw">in</span> orders:
+    counts[drink] = counts.<span class="fn">get</span>(drink, <span class="num">0</span>) + <span class="num">1</span>
+<span class="cm"># &#123;'Matcha': 2, 'Taro': 1&#125;</span></code></pre>
+          </div>
+        </div>
+      </section>
+
+      <section class="slide" data-title="Nested Data: Lists Inside Dictionaries">
+        <div class="kicker">PART 03 &bull; NESTED SYSTEMS</div>
+        <h2>Nested Pattern 1: Lists Inside Dictionaries</h2>
+        <p class="lead">A dictionary value can itself be a list &mdash; perfect for spellbooks, backpacks, or quest logs.</p>
+        <div class="grid-3">
+          <div class="card">
+            <h3>1. Build the Spellbook</h3>
+            <pre tabindex="0"><code>mage = &#123;
+    <span class="st">"name"</span>: <span class="st">"Aria"</span>,
+    <span class="st">"spells"</span>: [<span class="st">"Fire"</span>, <span class="st">"Ice"</span>]
+&#125;
+first = mage[<span class="st">"spells"</span>][<span class="num">0</span>]
+<span class="cm"># first == 'Fire'</span></code></pre>
+          </div>
+          <div class="card blue">
+            <h3>2. Mutate Inner List</h3>
+            <pre tabindex="0"><code><span class="cm"># Learn a new spell</span>
+mage[<span class="st">"spells"</span>].<span class="fn">append</span>(<span class="st">"Bolt"</span>)
+
+<span class="cm"># Count total spells</span>
+total = <span class="fn">len</span>(mage[<span class="st">"spells"</span>])
+<span class="cm"># total == 3</span></code></pre>
+          </div>
+          <div class="card teal">
+            <h3>3. Verify Before Cast</h3>
+            <pre tabindex="0"><code><span class="kw">if</span> <span class="st">"Ice"</span> <span class="kw">in</span> mage[<span class="st">"spells"</span>]:
+    <span class="fn">print</span>(<span class="st">"Freeze enemy!"</span>)
+<span class="kw">else</span>:
+    <span class="fn">print</span>(<span class="st">"Spell missing!"</span>)</code></pre>
+          </div>
+        </div>
+      </section>
+
+      <section class="slide" data-title="Nested Data: Dictionaries Inside Lists">
+        <div class="kicker">PART 03 &bull; NESTED SYSTEMS</div>
+        <h2>Nested Pattern 2: Dictionaries Inside Lists</h2>
+        <p class="lead">Represent an entire multiplayer roster as a list of character dictionaries &mdash; then update everyone in one loop!</p>
+        <div class="grid-2">
+          <div class="card">
+            <h3>The Adventuring Party Roster</h3>
+            <pre tabindex="0"><code>party = [
+    &#123;<span class="st">"name"</span>: <span class="st">"Aria"</span>, <span class="st">"role"</span>: <span class="st">"Mage"</span>, <span class="st">"hp"</span>: <span class="num">80</span>&#125;,
+    &#123;<span class="st">"name"</span>: <span class="st">"Kai"</span>,  <span class="st">"role"</span>: <span class="st">"Ranger"</span>, <span class="st">"hp"</span>: <span class="num">95</span>&#125;
+]
+<span class="cm"># List index 1, then dict key 'hp'</span>
+kai_hp = party[<span class="num">1</span>][<span class="st">"hp"</span>]  <span class="cm"># 95</span></code></pre>
+          </div>
+          <div class="card amber">
+            <h3>Area-of-Effect Dragon Strike</h3>
+            <pre tabindex="0"><code><span class="kw">for</span> hero <span class="kw">in</span> party:
+    hero[<span class="st">"hp"</span>] = <span class="fn">max</span>(<span class="num">0</span>, hero[<span class="st">"hp"</span>] - <span class="num">20</span>)
+    <span class="fn">print</span>(<span class="st">f"&#123;hero['name']&#125; has &#123;hero['hp']&#125; HP left!"</span>)
+
+<span class="cm"># Aria has 60 HP left!</span>
+<span class="cm"># Kai has 75 HP left!</span></code></pre>
+          </div>
+        </div>
+      </section>
+
+      <section class="slide" data-title="Data Structure Selection Guide">
+        <div class="kicker">PART 03 &bull; CHOOSING THE RIGHT TOOL</div>
+        <h2>Data Structure Selection Guide</h2>
+        <table class="cmp">
+          <thead>
+            <tr>
+              <th scope="col">Structure</th>
+              <th scope="col">Syntax Example</th>
+              <th scope="col">Ordered?</th>
+              <th scope="col">Mutable?</th>
+              <th scope="col">Best Use Case</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td><strong>List</strong></td><td><code>["Sword", "Shield"]</code></td><td>Yes (0-indexed)</td><td>Yes</td><td>Inventories, queues, high-score logs</td></tr>
+            <tr><td><strong>Dictionary</strong></td><td><code>&#123;"name": "Kai", "hp": 100&#125;</code></td><td>Key-mapped</td><td>Yes</td><td>Character profiles, frequency counters, configs</td></tr>
+            <tr><td><strong>Tuple</strong></td><td><code>pos = (3, 5)</code></td><td>Yes (0-indexed)</td><td>No (locked)</td><td>Grid coordinates <code>(row, col)</code>, RGB colors</td></tr>
+            <tr><td><strong>Set</strong></td><td><code>&#123;"Fire", "Ice"&#125;</code></td><td>Unordered</td><td>Yes (unique)</td><td>Visited tiles, deduplication, fast <code>in</code> checks</td></tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section class="slide" data-title="Spot the Bug: 3 Classic Loop & Slice Traps">
+        <div class="kicker">PART 04 &bull; DEBUGGING</div>
+        <h2>Spot the Bug: Live Code Fixes</h2>
+        <div class="grid-3">
+          <div class="card amber">
+            <span class="pill amber">Trap 1</span>
+            <h3>Off-by-One Slices</h3>
+            <p>Stop index is never included!</p>
+            <pre tabindex="0"><code>loot = [<span class="st">"A"</span>, <span class="st">"B"</span>, <span class="st">"C"</span>, <span class="st">"D"</span>]
+<span class="cm"># Bug: only ['B', 'C']</span>
+loot[<span class="num">1</span>:<span class="num">3</span>]
+<span class="cm"># Fix: include stop + 1</span>
+loot[<span class="num">1</span>:<span class="num">4</span>]  <span class="cm"># ['B', 'C', 'D']</span></code></pre>
+          </div>
+          <div class="card rose">
+            <span class="pill rose">Trap 2</span>
+            <h3>Missing <code>.items()</code></h3>
+            <p>Unpacking key &amp; value requires <code>.items()</code>.</p>
+            <pre tabindex="0"><code><span class="cm"># Bug: ValueError!</span>
+<span class="kw">for</span> k, v <span class="kw">in</span> hero:
+    <span class="fn">print</span>(k, v)
+<span class="cm"># Fix:</span>
+<span class="kw">for</span> k, v <span class="kw">in</span> hero.<span class="fn">items</span>():
+    <span class="fn">print</span>(k, v)</code></pre>
+          </div>
+          <div class="card indigo">
+            <span class="pill indigo">Trap 3</span>
+            <h3>Mutating While Looping</h3>
+            <p>Removing from an active list skips neighbors!</p>
+            <pre tabindex="0"><code><span class="cm"># Bug: skips elements!</span>
+<span class="kw">for</span> x <span class="kw">in</span> bag:
+    <span class="kw">if</span> x == <span class="st">"Stone"</span>:
+        bag.<span class="fn">remove</span>(x)
+<span class="cm"># Fix: loop over a slice copy</span>
+<span class="kw">for</span> x <span class="kw">in</span> bag[:]:
+    <span class="kw">if</span> x == <span class="st">"Stone"</span>:
+        bag.<span class="fn">remove</span>(x)</code></pre>
+          </div>
+        </div>
+      </section>
+
+      <section class="slide slide-end" data-title="Week 2 Colab Quests">
+        <div class="kicker">HANDS-ON COLAB QUESTS</div>
+        <h1>3 Quests + 1 Boss Challenge!</h1>
+        <p class="subtitle">Open <code>week2.ipynb</code>, save a copy to Drive, and pass every automated <code>assert</code> checker before peeking at the hidden solutions.</p>
+        <div class="grid-3">
+          <div class="card glass">
+            <h3>Quest 1: Loot Sorter</h3>
+            <p>Reverse loot with <code>[::-1]</code>, slice the top 3, and filter + sort Rare/Epic drops.</p>
+          </div>
+          <div class="card glass">
+            <h3>Quest 2: Boba Bar Rush</h3>
+            <p>Tally drink orders with <code>.get(drink, 0) + 1</code>, compute percentages, and find the #1 bestseller.</p>
+          </div>
+          <div class="card glass">
+            <h3>Quest 3 &amp; Boss: Raid</h3>
+            <p>Apply AoE damage with <code>max(0, ...)</code>, heal with nested potions, and collect the shared party stash!</p>
+          </div>
+        </div>
+        <div class="btn-row">
+          <a class="btn btn-hero" href="https://colab.research.google.com/drive/1JOZNgLovfHezi5vw024rK8QlHuUo-NQ7" target="_blank" rel="noopener">Open week2.ipynb in Colab &rarr;</a>
+          <button class="btn btn-ghost" type="button" data-goto="0">Restart Deck</button>
+        </div>
+      </section>
+
+    </div>
+  </main>
+  <footer class="nav-bar">
+    <div class="nav-title">
+      <span>Week 2 · Slicing, Loops &amp; Dicts</span>
+      <span aria-hidden="true" style="color:#475569;">|</span>
+      <span id="navSlideName" class="nav-slide-name" aria-live="polite"></span>
+    </div>
+    <nav class="dots" id="navDots" aria-label="Slide picker"></nav>
+    <div class="nav-controls">
+      <button class="nav-btn" id="prevBtn" type="button">&larr; Prev</button>
+      <span class="slide-counter" id="slideCounter" aria-live="polite">1 / 1</span>
+      <button class="nav-btn" id="nextBtn" type="button">Next &rarr;</button>
+      <button class="nav-btn" id="fsBtn" type="button" aria-label="Toggle fullscreen" title="Fullscreen">&#x26F6;</button>
+    </div>
+  </footer>
+</div>
+<script>
+(() => {
+  "use strict";
+  const slides = Array.from(document.querySelectorAll(".slide"));
+  const dotsWrap = document.getElementById("navDots");
+  const prevBtn = document.getElementById("prevBtn");
+  const nextBtn = document.getElementById("nextBtn");
+  const fsBtn = document.getElementById("fsBtn");
+  const counterEl = document.getElementById("slideCounter");
+  const nameEl = document.getElementById("navSlideName");
+  const progressFill = document.getElementById("progressFill");
+  let current = 0;
+
+  slides.forEach((s, i) => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "nav-dot" + (i === 0 ? " active" : "");
+    b.setAttribute("aria-label", `Go to slide ${i + 1}: ${s.dataset.title || ""}`);
+    b.title = `${i + 1}. ${s.dataset.title || ""}`;
+    b.addEventListener("click", () => goTo(i));
+    dotsWrap.appendChild(b);
+  });
+
+  function goTo(idx) {
+    if (idx < 0 || idx >= slides.length) return;
+    slides[current].classList.remove("active");
+    slides[current].inert = true;
+    dotsWrap.children[current].classList.remove("active");
+    dotsWrap.children[current].removeAttribute("aria-current");
+    current = idx;
+    slides[current].classList.add("active");
+    slides[current].inert = false;
+    slides[current].scrollTop = 0;
+    dotsWrap.children[current].classList.add("active");
+    dotsWrap.children[current].setAttribute("aria-current", "step");
+    counterEl.textContent = `${current + 1} / ${slides.length}`;
+    nameEl.textContent = slides[current].dataset.title || "";
+    prevBtn.disabled = current === 0;
+    nextBtn.disabled = current === slides.length - 1;
+    progressFill.style.width = `${((current + 1) / slides.length) * 100}%`;
+    if (window.history && window.history.replaceState) {
+      window.history.replaceState(null, "", `#slide-${current + 1}`);
+    }
+  }
+
+  slides.forEach((s, i) => { s.inert = i !== 0; });
+  prevBtn.addEventListener("click", () => goTo(current - 1));
+  nextBtn.addEventListener("click", () => goTo(current + 1));
+  if (fsBtn) {
+    fsBtn.addEventListener("click", () => {
+      if (!document.fullscreenElement) document.documentElement.requestFullscreen().catch(() => {});
+      else document.exitFullscreen().catch(() => {});
+    });
+  }
+  document.querySelectorAll("[data-goto]").forEach((btn) => {
+    btn.addEventListener("click", () => goTo(Number(btn.dataset.goto)));
+  });
+  document.querySelectorAll("[data-reveal]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const target = document.getElementById(btn.dataset.reveal);
+      if (!target) return;
+      const open = target.classList.toggle("is-open");
+      btn.setAttribute("aria-expanded", String(open));
+      btn.textContent = open ? (btn.dataset.hideLabel || "Hide Solution") : (btn.dataset.showLabel || "Reveal Solution");
+    });
+  });
+
+  document.addEventListener("keydown", (e) => {
+    const tag = (e.target && e.target.tagName) || "";
+    if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
+    if (e.key === "ArrowRight" || e.key === "PageDown") { e.preventDefault(); goTo(current + 1); }
+    else if (e.key === "ArrowLeft" || e.key === "PageUp") { e.preventDefault(); goTo(current - 1); }
+    else if (e.key === "Home") { e.preventDefault(); goTo(0); }
+    else if (e.key === "End") { e.preventDefault(); goTo(slides.length - 1); }
+  });
+
+  const m = window.location.hash.match(/^#slide-(\d+)$/);
+  if (m) {
+    const targetIdx = Math.max(0, Math.min(slides.length - 1, Number(m[1]) - 1));
+    goTo(targetIdx);
+  } else {
+    goTo(0);
+  }
+  window.__deckGoTo = goTo;
+})();
+
+
+(() => {
+  const LOOT = ["Sword", "Shield", "Bow", "Wand", "Ring"];
+  const SLICES = {
+    "0:2":  { idx: [0, 1], desc: "Starts at index 0, stops right before index 2." },
+    "2:":   { idx: [2, 3, 4], desc: "Starts at index 2 and runs all the way to the end." },
+    ":3":   { idx: [0, 1, 2], desc: "Omitting start defaults to 0 -> grabs indices 0, 1, and 2." },
+    "::2":  { idx: [0, 2, 4], desc: "Step = 2 selects every second element." },
+    "-2:":  { idx: [3, 4], desc: "Negative start counts 2 elements backward from the tail." },
+    "::-1": { idx: [4, 3, 2, 1, 0], desc: "Step = -1 walks right-to-left, returning a reversed copy!" }
+  };
+  const cellsWrap = document.getElementById("sliceCells");
+  const resEl = document.getElementById("sliceResult");
+  const btns = Array.from(document.querySelectorAll("#sliceBtns button"));
+
+  function renderSlice(key) {
+    const info = SLICES[key];
+    const pickedSet = new Set(info.idx);
+    cellsWrap.replaceChildren();
+    LOOT.forEach((item, i) => {
+      const div = document.createElement("div");
+      div.className = "slice-cell" + (pickedSet.has(i) ? " picked" : "");
+      div.innerHTML = `<div class="slice-idx">idx ${i} / ${i - LOOT.length}</div><div>${item}</div>`;
+      cellsWrap.appendChild(div);
+    });
+    const out = info.idx.map((i) => `'${LOOT[i]}'`).join(", ");
+    resEl.innerHTML = `<code>loot[${key}]</code> &rarr; <code>[${out}]</code> &nbsp;&bull;&nbsp; ${info.desc}`;
+  }
+  btns.forEach((b) => {
+    b.addEventListener("click", () => {
+      btns.forEach((x) => { x.classList.remove("active-choice"); x.setAttribute("aria-pressed", "false"); });
+      b.classList.add("active-choice");
+      b.setAttribute("aria-pressed", "true");
+      renderSlice(b.dataset.slice);
+    });
+  });
+  renderSlice("0:2");
+})();
+
+</script>
+</body>
+</html>

@@ -322,7 +322,7 @@
 
       <!-- SLIDE 1: HERO TITLE -->
       <section class="slide slide-hero active" data-title="Linear Regression: Level 2">
-        <div class="kicker">PYTHON &amp; AI MASTERCLASS &bull; WEEK 7 EXPANSION (8TH GRADE)</div>
+        <div class="kicker">PYTHON &amp; AI MASTERCLASS &bull; WEEK 9 EXPANSION (8TH GRADE)</div>
         <h1>Linear Regression: Level 2<br><span style="color:#5eead4;">The Math Underneath &amp; Multiple Features</span></h1>
         <p class="subtitle">Last week we trained our first <code>scikit-learn</code> model with 1 feature (<strong>Study Hours</strong>). Today we start with a <strong>10-question warm-up quiz</strong>, crack open the <strong>Algebra</strong> behind <code>.fit()</code>, and level up to <strong>Multiple Linear Regression</strong> with 2 features!</p>
         <div class="hero-pills">
@@ -334,6 +334,7 @@
           <button class="btn btn-hero" type="button" onclick="goTo(1)">Start 10-Question Quiz &rarr;</button>
           <button class="btn btn-outline" style="background:rgba(255,255,255,0.1);color:#fff;border-color:rgba(255,255,255,0.3);padding:11px 18px;" type="button" onclick="goTo(6)">Jump to Math Underneath</button>
           <button class="btn btn-outline" style="background:rgba(255,255,255,0.1);color:#fff;border-color:rgba(255,255,255,0.3);padding:11px 18px;" type="button" onclick="goTo(11)">Jump to 2-Feature Code</button>
+          <a class="btn btn-outline" style="background:rgba(255,255,255,0.1);color:#fff;border-color:rgba(255,255,255,0.3);padding:11px 18px;" href="https://colab.research.google.com/drive/1eCn_Q4rhKTcB_o4UiI5aXg034asg1KHL" target="_blank" rel="noopener">Open Companion Colab</a>
         </div>
       </section>
 
@@ -627,7 +628,7 @@
             <div class="card amber">
               <span class="pill amber">The Mystery in Our New Data</span>
               <h3>Same Study Hours, Different Scores!</h3>
-              <p>In a new survey of 25 students, two students both studied <strong>~6.5 hours</strong> &mdash; yet one scored <strong>82</strong> and another scored <strong>67</strong>!</p>
+              <p>In a new survey of 25 students, two students both studied <strong>~7.5 hours</strong> &mdash; yet one scored <strong>88.9</strong> and another scored <strong>67.9</strong> (a 21-point gap)!</p>
               <p>With only <code>study_hours</code>, our 1-feature line misses by <strong>&plusmn;7.3 pts</strong> (<code>R&sup2; = 0.818</code>).</p>
             </div>
             <div class="ctrl-panel">
@@ -847,8 +848,9 @@ b = model.intercept_       <span class="cm"># 5.14</span>
           </div>
         </div>
         <div class="btn-row">
-          <button class="btn btn-hero" type="button" onclick="goTo(0)">Restart Deck</button>
+          <a class="btn btn-hero" href="https://colab.research.google.com/drive/1eCn_Q4rhKTcB_o4UiI5aXg034asg1KHL" target="_blank" rel="noopener">Open Week 9 Colab Lab &rarr;</a>
           <button class="btn btn-outline" style="background:rgba(255,255,255,0.1);color:#fff;border-color:rgba(255,255,255,0.3);padding:11px 18px;" type="button" onclick="goTo(1)">Retake 10-Question Quiz</button>
+          <button class="btn btn-outline" style="background:rgba(255,255,255,0.1);color:#fff;border-color:rgba(255,255,255,0.3);padding:11px 18px;" type="button" onclick="goTo(0)">Restart Deck</button>
         </div>
       </section>
 
@@ -1289,11 +1291,16 @@ function drawOlsSlide() {
   ctx.stroke();
   ctx.restore();
 
+  ctx.save();
+  ctx.beginPath();
+  ctx.rect(pad.l, pad.t, c.width - pad.l - pad.r, c.height - pad.t - pad.b);
+  ctx.clip();
   ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 2.8;
   ctx.beginPath();
   ctx.moveTo(sx(0), sy(OPT_B1));
   ctx.lineTo(sx(11), sy(OPT_M1 * 11 + OPT_B1));
   ctx.stroke();
+  ctx.restore();
 
   DATA1.forEach(([x, y]) => {
     const pos = (x - X_BAR) * (y - Y_BAR) >= 0;

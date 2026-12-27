@@ -1,0 +1,623 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Week 1: Python Foundations — Core I/O, Logic &amp; Data Structures</title>
+<style>
+  :root {
+    --bg: #f8fafc;
+    --surface: #ffffff;
+    --ink: #0f172a;
+    --muted: #475569;
+    --subtle: #64748b;
+    --border: #e2e8f0;
+    --teal: #0d9488;
+    --teal-soft: #ccfbf1;
+    --teal-dark: #115e59;
+    --blue: #0284c7;
+    --blue-soft: #e0f2fe;
+    --indigo: #4f46e5;
+    --indigo-soft: #eef2ff;
+    --amber: #d97706;
+    --amber-soft: #fef3c7;
+    --rose: #e11d48;
+    --rose-soft: #ffe4e6;
+    --green: #059669;
+    --green-soft: #dcfce7;
+    --code-bg: #0f172a;
+    --shadow: 0 12px 32px rgba(15, 23, 42, 0.08);
+  }
+  html, body {
+    box-sizing: border-box;
+    height: 100%;
+    margin: 0;
+    padding: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    background: #e2e8f0;
+    color: var(--ink);
+    overflow: hidden;
+  }
+  *, *::before, *::after { box-sizing: inherit; }
+  h1, h2, h3, p, ul, ol, pre, figure { margin: 0; }
+  .app { display: flex; flex-direction: column; height: 100dvh; width: 100%; }
+  .progress-track { height: 4px; background: #cbd5e1; width: 100%; flex-shrink: 0; }
+  .progress-fill { height: 100%; background: linear-gradient(90deg, var(--teal), var(--indigo)); width: 0%; transition: width 0.25s ease; }
+  .stage { flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; padding: 14px 20px; overflow: hidden; }
+  .deck {
+    width: 100%; max-width: 1140px; height: 100%; max-height: 690px;
+    background: var(--surface); border-radius: 18px; box-shadow: var(--shadow);
+    border: 1px solid #cbd5e1; position: relative; overflow: hidden;
+  }
+  .slide {
+    position: absolute; inset: 0; padding: 30px 44px 28px;
+    display: none; flex-direction: column; overflow-y: auto; gap: 14px;
+    animation: fadeIn 0.2s ease;
+  }
+  .slide.active { display: flex; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+  @media (prefers-reduced-motion: reduce) {
+    .slide { animation: none; }
+    .progress-fill, .btn, .nav-dot { transition: none; }
+  }
+  .slide-hero {
+    background: linear-gradient(135deg, #0f172a 0%, #1e293b 50%, #0f766e 100%);
+    color: #fff; justify-content: center;
+  }
+  .slide-end {
+    background: linear-gradient(135deg, #0f172a 0%, #1e3a5f 55%, #0d9488 100%);
+    color: #fff; justify-content: center;
+  }
+  .kicker {
+    font-size: 0.76rem; font-weight: 800; letter-spacing: 0.1em;
+    text-transform: uppercase; color: var(--teal);
+  }
+  .slide-hero .kicker, .slide-end .kicker { color: #5eead4; }
+  h1 { font-size: clamp(1.95rem, 3.6vw, 3rem); font-weight: 850; line-height: 1.12; letter-spacing: -0.02em; }
+  h2 { font-size: clamp(1.4rem, 2.3vw, 2rem); font-weight: 800; line-height: 1.18; letter-spacing: -0.015em; color: var(--ink); }
+  .slide-hero h2, .slide-end h2 { color: #fff; }
+  .subtitle { font-size: clamp(0.98rem, 1.45vw, 1.18rem); color: #cbd5e1; max-width: 760px; line-height: 1.5; }
+  .lead { font-size: 0.96rem; color: var(--muted); line-height: 1.5; }
+  .hero-pills { display: flex; flex-wrap: wrap; gap: 10px; margin: 6px 0; }
+  .hero-pill {
+    background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.22);
+    color: #f1f5f9; padding: 7px 14px; border-radius: 999px; font-size: 0.85rem; font-weight: 600;
+  }
+  .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; align-items: stretch; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; align-items: stretch; }
+  .grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; align-items: stretch; }
+  .card {
+    background: var(--bg); border: 1.5px solid var(--border); border-radius: 14px;
+    padding: 16px 18px; display: flex; flex-direction: column; gap: 9px;
+  }
+  .card.teal { background: #f0fdfa; border-color: #99f6e4; }
+  .card.blue { background: #f0f9ff; border-color: #bae6fd; }
+  .card.indigo { background: #eef2ff; border-color: #c7d2fe; }
+  .card.amber { background: #fffbeb; border-color: #fde68a; }
+  .card.rose { background: #fff1f2; border-color: #fecdd3; }
+  .card.green { background: #ecfdf5; border-color: #a7f3d0; }
+  .card.glass { background: rgba(255,255,255,0.1); border-color: rgba(255,255,255,0.22); color: #fff; }
+  .card.glass p, .card.glass li { color: #e2e8f0; }
+  .card h3 { font-size: 1.05rem; font-weight: 800; color: var(--ink); }
+  .card.glass h3 { color: #5eead4; }
+  .card p { font-size: 0.92rem; color: var(--muted); line-height: 1.48; }
+  .pill {
+    display: inline-block; width: fit-content; font-size: 0.7rem; font-weight: 800;
+    text-transform: uppercase; letter-spacing: 0.06em; padding: 3px 10px;
+    border-radius: 999px; background: var(--teal-soft); color: var(--teal-dark);
+  }
+  .pill.blue { background: var(--blue-soft); color: #0369a1; }
+  .pill.indigo { background: var(--indigo-soft); color: #3730a3; }
+  .pill.amber { background: var(--amber-soft); color: #92400e; }
+  .pill.rose { background: var(--rose-soft); color: #9f1239; }
+  .pill.green { background: var(--green-soft); color: #065f46; }
+  code {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    background: #e0f2fe; color: #0369a1; padding: 1px 5px; border-radius: 4px; font-size: 0.88em;
+  }
+  .slide-hero code, .slide-end code, .eq-box.dark code {
+    background: rgba(255,255,255,0.14); color: #7dd3fc;
+  }
+  pre {
+    background: var(--code-bg); color: #e2e8f0; border-radius: 11px;
+    padding: 13px 15px; overflow-x: auto; border: 1px solid #1e293b;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.83rem; line-height: 1.55;
+  }
+  pre code { background: transparent; color: inherit; padding: 0; font-size: inherit; }
+  .kw { color: #7dd3fc; font-weight: 600; }
+  .fn { color: #fde047; }
+  .st { color: #86efac; }
+  .num { color: #fda4af; }
+  .cm { color: #94a3b8; font-style: italic; }
+  ul.clean { list-style: none; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+  ul.clean li { position: relative; padding-inline-start: 18px; font-size: 0.92rem; color: var(--muted); line-height: 1.46; }
+  ul.clean li::before { content: ""; position: absolute; inset-inline-start: 0; top: 8px; width: 7px; height: 7px; border-radius: 50%; background: var(--teal); }
+  ul.clean li strong { color: var(--ink); }
+  .card.glass ul.clean li strong { color: #fff; }
+  .eq-box {
+    background: #fff; border: 2px dashed var(--teal); border-radius: 12px;
+    padding: 11px 16px; font-size: 1rem; font-weight: 700; color: var(--ink); text-align: center;
+  }
+  .eq-box.dark { background: #0f172a; color: #5eead4; border-style: solid; border-color: #14b8a6; }
+  table.cmp { width: 100%; border-collapse: collapse; font-size: 0.88rem; background: #fff; border-radius: 10px; overflow: hidden; border: 1.5px solid var(--border); }
+  table.cmp th, table.cmp td { padding: 9px 12px; text-align: start; border-bottom: 1px solid var(--border); vertical-align: top; }
+  table.cmp th { background: #0f172a; color: #f8fafc; font-weight: 700; font-size: 0.8rem; }
+  table.cmp tbody tr:not(:last-child) td { border-bottom: 1px solid var(--border); }
+  table.cmp tbody tr:last-child td { border-bottom: none; }
+  .btn-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    min-height: 38px; padding: 8px 16px; border-radius: 9px; font-family: inherit;
+    font-size: 0.88rem; font-weight: 700; border: 1.5px solid transparent;
+    cursor: pointer; text-decoration: none; transition: background 0.14s ease, border-color 0.14s ease;
+  }
+  .btn-hero { background: #14b8a6; color: #042f2e; font-size: 0.96rem; padding: 11px 20px; }
+  .btn-hero:hover:not(:disabled) { background: #2dd4bf; }
+  .btn-teal { background: var(--teal); color: #fff; }
+  .btn-teal:hover:not(:disabled) { background: var(--teal-dark); }
+  .btn-outline { background: #fff; color: var(--ink); border-color: #cbd5e1; }
+  .btn-outline:hover:not(:disabled) { background: #f1f5f9; border-color: #94a3b8; }
+  .btn-outline.active-choice { background: #0f172a; color: #fff; border-color: #0f172a; }
+  .btn-ghost { background: rgba(255,255,255,0.1); color: #fff; border-color: rgba(255,255,255,0.32); padding: 11px 18px; }
+  .btn-ghost:hover:not(:disabled) { background: rgba(255,255,255,0.2); }
+  .btn:disabled { opacity: 0.4; cursor: not-allowed; }
+  .ctrl-panel { background: var(--bg); border: 1.5px solid var(--border); border-radius: 12px; padding: 13px 16px; display: flex; flex-direction: column; gap: 10px; }
+  .reveal-box { display: none; }
+  .reveal-box.is-open { display: block; }
+  .nav-bar {
+    height: 56px; background: #0f172a; color: #e2e8f0;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 22px; flex-shrink: 0; gap: 12px;
+  }
+  .nav-title { font-size: 0.85rem; font-weight: 700; color: #cbd5e1; display: flex; align-items: center; gap: 10px; min-width: 0; }
+  .nav-slide-name { color: #5eead4; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .nav-controls { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+  .nav-btn {
+    background: rgba(255,255,255,0.1); color: #fff; border: 1px solid rgba(255,255,255,0.2);
+    min-height: 34px; padding: 6px 13px; border-radius: 8px; font-family: inherit;
+    font-size: 0.83rem; font-weight: 700; cursor: pointer;
+  }
+  .nav-btn:hover:not(:disabled) { background: rgba(255,255,255,0.2); }
+  .nav-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+  .slide-counter { font-size: 0.84rem; font-weight: 700; color: #94a3b8; min-width: 58px; text-align: center; }
+  .dots { display: flex; gap: 6px; align-items: center; }
+  .nav-dot {
+    width: 10px; height: 10px; border-radius: 50%; background: #475569; border: none;
+    cursor: pointer; padding: 0; transition: transform 0.18s ease, background 0.18s ease;
+  }
+  .nav-dot.active { background: #2dd4bf; transform: scale(1.25); }
+  :where(a, button, input, pre):focus-visible { outline: 3px solid #2dd4bf; outline-offset: 2px; }
+  .slice-cells { display: flex; flex-wrap: wrap; gap: 8px; }
+  .slice-cell {
+    flex: 1; min-width: 92px; padding: 10px 8px; border-radius: 10px;
+    border: 1.5px solid var(--border); background: #fff; text-align: center;
+  }
+  .slice-cell.picked { background: #ccfbf1; border-color: var(--teal); color: var(--teal-dark); font-weight: 800; }
+  .slice-idx { font-size: 0.72rem; color: var(--subtle); font-family: ui-monospace, Menlo, monospace; }
+  .pixel-grid { display: grid; gap: 3px; width: fit-content; margin: 0 auto; }
+  .pixel-cell {
+    width: 44px; height: 44px; border-radius: 6px; border: 1px solid #cbd5e1;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 0.74rem; font-weight: 800; font-family: ui-monospace, Menlo, monospace;
+  }
+  .stack-frame {
+    padding: 9px 14px; border-radius: 9px; border: 1.5px solid var(--border);
+    background: #fff; font-family: ui-monospace, Menlo, monospace; font-size: 0.85rem;
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  .stack-frame.active-frame { background: #eef2ff; border-color: var(--indigo); color: #312e81; font-weight: 800; }
+  .stack-frame.resolved-frame { background: #ecfdf5; border-color: var(--green); color: #065f46; }
+  @media (max-width: 860px) {
+    .stage { padding: 8px; }
+    .slide { padding: 20px 18px; }
+    .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; }
+    .dots { display: none; }
+    .nav-bar { padding: 0 12px; }
+    .nav-title > span:first-child, .nav-title > span:nth-child(2) { display: none; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="progress-track" aria-hidden="true"><div class="progress-fill" id="progressFill"></div></div>
+  <main class="stage" aria-label="Week 1: Python Foundations — Core I/O, Logic &amp; Data Structures">
+    <div class="deck" id="deck">
+
+      <section class="slide slide-hero active" data-title="Python Foundations: Week 1">
+        <div class="kicker">PYTHON &amp; AI MASTERCLASS &bull; LESSON 01</div>
+        <h1>Python Foundations:<br><span style="color:#5eead4;">Core I/O, Logic &amp; Data Structures</span></h1>
+        <p class="subtitle">Master Google Colab, input/output logic, variables, conditionals, reusable functions, and core Python collections: <strong>Lists</strong>, <strong>Arrays</strong>, and <strong>Dictionaries</strong>.</p>
+        <div class="hero-pills">
+          <span class="hero-pill">Part 1: I/O, Types &amp; f-Strings</span>
+          <span class="hero-pill">Part 2: Conditionals &amp; Functions</span>
+          <span class="hero-pill">Part 3: Lists, NumPy Arrays &amp; Dicts</span>
+          <span class="hero-pill">Part 4: Bug Hunt &amp; RPG Merchant</span>
+        </div>
+        <div class="btn-row">
+          <button class="btn btn-hero" type="button" data-goto="1">Start Lesson &rarr;</button>
+          <a class="btn btn-ghost" href="https://colab.research.google.com/drive/1nne08GJsjaXuIKPu0ozgy59pwDCzETUP" target="_blank" rel="noopener">Open Week 1 Colab</a>
+        </div>
+      </section>
+
+      <section class="slide" data-title="Why Learn Python?">
+        <div class="kicker">PART 01 &bull; GETTING STARTED</div>
+        <h2>What Is Python &amp; Why Learn It?</h2>
+        <p class="lead">Python is the #1 language powering modern Artificial Intelligence, data science, robotics, and creative coding.</p>
+        <div class="grid-2">
+          <div class="card teal">
+            <span class="pill">Beginner-Friendly</span>
+            <h3>Reads Like Plain English</h3>
+            <p>Clean, readable syntax lets you focus on solving problems and designing logic instead of wrestling with punctuation.</p>
+          </div>
+          <div class="card blue">
+            <span class="pill blue">Industry Standard</span>
+            <h3>Used Everywhere</h3>
+            <p>Powers YouTube, Instagram, NASA, scientific research labs, game tooling, and almost every modern AI framework.</p>
+          </div>
+          <div class="card indigo">
+            <span class="pill indigo">Fast Feedback</span>
+            <h3>Rapid Experimentation</h3>
+            <p>Write a few lines in Google Colab, press <code>Shift + Enter</code>, and inspect live results in seconds.</p>
+          </div>
+          <div class="card amber">
+            <span class="pill amber">Scales With You</span>
+            <h3>From Games to Machine Learning</h3>
+            <p>The exact same lists, dictionaries, functions, and arrays you learn today scale directly into real Machine Learning models.</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="slide" data-title="Your Launchpad: Google Colab">
+        <div class="kicker">PART 01 &bull; WORKSPACE</div>
+        <h2>Your Launchpad: Google Colab</h2>
+        <p class="lead">Google Colab runs real Python right in your browser &mdash; no local installation needed.</p>
+        <div class="grid-3">
+          <div class="card blue">
+            <span class="pill blue">Step 1</span>
+            <h3>Save Your Own Copy</h3>
+            <p>Class notebooks are view-only masters. Always start with <strong>File &rarr; Save a copy in Drive</strong> so your edits stay saved safely in your own account.</p>
+          </div>
+          <div class="card teal">
+            <span class="pill">Step 2</span>
+            <h3><code>Shift + Enter</code></h3>
+            <p>Runs the active code cell and jumps to the next cell. Cells share variables in memory from top to bottom.</p>
+          </div>
+          <div class="card amber">
+            <span class="pill amber">Step 3</span>
+            <h3>Clean Session Reset</h3>
+            <p>Stuck in an infinite loop or mixed-up variables? Click <strong>Runtime &rarr; Restart session</strong> for a fresh slate anytime.</p>
+          </div>
+        </div>
+        <div class="eq-box dark">Tip: Always run cells from top to bottom so imports and variables exist before later cells use them.</div>
+      </section>
+
+      <section class="slide" data-title="I/O & Primitive Data Types">
+        <div class="kicker">PART 01 &bull; VARIABLES &amp; TYPES</div>
+        <h2>Talking to the Machine &amp; Primitive Types</h2>
+        <p class="lead">Programs output messages with <code>print()</code>, capture keyboard answers with <code>input()</code>, and store values in typed variables.</p>
+        <div class="grid-2">
+          <div class="card">
+            <h3>Strings (<code>str</code>) &mdash; Text</h3>
+            <p>Wrapped in single or double quotes. Used for names, dialogue, and messages.</p>
+            <pre tabindex="0"><code><span class="cm"># Text values always need quotes</span>
+hero_name = <span class="st">"Aria"</span>
+greeting = <span class="st">'Welcome to the arena!'</span>
+<span class="fn">print</span>(<span class="fn">type</span>(hero_name))  <span class="cm"># &lt;class 'str'&gt;</span></code></pre>
+          </div>
+          <div class="card">
+            <h3>Numbers &amp; Logic (<code>int</code>, <code>float</code>, <code>bool</code>)</h3>
+            <p>Written <em>without</em> quotes so Python recognizes math and True/False states.</p>
+            <pre tabindex="0"><code>hp = <span class="num">100</span>              <span class="cm"># int (whole number)</span>
+crit_rate = <span class="num">0.25</span>      <span class="cm"># float (decimal)</span>
+is_alive = <span class="kw">True</span>       <span class="cm"># bool (True or False)</span>
+hp = hp + <span class="num">50</span>          <span class="cm"># now 150</span></code></pre>
+          </div>
+        </div>
+      </section>
+
+      <section class="slide" data-title="The input() Trap & Casting">
+        <div class="kicker">PART 01 &bull; TYPE CONVERSION</div>
+        <h2>The <code>input()</code> Trap, Casting &amp; F-Strings</h2>
+        <div class="grid-2">
+          <div class="card rose">
+            <span class="pill rose">Watch Out!</span>
+            <h3><code>input()</code> Always Returns a String</h3>
+            <p>Even if a player types <code>15</code>, Python receives text <code>"15"</code>. Cast explicitly before doing math!</p>
+            <pre tabindex="0"><code>raw = <span class="fn">input</span>(<span class="st">"Mana crystals found? "</span>)
+crystals = <span class="fn">int</span>(raw)          <span class="cm"># "15" -&gt; 15</span>
+price = <span class="fn">float</span>(<span class="st">"9.99"</span>)        <span class="cm"># "9.99" -&gt; 9.99</span>
+
+<span class="cm"># Classic trap: bool("False") is True!</span>
+<span class="cm"># Compare strings instead:</span>
+ready = <span class="fn">input</span>(<span class="st">"Ready (yes/no)? "</span>).<span class="fn">strip</span>().<span class="fn">lower</span>() == <span class="st">"yes"</span></code></pre>
+          </div>
+          <div class="card teal">
+            <span class="pill">Modern Python 3</span>
+            <h3>The F-String Superpower</h3>
+            <p>Prefix a string with <code>f</code> and drop any variable or expression right inside curly braces <code>&#123; &#125;</code>.</p>
+            <pre tabindex="0"><code>hero = <span class="st">"Aria"</span>
+gold = <span class="num">120</span>
+mana = crystals * <span class="num">15</span>
+
+<span class="fn">print</span>(<span class="st">f"Hero &#123;hero&#125; has &#123;gold&#125; gold &amp; &#123;mana&#125; MP!"</span>)</code></pre>
+            <p>F-strings convert numbers automatically &mdash; no messy <code>+ str(...)</code> concatenation needed.</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="slide" data-title="Decisions & Reusable Functions">
+        <div class="kicker">PART 02 &bull; LOGIC &amp; FUNCTIONS</div>
+        <h2>Making Decisions (<code>if/else</code>) &amp; Functions (<code>def</code>)</h2>
+        <p class="lead">Before building interactive shops and combat calculators, you need two superpowers: branching decisions and reusable functions.</p>
+        <div class="grid-2">
+          <div class="card blue">
+            <span class="pill blue">Conditionals</span>
+            <h3><code>if</code> / <code>elif</code> / <code>else</code></h3>
+            <p>Check conditions using <code>==</code>, <code>!=</code>, <code>&lt;</code>, <code>&gt;=</code>, <code>and</code>, <code>or</code>, <code>in</code>. Indentation (4 spaces) defines what runs inside each branch.</p>
+            <pre tabindex="0"><code><span class="kw">if</span> gold &gt;= item_cost:
+    gold -= item_cost
+    <span class="fn">print</span>(<span class="st">"Purchase complete!"</span>)
+<span class="kw">else</span>:
+    <span class="fn">print</span>(<span class="st">"Not enough gold!"</span>)</code></pre>
+          </div>
+          <div class="card indigo">
+            <span class="pill indigo">Functions</span>
+            <h3><code>def</code> &amp; <code>return</code></h3>
+            <p>Package repeatable logic under one name so you can call it with different inputs and get back a result.</p>
+            <pre tabindex="0"><code><span class="kw">def</span> <span class="fn">calc_bonus</span>(crystals, multiplier):
+    total = crystals * multiplier
+    <span class="kw">return</span> total
+
+xp = <span class="fn">calc_bonus</span>(<span class="num">10</span>, <span class="num">15</span>)  <span class="cm"># 150</span></code></pre>
+          </div>
+        </div>
+      </section>
+
+      <section class="slide" data-title="Python Lists: Ordered Sequences">
+        <div class="kicker">PART 03 &bull; DATA STRUCTURES</div>
+        <h2>Beyond One Value: Python Lists</h2>
+        <p class="lead">Instead of inventing 100 solo variables (<code>item1</code>, <code>item2</code>...), store ordered collections inside square brackets <code>[ ]</code>.</p>
+        <div class="grid-2">
+          <div class="card">
+            <h3>Indexing &amp; Dynamic Growth</h3>
+            <ul class="clean">
+              <li><strong>0-Indexed:</strong> First item is <code>bag[0]</code>, second is <code>bag[1]</code>.</li>
+              <li><strong>Negative Indexing:</strong> <code>bag[-1]</code> always grabs the very last item.</li>
+              <li><strong>Mutate Anytime:</strong> Add with <code>.append()</code>; discard with <code>.remove()</code> or <code>.pop()</code>.</li>
+              <li><strong>Membership:</strong> Check <code>"Potion" in bag</code> in plain English.</li>
+            </ul>
+          </div>
+          <div class="card">
+            <h3>Live Inventory Example</h3>
+            <pre tabindex="0"><code>bag = [<span class="st">"Sword"</span>, <span class="st">"Potion"</span>, <span class="st">"Torch"</span>, <span class="st">"Shield"</span>]
+<span class="fn">print</span>(bag[<span class="num">0</span>], bag[-<span class="num">1</span>])    <span class="cm"># Sword Shield</span>
+
+bag.<span class="fn">append</span>(<span class="st">"Fire Scroll"</span>) <span class="cm"># add to end</span>
+bag.<span class="fn">remove</span>(<span class="st">"Torch"</span>)       <span class="cm"># remove by value</span>
+dropped = bag.<span class="fn">pop</span>(<span class="num">0</span>)      <span class="cm"># remove &amp; return index 0</span>
+<span class="fn">print</span>(<span class="fn">len</span>(bag), bag)</code></pre>
+          </div>
+        </div>
+      </section>
+
+      <section class="slide" data-title="Architecture: Lists vs. NumPy Arrays">
+        <div class="kicker">PART 03 &bull; CS ARCHITECTURE</div>
+        <h2>Python Lists vs. NumPy Arrays</h2>
+        <p class="lead">Why do AI models and game physics engines prefer NumPy arrays for math?</p>
+        <table class="cmp">
+          <thead>
+            <tr>
+              <th scope="col">Feature</th>
+              <th scope="col">Python List <code>[10, "Aria", True]</code></th>
+              <th scope="col">NumPy Array <code>np.array([10, 20, 30])</code></th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td><strong>Data Types</strong></td><td>Flexible (can mix strings, ints, bools)</td><td>Uniform numeric type (all <code>int64</code> or <code>float64</code>)</td></tr>
+            <tr><td><strong>Memory Layout</strong></td><td>Array of pointers scattered across RAM</td><td>Single continuous (contiguous) memory block</td></tr>
+            <tr><td><strong>Math (<code>* 2</code>)</strong></td><td><code>[10, 20] * 2</code> repeats the list!</td><td><code>np.array([10, 20]) * 2</code> multiplies every number (<code>[20, 40]</code>)</td></tr>
+            <tr><td><strong>Best For</strong></td><td>Inventories, menus, mixed game objects</td><td>High-speed vector math, images, and Machine Learning</td></tr>
+          </tbody>
+        </table>
+        <div class="eq-box dark">In today's Colab benchmark on 1,000,000 numbers, vectorized NumPy runs <strong>20&times;&ndash;50&times; faster</strong> than a Python loop!</div>
+      </section>
+
+      <section class="slide" data-title="Python Dictionaries">
+        <div class="kicker">PART 03 &bull; KEY-VALUE PAIRS</div>
+        <h2>Python Dictionaries: Labeled Data</h2>
+        <p class="lead">When values need human-readable labels instead of position numbers, wrap <code>key: value</code> pairs in curly braces <code>&#123; &#125;</code>.</p>
+        <div class="grid-2">
+          <div class="card">
+            <h3>Creating, Updating &amp; Nesting</h3>
+            <pre tabindex="0"><code>hero = &#123;
+    <span class="st">"name"</span>: <span class="st">"Aria"</span>,
+    <span class="st">"class"</span>: <span class="st">"Ranger"</span>,
+    <span class="st">"hp"</span>: <span class="num">95</span>,
+    <span class="st">"items"</span>: [<span class="st">"Bow"</span>, <span class="st">"Map"</span>]
+&#125;
+hero[<span class="st">"hp"</span>] = <span class="num">120</span>         <span class="cm"># update existing key</span>
+hero[<span class="st">"gold"</span>] = <span class="num">250</span>       <span class="cm"># add brand-new key</span></code></pre>
+          </div>
+          <div class="card teal">
+            <span class="pill">Crash Prevention</span>
+            <h3>Safe Lookups With <code>.get()</code></h3>
+            <p>Reading a missing key with <code>hero["armor"]</code> crashes with a <code>KeyError</code>. Use <code>.get()</code> to supply a safe fallback!</p>
+            <pre tabindex="0"><code>armor = hero.<span class="fn">get</span>(<span class="st">"armor"</span>, <span class="num">0</span>)  <span class="cm"># returns 0 safely</span>
+<span class="fn">print</span>(hero.<span class="fn">keys</span>())
+<span class="fn">print</span>(hero.<span class="fn">values</span>())</code></pre>
+          </div>
+        </div>
+      </section>
+
+      <section class="slide" data-title="Spot the Bug: Common Pitfalls">
+        <div class="kicker">PART 04 &bull; DEBUGGING</div>
+        <h2>Spot the Bug: 4 Classic Python Errors</h2>
+        <p class="lead">Reading Python's red traceback message is a superpower. You will hunt and fix all 4 of these in Part 7 of Colab!</p>
+        <div class="grid-2">
+          <div class="card rose">
+            <span class="pill rose">1. SyntaxError</span>
+            <h3>Mismatched Quotes or Colons</h3>
+            <p>Missing closing quotes, parentheses, or colons stop Python before the cell even runs.</p>
+          </div>
+          <div class="card amber">
+            <span class="pill amber">2. TypeError</span>
+            <h3>Math on a String</h3>
+            <p>Adding <code>25 + input("Bonus: ")</code> fails because <code>input()</code> returns text. Cast with <code>int()</code> first.</p>
+          </div>
+          <div class="card blue">
+            <span class="pill blue">3. IndexError</span>
+            <h3>Index Out of Range</h3>
+            <p>Requesting <code>party[3]</code> on a 3-item list fails because valid indices are <code>0, 1, 2</code>.</p>
+          </div>
+          <div class="card indigo">
+            <span class="pill indigo">4. KeyError</span>
+            <h3>Missing or Wrong-Case Key</h3>
+            <p>Dictionary keys are case-sensitive: <code>monster["HP"]</code> fails if the key is <code>"hp"</code>. Fix spelling or use <code>.get()</code>.</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="slide" data-title="Today's Colab Missions">
+        <div class="kicker">PART 04 &bull; HANDS-ON COLAB</div>
+        <h2>Today's Companion Lab Challenges</h2>
+        <p class="lead">Everything in today's slides maps directly into <code>chap1.ipynb</code> &mdash; with hidden Reveal Solution toggles so you can try first!</p>
+        <div class="grid-2">
+          <div class="card amber">
+            <span class="pill amber">Part 7 &bull; Debugging</span>
+            <h3>The 4-Error Bug Hunt</h3>
+            <ul class="clean">
+              <li>Run each buggy cell and read Python's traceback carefully.</li>
+              <li>Fix a <code>SyntaxError</code>, <code>TypeError</code>, <code>IndexError</code>, and <code>KeyError</code>.</li>
+              <li>Expand the hidden solution cell only after your code runs cleanly.</li>
+            </ul>
+          </div>
+          <div class="card teal">
+            <span class="pill">Part 8 &bull; Capstone</span>
+            <h3>RPG Item Merchant Shop</h3>
+            <ul class="clean">
+              <li>Combine a <strong>player dictionary</strong>, an <strong>inventory list</strong>, and a <strong>shop catalog</strong>.</li>
+              <li>Use <code>if / elif / else</code> to check if the item exists and if the player has enough gold.</li>
+              <li>Deduct gold, append the item to <code>player["inventory"]</code>, and print the receipt!</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <section class="slide slide-end" data-title="Ready to Build?">
+        <div class="kicker">COLAB SANDBOX READY</div>
+        <h1>Time to Write Real Python!</h1>
+        <p class="subtitle">Open the Week 1 Companion Lab, click <strong>File &rarr; Save a copy in Drive</strong>, run Parts 1&ndash;6, then solve the Bug Hunt and RPG Merchant Capstone.</p>
+        <div class="btn-row">
+          <a class="btn btn-hero" href="https://colab.research.google.com/drive/1nne08GJsjaXuIKPu0ozgy59pwDCzETUP" target="_blank" rel="noopener">Open chap1.ipynb in Colab &rarr;</a>
+          <button class="btn btn-ghost" type="button" data-goto="0">Restart Deck</button>
+        </div>
+      </section>
+
+    </div>
+  </main>
+  <footer class="nav-bar">
+    <div class="nav-title">
+      <span>Week 1 · Python Foundations</span>
+      <span aria-hidden="true" style="color:#475569;">|</span>
+      <span id="navSlideName" class="nav-slide-name" aria-live="polite"></span>
+    </div>
+    <nav class="dots" id="navDots" aria-label="Slide picker"></nav>
+    <div class="nav-controls">
+      <button class="nav-btn" id="prevBtn" type="button">&larr; Prev</button>
+      <span class="slide-counter" id="slideCounter" aria-live="polite">1 / 1</span>
+      <button class="nav-btn" id="nextBtn" type="button">Next &rarr;</button>
+      <button class="nav-btn" id="fsBtn" type="button" aria-label="Toggle fullscreen" title="Fullscreen">&#x26F6;</button>
+    </div>
+  </footer>
+</div>
+<script>
+(() => {
+  "use strict";
+  const slides = Array.from(document.querySelectorAll(".slide"));
+  const dotsWrap = document.getElementById("navDots");
+  const prevBtn = document.getElementById("prevBtn");
+  const nextBtn = document.getElementById("nextBtn");
+  const fsBtn = document.getElementById("fsBtn");
+  const counterEl = document.getElementById("slideCounter");
+  const nameEl = document.getElementById("navSlideName");
+  const progressFill = document.getElementById("progressFill");
+  let current = 0;
+
+  slides.forEach((s, i) => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "nav-dot" + (i === 0 ? " active" : "");
+    b.setAttribute("aria-label", `Go to slide ${i + 1}: ${s.dataset.title || ""}`);
+    b.title = `${i + 1}. ${s.dataset.title || ""}`;
+    b.addEventListener("click", () => goTo(i));
+    dotsWrap.appendChild(b);
+  });
+
+  function goTo(idx) {
+    if (idx < 0 || idx >= slides.length) return;
+    slides[current].classList.remove("active");
+    slides[current].inert = true;
+    dotsWrap.children[current].classList.remove("active");
+    dotsWrap.children[current].removeAttribute("aria-current");
+    current = idx;
+    slides[current].classList.add("active");
+    slides[current].inert = false;
+    slides[current].scrollTop = 0;
+    dotsWrap.children[current].classList.add("active");
+    dotsWrap.children[current].setAttribute("aria-current", "step");
+    counterEl.textContent = `${current + 1} / ${slides.length}`;
+    nameEl.textContent = slides[current].dataset.title || "";
+    prevBtn.disabled = current === 0;
+    nextBtn.disabled = current === slides.length - 1;
+    progressFill.style.width = `${((current + 1) / slides.length) * 100}%`;
+    if (window.history && window.history.replaceState) {
+      window.history.replaceState(null, "", `#slide-${current + 1}`);
+    }
+  }
+
+  slides.forEach((s, i) => { s.inert = i !== 0; });
+  prevBtn.addEventListener("click", () => goTo(current - 1));
+  nextBtn.addEventListener("click", () => goTo(current + 1));
+  if (fsBtn) {
+    fsBtn.addEventListener("click", () => {
+      if (!document.fullscreenElement) document.documentElement.requestFullscreen().catch(() => {});
+      else document.exitFullscreen().catch(() => {});
+    });
+  }
+  document.querySelectorAll("[data-goto]").forEach((btn) => {
+    btn.addEventListener("click", () => goTo(Number(btn.dataset.goto)));
+  });
+  document.querySelectorAll("[data-reveal]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const target = document.getElementById(btn.dataset.reveal);
+      if (!target) return;
+      const open = target.classList.toggle("is-open");
+      btn.setAttribute("aria-expanded", String(open));
+      btn.textContent = open ? (btn.dataset.hideLabel || "Hide Solution") : (btn.dataset.showLabel || "Reveal Solution");
+    });
+  });
+
+  document.addEventListener("keydown", (e) => {
+    const tag = (e.target && e.target.tagName) || "";
+    if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
+    if (e.key === "ArrowRight" || e.key === "PageDown") { e.preventDefault(); goTo(current + 1); }
+    else if (e.key === "ArrowLeft" || e.key === "PageUp") { e.preventDefault(); goTo(current - 1); }
+    else if (e.key === "Home") { e.preventDefault(); goTo(0); }
+    else if (e.key === "End") { e.preventDefault(); goTo(slides.length - 1); }
+  });
+
+  const m = window.location.hash.match(/^#slide-(\d+)$/);
+  if (m) {
+    const targetIdx = Math.max(0, Math.min(slides.length - 1, Number(m[1]) - 1));
+    goTo(targetIdx);
+  } else {
+    goTo(0);
+  }
+  window.__deckGoTo = goTo;
+})();
+
+
+</script>
+</body>
+</html>

@@ -840,7 +840,7 @@ pred = model.<span class="fn">predict</span>([[<span class="num">6.5</span>]]) <
                 <button class="btn btn-blue" type="button" onclick="autoRollMarble()">Auto-Roll to Vertex</button>
               </div>
               <div id="marbleStatus" style="font-size:0.86rem;font-weight:700;color:var(--ink);">
-                Marble at m = 2.20 | MSE = 829.8 (Step 0)
+                Marble at m = 2.20 | MSE = 830.0 (Step 0)
               </div>
             </div>
           </div>
@@ -1016,6 +1016,12 @@ function goTo(idx) {
   document.getElementById('nextBtn').disabled = current === slides.length - 1;
   document.getElementById('progressFill').style.width = ((current + 1) / slides.length * 100) + '%';
 
+  // Stop marble auto-roll if user navigates away from Slide 10
+  if (current !== 9 && typeof rollTimer !== 'undefined' && rollTimer) {
+    clearInterval(rollTimer);
+    rollTimer = null;
+  }
+
   // Redraw active canvas visuals
   if (current === 6) drawIntroScatter();
   if (current === 8) drawAlgebraSlide();
@@ -1168,6 +1174,11 @@ function drawAlgebraSlide() {
   const { sx, sy } = drawAxes(ctx, c.width, c.height, pad, 0, 11, 0, 110, 'Study Hours (x)', 'Exam Score (y)');
 
   ctx.save();
+  ctx.beginPath();
+  ctx.rect(pad.l, pad.t, c.width - pad.l - pad.r, c.height - pad.t - pad.b);
+  ctx.clip();
+
+  ctx.save();
   ctx.setLineDash([4, 4]);
   ctx.strokeStyle = '#e11d48';
   ctx.lineWidth = 1.6;
@@ -1186,6 +1197,7 @@ function drawAlgebraSlide() {
   ctx.moveTo(sx(0), sy(b));
   ctx.lineTo(sx(11), sy(m * 11 + b));
   ctx.stroke();
+  ctx.restore();
 
   DATA.forEach(([x, y]) => {
     ctx.beginPath();
@@ -1457,6 +1469,11 @@ function drawOutlierSlide() {
   const { sx, sy } = drawAxes(ctx, c.width, c.height, pad, 0, 11, 0, 110, 'Study Hours (x)', 'Exam Score (y)');
 
   ctx.save();
+  ctx.beginPath();
+  ctx.rect(pad.l, pad.t, c.width - pad.l - pad.r, c.height - pad.t - pad.b);
+  ctx.clip();
+
+  ctx.save();
   ctx.setLineDash([6, 5]);
   ctx.strokeStyle = '#64748b';
   ctx.lineWidth = 2;
@@ -1472,6 +1489,7 @@ function drawOutlierSlide() {
   ctx.moveTo(sx(0), sy(fit.b));
   ctx.lineTo(sx(11), sy(fit.m * 11 + fit.b));
   ctx.stroke();
+  ctx.restore();
 
   DATA.forEach(([x, y]) => {
     ctx.beginPath();

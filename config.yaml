@@ -7,8 +7,7 @@ drive:
     - "[DRAFT]"
     - "DRAFT_"
   # Exact filenames (or relative paths) skipped from sync without deleting them in Drive.
-  ignore_files:
-    - "week4-5.ipynb" # Truncated/invalid JSON backup copy in Drive
+  ignore_files: []
   large_file_warn_mb: 25
   notebooks_mode: "colab_drive_link" # "colab_drive_link" (direct Colab link) | "github" (download .ipynb)
 
@@ -33,57 +32,57 @@ file_groups:
 
 # Optional per-file title & one-sentence summary overrides (auto-extracted from HTML/ipynb when omitted).
 file_overrides:
-  python-foundations-week-1-data-structures:
-    title: "Python Foundations: Core I/O & Data Structures"
-    summary: "Master Google Colab, input/output logic, variables, and essential Python collections including lists, arrays, and dictionaries."
-  python-masterclass-week-2:
+  week1-final.html:
+    title: "Python Foundations: Core I/O, Logic & Data Structures"
+    summary: "Master Google Colab, input/output casting, f-strings, conditionals, functions, lists, NumPy arrays, and dictionaries."
+  week2-final.html:
     title: "Data Structures in Action: Slicing, Loops & Dictionaries"
-    summary: "Level up from static variables to dynamic list slicing, iteration loops, dictionaries, and nested game architectures."
+    summary: "Level up from static variables to interactive list slicing, enumerate() loops, safe dictionaries, and nested game architectures."
   chap1.ipynb:
-    title: "Week 1 Companion Lab: Foundations & Data Structures"
-    summary: "Practice f-strings, variables, types, conditionals, and core Python data structures step by step in Colab."
+    title: "Week 1 Companion Lab: Foundations, Logic & Data Structures"
+    summary: "Practice f-strings, variables, types, conditionals, functions, lists/arrays/dicts, a 4-error Bug Hunt, and the RPG Merchant capstone."
   week2.ipynb:
     title: "Week 2 Quests: Slicing, Dictionaries & Nested Systems"
-    summary: "Tackle 3 interactive coding quests and a bonus boss challenge using list slicing, dictionaries, and loops."
+    summary: "Tackle 3 scaffolded coding quests and a bonus boss challenge using list slicing, dictionaries, and loops."
   week3-final.html:
     title: "Data as Numbers & Visual Intuition (NumPy & Matplotlib)"
-    summary: "Explore AI vector math, 2D computer-vision pixel grids, and data visualization with NumPy and Matplotlib."
+    summary: "Explore AI vector math, 2D computer-vision pixel grids, np.clip() guardrails, and Matplotlib plots interactively."
   week3-final.ipynb:
     title: "Week 3 Lab: NumPy Arrays & Matplotlib Visualization"
-    summary: "Hands-on exercises converting game data into NumPy tensors, slicing 2D grids, and plotting visual trends."
+    summary: "Hands-on exercises converting game data into NumPy arrays, slicing 2D grids, and plotting linear vs. quadratic curves."
   homework1-3.ipynb:
     title: "3-Week Mastery Homework: Foundations to AI Numbers"
-    summary: "Cumulative practice spanning Week 1–3 topics: functions, conditionals, slicing, nested dictionaries, and NumPy math."
+    summary: "Cumulative practice spanning Weeks 1–3: functions, conditionals, slicing, enumerate(), nested dictionaries, and NumPy math."
   week4-final.html:
     title: "Software Engineering Deep Dive & Object-Oriented Programming"
-    summary: "Transition from standalone scripts to classes (OOP), defensive engineering guardrails, testing, and recursion."
+    summary: "Transition from loose scripts to classes (OOP), defensive guardrails, type hints, unit tests, inheritance, and call-stack recursion."
   week4-final.ipynb:
     title: "Week 4 Lab: Classes, Defensive Engineering & Recursion"
-    summary: "Build real Python classes with invariants, write diagnostic tests, and implement recursive functions."
+    summary: "Build real Python classes with invariants, write automated assert tests, and implement recursive functions."
   week4-5.html:
     title: "Algorithmic Puzzles, Recursion & Game Heuristics"
-    summary: "Master recursive backtracking, call stacks, 2D board scanning, and rule-based game AI heuristics."
+    summary: "Master Towers of Hanoi, recursive DFS backtracking, 2D NumPy win scanning, and 4-tier rule-based game AI heuristics."
   week_5_algorithmic_puzzles.ipynb:
-    title: "Week 5 Lab: Algorithmic Puzzles & Recursive Backtracking"
-    summary: "Solve classic recursive puzzles including Towers of Hanoi and depth-first maze backtracking."
+    title: "Week 5 Lab 1: Algorithmic Puzzles & Recursive Backtracking"
+    summary: "Solve classic recursive puzzles including Towers of Hanoi and depth-first maze backtracking with dead-end visualization."
   week5_tictactoe_student_v3.ipynb:
     title: "Week 5 Capstone: Build a Smart Tic-Tac-Toe AI Engine"
-    summary: "Combine NumPy board scanning, OOP game state guardrails, and rule-based heuristics into a playable Tic-Tac-Toe AI."
+    summary: "Combine NumPy board scanning, OOP game state guardrails, and 4-tier heuristics into an interactive Tic-Tac-Toe AI."
   week1-5.html:
-    title: "5-Week Python Masterclass Curriculum Review"
-    summary: "Complete visual roadmap connecting Python syntax, data structures, NumPy vectorization, OOP invariants, and game AI."
+    title: "Weeks 6–7 Review: 5-Week Python Masterclass Roadmap"
+    summary: "Complete interactive roadmap connecting Lessons 01–05 Python foundations, NumPy, OOP, and Game AI into Machine Learning."
   followup-test.html:
     title: "20-Question Python & Game AI Challenge"
-    summary: "A 20-question assessment testing slicing edge cases, 2D NumPy grids, OOP state bugs, recursion, and Tic-Tac-Toe AI heuristics."
+    summary: "A self-checking 20-question assessment testing slicing, dictionaries, 2D NumPy grids, OOP invariants, recursion, and Tic-Tac-Toe AI."
   "week 8 ml_linear_regression_8th_grade-v2.html":
     title: "Machine Learning & Linear Regression"
     summary: "Discover how machines learn from data rather than hand-coded rules and build your first scikit-learn Linear Regression model using y = mx + b."
   "week 9 linear_regression_level2_8th_grade-v3.html":
     title: "Linear Regression Level 2: Quiz, Math Underneath & Multiple Features"
-    summary: "Test your foundations with a 10-question quiz, peek inside the math behind best-fit lines, and train multi-feature Linear Regression models."
+    summary: "Test your foundations with a 10-question quiz, peek inside the algebra & Wall Slope gradient descent behind best-fit lines, and train multi-feature models."
   "week 9 linear_regression_level2_8th_grade-v2.ipynb":
     title: "Week 9 Lab: Linear Regression Math & Multiple Features (v2)"
-    summary: "Hands-on Colab playground pairing with the 17-slide Level 2 deck to explore loss minimization and multi-feature Linear Regression."
+    summary: "Hands-on Colab playground pairing with the 17-slide Level 2 deck to explore OLS algebra, Wall Slope stepping, and multi-feature Linear Regression."
   "week 10 california_housing_regression_8th_grade-v1.html":
     title: "Real-World Linear Regression: Predicting California House Prices"
     summary: "Extend Linear Regression to 20,640 real California neighborhoods using pandas, Train/Test Splits, residual error maps, StandardScaler, and feature engineering."
@@ -92,20 +91,20 @@ file_overrides:
     summary: "Hands-on Colab lab pairing with the 20-slide deck: interactive California maps, overfitting lab, StandardScaler, Balance-Point estimator, and 3 guided coding challenges."
   ml_fundamentals_8th_grade.ipynb:
     title: "Machine Learning Foundations & scikit-learn Lab"
-    summary: "Compare traditional rule-based coding with ML, train a scikit-learn model on real data, and make interactive predictions."
+    summary: "Compare traditional rule-based coding with ML, train a scikit-learn model on real data, and make interactive predictions (Algebra-only)."
   linear_regression_lab-v2.ipynb:
-    title: "Linear Regression Playground: Interactive ML Lab"
-    summary: "Drag weight and bias sliders to fit a line by hand, visualize residuals and MSE, and watch gradient descent find the best fit."
+    title: "Optional Honors / Calculus Deep Dive: Linear Regression & Gradient Descent"
+    summary: "Bonus extension exploring partial derivatives, 2D MSE loss contours, learning rates, and from-scratch Gradient Descent alongside scikit-learn."
 
 # Lesson-level titles, one-sentence summaries, and ordering.
 lessons:
   "01":
-    title: "Python Foundations: Core I/O & Data Structures"
-    description: "Master Google Colab, input/output logic, variables, and core Python collections including lists and dictionaries."
+    title: "Python Foundations: Core I/O, Logic & Data Structures"
+    description: "Master Google Colab, input/output casting, conditionals, functions, and core Python collections including lists, arrays, and dictionaries."
     order: 1
   "02":
     title: "Data Structures in Action: Slicing, Loops & Dictionaries"
-    description: "Move from static variables to dynamic list slicing, iteration loops, and nested game data structures."
+    description: "Move from static variables to dynamic list slicing, iteration loops, dictionaries, and nested game data structures."
     order: 2
   "03":
     title: "Data as Numbers & Visual Intuition (NumPy & Matplotlib)"
@@ -124,12 +123,12 @@ lessons:
     description: "Apply recursive backtracking, 2D board inspection, and rule-based heuristics to build a smart Tic-Tac-Toe AI engine."
     order: 6
   review-01-05:
-    title: "Weeks 1–5 Curriculum Review & 20-Question Challenge"
-    description: "Review all five pillars of the Python Masterclass and test mastery with a 20-question Python and Game AI challenge."
+    title: "Weeks 6–7: Python Review & 20-Question Challenge"
+    description: "Consolidate Lessons 01–05 with an interactive curriculum review and self-checking 20-question challenge before starting Machine Learning in Lesson 08."
     order: 7
   "08":
     title: "Machine Learning Foundations & Linear Regression"
-    description: "Learn how models discover patterns from data, fit y = mx + b interactively, and train your first scikit-learn Linear Regression model."
+    description: "Learn how models discover patterns from data, fit y = mx + b interactively in scikit-learn, plus an optional honors calculus & gradient descent deep dive."
     order: 8
   "09":
     title: "Linear Regression Level 2: Math Underneath & Multiple Features"

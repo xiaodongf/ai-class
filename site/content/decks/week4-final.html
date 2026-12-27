@@ -1,500 +1,670 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Week 4: Software Engineering Deep Dive & OOP</title>
-  <style>
-    :root {
-      --bg: #f8fafc;
-      --card-bg: #ffffff;
-      --accent: #0284c7;
-      --accent-purple: #6366f1;
-      --accent-green: #059669;
-      --accent-rose: #e11d48;
-      --accent-amber: #d97706;
-      --text: #0f172a;
-      --text-muted: #475569;
-      --border: #e2e8f0;
-      --code-bg: #f1f5f9;
-      --code-border: #cbd5e1;
-    }
-
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      line-height: 1.5;
-      padding: 2.5rem 1.5rem;
-    }
-
-    .slide-container {
-      max-width: 960px;
-      margin: 0 auto;
-      display: flex;
-      flex-direction: column;
-      gap: 2.5rem;
-    }
-
-    .slide {
-      background: var(--card-bg);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 2.5rem;
-      box-shadow: 0 4px 20px -2px rgba(0, 0, 0, 0.05), 0 2px 6px -1px rgba(0, 0, 0, 0.03);
-    }
-
-    .slide-cover {
-      padding: 3.5rem 2.5rem;
-      text-align: center;
-      background: radial-gradient(circle at top right, rgba(2, 132, 199, 0.08), transparent 45%),
-                  radial-gradient(circle at bottom left, rgba(99, 102, 241, 0.08), transparent 45%),
-                  #ffffff;
-      border: 2px solid #e0f2fe;
-    }
-
-    .slide-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 1.5rem;
-      border-bottom: 1px solid var(--border);
-      padding-bottom: 0.75rem;
-    }
-
-    .tag {
-      font-size: 0.75rem;
-      text-transform: uppercase;
-      letter-spacing: 0.08em;
-      padding: 0.35rem 0.85rem;
-      border-radius: 9999px;
-      font-weight: 700;
-      display: inline-block;
-    }
-
-    .tag-blue { background: #e0f2fe; color: var(--accent); }
-    .tag-amber { background: #fef3c7; color: var(--accent-amber); }
-    .tag-purple { background: #ede9fe; color: var(--accent-purple); }
-    .tag-green { background: #dcfce7; color: var(--accent-green); }
-
-    h1 { font-size: 2.4rem; font-weight: 800; color: var(--text); margin-bottom: 0.75rem; letter-spacing: -0.02em; }
-    h2 { font-size: 1.6rem; font-weight: 700; color: var(--text); letter-spacing: -0.01em; }
-    h3 { font-size: 1.15rem; color: var(--accent); margin-bottom: 0.5rem; }
-    p { color: var(--text-muted); margin-bottom: 1rem; font-size: 1rem; }
-
-    .grid-2 {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 1.25rem;
-      margin-top: 1rem;
-    }
-
-    .card {
-      background: #f8fafc;
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 1.25rem;
-    }
-
-    pre {
-      background: var(--code-bg);
-      border: 1px solid var(--code-border);
-      border-radius: 8px;
-      padding: 1rem;
-      overflow-x: auto;
-      font-family: "JetBrains Mono", Consolas, Menlo, monospace;
-      font-size: 0.85rem;
-      color: #1e293b;
-      margin: 0.75rem 0;
-      line-height: 1.45;
-    }
-
-    code {
-      font-family: "JetBrains Mono", Consolas, monospace;
-      color: #0369a1;
-      background: #e0f2fe;
-      padding: 0.15rem 0.35rem;
-      border-radius: 4px;
-      font-size: 0.9em;
-    }
-
-    ul { list-style: none; margin-top: 0.5rem; }
-    li { position: relative; padding-left: 1.4rem; margin-bottom: 0.5rem; color: var(--text-muted); font-size: 0.95rem; }
-    li::before {
-      content: "•";
-      position: absolute;
-      left: 0.4rem;
-      color: var(--accent);
-      font-weight: bold;
-    }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Week 4: Software Engineering Deep Dive &amp; OOP</title>
+<style>
+  :root {
+    --bg: #f8fafc;
+    --surface: #ffffff;
+    --ink: #0f172a;
+    --muted: #475569;
+    --subtle: #64748b;
+    --border: #e2e8f0;
+    --teal: #0d9488;
+    --teal-soft: #ccfbf1;
+    --teal-dark: #115e59;
+    --blue: #0284c7;
+    --blue-soft: #e0f2fe;
+    --indigo: #4f46e5;
+    --indigo-soft: #eef2ff;
+    --amber: #d97706;
+    --amber-soft: #fef3c7;
+    --rose: #e11d48;
+    --rose-soft: #ffe4e6;
+    --green: #059669;
+    --green-soft: #dcfce7;
+    --code-bg: #0f172a;
+    --shadow: 0 12px 32px rgba(15, 23, 42, 0.08);
+  }
+  html, body {
+    box-sizing: border-box;
+    height: 100%;
+    margin: 0;
+    padding: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    background: #e2e8f0;
+    color: var(--ink);
+    overflow: hidden;
+  }
+  *, *::before, *::after { box-sizing: inherit; }
+  h1, h2, h3, p, ul, ol, pre, figure { margin: 0; }
+  .app { display: flex; flex-direction: column; height: 100dvh; width: 100%; }
+  .progress-track { height: 4px; background: #cbd5e1; width: 100%; flex-shrink: 0; }
+  .progress-fill { height: 100%; background: linear-gradient(90deg, var(--teal), var(--indigo)); width: 0%; transition: width 0.25s ease; }
+  .stage { flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; padding: 14px 20px; overflow: hidden; }
+  .deck {
+    width: 100%; max-width: 1140px; height: 100%; max-height: 690px;
+    background: var(--surface); border-radius: 18px; box-shadow: var(--shadow);
+    border: 1px solid #cbd5e1; position: relative; overflow: hidden;
+  }
+  .slide {
+    position: absolute; inset: 0; padding: 30px 44px 28px;
+    display: none; flex-direction: column; overflow-y: auto; gap: 14px;
+    animation: fadeIn 0.2s ease;
+  }
+  .slide.active { display: flex; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+  @media (prefers-reduced-motion: reduce) {
+    .slide { animation: none; }
+    .progress-fill, .btn, .nav-dot { transition: none; }
+  }
+  .slide-hero {
+    background: linear-gradient(135deg, #0f172a 0%, #1e293b 50%, #0f766e 100%);
+    color: #fff; justify-content: center;
+  }
+  .slide-end {
+    background: linear-gradient(135deg, #0f172a 0%, #1e3a5f 55%, #0d9488 100%);
+    color: #fff; justify-content: center;
+  }
+  .kicker {
+    font-size: 0.76rem; font-weight: 800; letter-spacing: 0.1em;
+    text-transform: uppercase; color: var(--teal);
+  }
+  .slide-hero .kicker, .slide-end .kicker { color: #5eead4; }
+  h1 { font-size: clamp(1.95rem, 3.6vw, 3rem); font-weight: 850; line-height: 1.12; letter-spacing: -0.02em; }
+  h2 { font-size: clamp(1.4rem, 2.3vw, 2rem); font-weight: 800; line-height: 1.18; letter-spacing: -0.015em; color: var(--ink); }
+  .slide-hero h2, .slide-end h2 { color: #fff; }
+  .subtitle { font-size: clamp(0.98rem, 1.45vw, 1.18rem); color: #cbd5e1; max-width: 760px; line-height: 1.5; }
+  .lead { font-size: 0.96rem; color: var(--muted); line-height: 1.5; }
+  .hero-pills { display: flex; flex-wrap: wrap; gap: 10px; margin: 6px 0; }
+  .hero-pill {
+    background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.22);
+    color: #f1f5f9; padding: 7px 14px; border-radius: 999px; font-size: 0.85rem; font-weight: 600;
+  }
+  .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; align-items: stretch; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; align-items: stretch; }
+  .grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; align-items: stretch; }
+  .card {
+    background: var(--bg); border: 1.5px solid var(--border); border-radius: 14px;
+    padding: 16px 18px; display: flex; flex-direction: column; gap: 9px;
+  }
+  .card.teal { background: #f0fdfa; border-color: #99f6e4; }
+  .card.blue { background: #f0f9ff; border-color: #bae6fd; }
+  .card.indigo { background: #eef2ff; border-color: #c7d2fe; }
+  .card.amber { background: #fffbeb; border-color: #fde68a; }
+  .card.rose { background: #fff1f2; border-color: #fecdd3; }
+  .card.green { background: #ecfdf5; border-color: #a7f3d0; }
+  .card.glass { background: rgba(255,255,255,0.1); border-color: rgba(255,255,255,0.22); color: #fff; }
+  .card.glass p, .card.glass li { color: #e2e8f0; }
+  .card h3 { font-size: 1.05rem; font-weight: 800; color: var(--ink); }
+  .card.glass h3 { color: #5eead4; }
+  .card p { font-size: 0.92rem; color: var(--muted); line-height: 1.48; }
+  .pill {
+    display: inline-block; width: fit-content; font-size: 0.7rem; font-weight: 800;
+    text-transform: uppercase; letter-spacing: 0.06em; padding: 3px 10px;
+    border-radius: 999px; background: var(--teal-soft); color: var(--teal-dark);
+  }
+  .pill.blue { background: var(--blue-soft); color: #0369a1; }
+  .pill.indigo { background: var(--indigo-soft); color: #3730a3; }
+  .pill.amber { background: var(--amber-soft); color: #92400e; }
+  .pill.rose { background: var(--rose-soft); color: #9f1239; }
+  .pill.green { background: var(--green-soft); color: #065f46; }
+  code {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    background: #e0f2fe; color: #0369a1; padding: 1px 5px; border-radius: 4px; font-size: 0.88em;
+  }
+  .slide-hero code, .slide-end code, .eq-box.dark code {
+    background: rgba(255,255,255,0.14); color: #7dd3fc;
+  }
+  pre {
+    background: var(--code-bg); color: #e2e8f0; border-radius: 11px;
+    padding: 13px 15px; overflow-x: auto; border: 1px solid #1e293b;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.83rem; line-height: 1.55;
+  }
+  pre code { background: transparent; color: inherit; padding: 0; font-size: inherit; }
+  .kw { color: #7dd3fc; font-weight: 600; }
+  .fn { color: #fde047; }
+  .st { color: #86efac; }
+  .num { color: #fda4af; }
+  .cm { color: #94a3b8; font-style: italic; }
+  ul.clean { list-style: none; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+  ul.clean li { position: relative; padding-inline-start: 18px; font-size: 0.92rem; color: var(--muted); line-height: 1.46; }
+  ul.clean li::before { content: ""; position: absolute; inset-inline-start: 0; top: 8px; width: 7px; height: 7px; border-radius: 50%; background: var(--teal); }
+  ul.clean li strong { color: var(--ink); }
+  .card.glass ul.clean li strong { color: #fff; }
+  .eq-box {
+    background: #fff; border: 2px dashed var(--teal); border-radius: 12px;
+    padding: 11px 16px; font-size: 1rem; font-weight: 700; color: var(--ink); text-align: center;
+  }
+  .eq-box.dark { background: #0f172a; color: #5eead4; border-style: solid; border-color: #14b8a6; }
+  table.cmp { width: 100%; border-collapse: collapse; font-size: 0.88rem; background: #fff; border-radius: 10px; overflow: hidden; border: 1.5px solid var(--border); }
+  table.cmp th, table.cmp td { padding: 9px 12px; text-align: start; border-bottom: 1px solid var(--border); vertical-align: top; }
+  table.cmp th { background: #0f172a; color: #f8fafc; font-weight: 700; font-size: 0.8rem; }
+  table.cmp tbody tr:not(:last-child) td { border-bottom: 1px solid var(--border); }
+  table.cmp tbody tr:last-child td { border-bottom: none; }
+  .btn-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    min-height: 38px; padding: 8px 16px; border-radius: 9px; font-family: inherit;
+    font-size: 0.88rem; font-weight: 700; border: 1.5px solid transparent;
+    cursor: pointer; text-decoration: none; transition: background 0.14s ease, border-color 0.14s ease;
+  }
+  .btn-hero { background: #14b8a6; color: #042f2e; font-size: 0.96rem; padding: 11px 20px; }
+  .btn-hero:hover:not(:disabled) { background: #2dd4bf; }
+  .btn-teal { background: var(--teal); color: #fff; }
+  .btn-teal:hover:not(:disabled) { background: var(--teal-dark); }
+  .btn-outline { background: #fff; color: var(--ink); border-color: #cbd5e1; }
+  .btn-outline:hover:not(:disabled) { background: #f1f5f9; border-color: #94a3b8; }
+  .btn-outline.active-choice { background: #0f172a; color: #fff; border-color: #0f172a; }
+  .btn-ghost { background: rgba(255,255,255,0.1); color: #fff; border-color: rgba(255,255,255,0.32); padding: 11px 18px; }
+  .btn-ghost:hover:not(:disabled) { background: rgba(255,255,255,0.2); }
+  .btn:disabled { opacity: 0.4; cursor: not-allowed; }
+  .ctrl-panel { background: var(--bg); border: 1.5px solid var(--border); border-radius: 12px; padding: 13px 16px; display: flex; flex-direction: column; gap: 10px; }
+  .reveal-box { display: none; }
+  .reveal-box.is-open { display: block; }
+  .nav-bar {
+    height: 56px; background: #0f172a; color: #e2e8f0;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 22px; flex-shrink: 0; gap: 12px;
+  }
+  .nav-title { font-size: 0.85rem; font-weight: 700; color: #cbd5e1; display: flex; align-items: center; gap: 10px; min-width: 0; }
+  .nav-slide-name { color: #5eead4; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .nav-controls { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+  .nav-btn {
+    background: rgba(255,255,255,0.1); color: #fff; border: 1px solid rgba(255,255,255,0.2);
+    min-height: 34px; padding: 6px 13px; border-radius: 8px; font-family: inherit;
+    font-size: 0.83rem; font-weight: 700; cursor: pointer;
+  }
+  .nav-btn:hover:not(:disabled) { background: rgba(255,255,255,0.2); }
+  .nav-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+  .slide-counter { font-size: 0.84rem; font-weight: 700; color: #94a3b8; min-width: 58px; text-align: center; }
+  .dots { display: flex; gap: 6px; align-items: center; }
+  .nav-dot {
+    width: 10px; height: 10px; border-radius: 50%; background: #475569; border: none;
+    cursor: pointer; padding: 0; transition: transform 0.18s ease, background 0.18s ease;
+  }
+  .nav-dot.active { background: #2dd4bf; transform: scale(1.25); }
+  :where(a, button, input, pre):focus-visible { outline: 3px solid #2dd4bf; outline-offset: 2px; }
+  .slice-cells { display: flex; flex-wrap: wrap; gap: 8px; }
+  .slice-cell {
+    flex: 1; min-width: 92px; padding: 10px 8px; border-radius: 10px;
+    border: 1.5px solid var(--border); background: #fff; text-align: center;
+  }
+  .slice-cell.picked { background: #ccfbf1; border-color: var(--teal); color: var(--teal-dark); font-weight: 800; }
+  .slice-idx { font-size: 0.72rem; color: var(--subtle); font-family: ui-monospace, Menlo, monospace; }
+  .pixel-grid { display: grid; gap: 3px; width: fit-content; margin: 0 auto; }
+  .pixel-cell {
+    width: 44px; height: 44px; border-radius: 6px; border: 1px solid #cbd5e1;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 0.74rem; font-weight: 800; font-family: ui-monospace, Menlo, monospace;
+  }
+  .stack-frame {
+    padding: 9px 14px; border-radius: 9px; border: 1.5px solid var(--border);
+    background: #fff; font-family: ui-monospace, Menlo, monospace; font-size: 0.85rem;
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  .stack-frame.active-frame { background: #eef2ff; border-color: var(--indigo); color: #312e81; font-weight: 800; }
+  .stack-frame.resolved-frame { background: #ecfdf5; border-color: var(--green); color: #065f46; }
+  @media (max-width: 860px) {
+    .stage { padding: 8px; }
+    .slide { padding: 20px 18px; }
+    .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; }
+    .dots { display: none; }
+    .nav-bar { padding: 0 12px; }
+    .nav-title > span:first-child, .nav-title > span:nth-child(2) { display: none; }
+  }
+</style>
 </head>
 <body>
-  <div class="slide-container">
+<div class="app">
+  <div class="progress-track" aria-hidden="true"><div class="progress-fill" id="progressFill"></div></div>
+  <main class="stage" aria-label="Week 4: Software Engineering Deep Dive &amp; OOP">
+    <div class="deck" id="deck">
 
-    <!-- FRONT COVER PAGE -->
-    <div class="slide slide-cover">
-      <span class="tag tag-blue" style="margin-bottom: 1.25rem;">Python Masterclass • Week 4</span>
-      <h1>Software Engineering Deep Dive</h1>
-      <p style="font-size: 1.2rem; color: #334155; max-width: 650px; margin: 0 auto 2rem auto;">
-        Leveling up from loose scripts to <strong>Classes (OOP)</strong>, professional <strong>Software Engineering habits</strong>, and algorithmic <strong>Recursion</strong>.
-      </p>
-
-      <div style="display: inline-flex; gap: 1.5rem; justify-content: center; flex-wrap: wrap;">
-        <span style="font-size: 0.95rem; color: var(--text-muted); background: #f1f5f9; padding: 0.4rem 1rem; border-radius: 8px; border: 1px solid var(--border);">
-          🎯 <strong>Students:</strong> William &amp; Lucy
-        </span>
-        <span style="font-size: 0.95rem; color: var(--text-muted); background: #f1f5f9; padding: 0.4rem 1rem; border-radius: 8px; border: 1px solid var(--border);">
-          ⚡ <strong>Focus:</strong> OOP, Error Handling, Types, Testing &amp; Inheritance
-        </span>
-      </div>
-    </div>
-
-    <!-- WEEK 3 RECAP 1 -->
-    <div class="slide">
-      <div class="slide-header">
-        <span class="tag tag-amber">Week 3 Recap • 1</span>
-        <span style="color: var(--text-muted); font-size: 0.85rem;">Try First: Vectorization</span>
-      </div>
-      <h2>Test 1: Vectorized Math vs. List Duplication</h2>
-      <p>How do we multiply an entire list by 3 and add 5 without a slow <code>for</code> loop?</p>
-      
-      <div class="grid-2">
-        <div class="card" style="border-top: 3px solid var(--accent-rose);">
-          <h3 style="color: var(--accent-rose);">❌ The Python List Trap</h3>
-          <pre>base_stats = [10, 20, 30]
-# What happens here?
-result = base_stats * 3
-
-# Output: [10, 20, 30, 10, 20, 30, ...]
-# Python duplicated the elements!</pre>
+      <section class="slide slide-hero active" data-title="Software Engineering & OOP">
+        <div class="kicker">PYTHON &amp; AI MASTERCLASS &bull; LESSON 04</div>
+        <h1>Software Engineering Deep Dive &amp;<br><span style="color:#5eead4;">Object-Oriented Programming</span></h1>
+        <p class="subtitle">Level up from loose scripts to <strong>Classes (OOP)</strong>, defensive guardrails, type hints, automated <code>assert</code> unit tests, inheritance, and algorithmic <strong>Recursion</strong>.</p>
+        <div class="hero-pills">
+          <span class="hero-pill">Part 0: Week 3 Diagnostic Recap</span>
+          <span class="hero-pill">Part 1: Classes &amp; Encapsulation</span>
+          <span class="hero-pill">Part 2: SWE Guardrails &amp; Inheritance</span>
+          <span class="hero-pill">Part 3: Recursion &amp; Call Stacks</span>
         </div>
-        <div class="card" style="border-top: 3px solid var(--accent-green);">
-          <h3 style="color: var(--accent-green);">✅ The NumPy Vectorized Solution</h3>
-          <pre>import numpy as np
-
-base_stats = [10, 20, 30]
-stats_arr = np.array(base_stats)
-
-boosted = stats_arr * 3 + 5
-# Output: array([35, 65, 95])</pre>
-          <p style="font-size: 0.85rem;">Applies math in parallel across every number instantly!</p>
+        <div class="btn-row">
+          <button class="btn btn-hero" type="button" data-goto="1">Start Lesson &rarr;</button>
+          <a class="btn btn-ghost" href="https://colab.research.google.com/drive/13v2Byzz3u1oS41_KlBZDnp4x5v7Z-a9T" target="_blank" rel="noopener">Open Week 4 Colab</a>
         </div>
-      </div>
-    </div>
+      </section>
 
-    <!-- WEEK 3 RECAP 2 -->
-    <div class="slide">
-      <div class="slide-header">
-        <span class="tag tag-amber">Week 3 Recap • 2</span>
-        <span style="color: var(--text-muted); font-size: 0.85rem;">Try First: 2D Slicing</span>
-      </div>
-      <h2>Test 2: 2D Grid Slicing &amp; Coordinates</h2>
-      <p>Slicing both dimensions simultaneously: <code>grid[row_start:row_stop, col_start:col_stop]</code></p>
+      <section class="slide" data-title="Week 3 Recap 1: Vectorization">
+        <div class="kicker">WEEK 3 RECAP &bull; TEST 1</div>
+        <h2>Test 1: Vectorized Math vs. List Duplication</h2>
+        <p class="lead">Multiply every value in <code>base_stats = [10, 20, 30]</code> by <code>3</code> and add <code>5</code> in one vectorized expression.</p>
+        <div class="grid-2">
+          <div class="card rose">
+            <span class="pill rose">The Python List Trap</span>
+            <h3>Duplication Instead of Math</h3>
+            <pre tabindex="0"><code>base_stats = [<span class="num">10</span>, <span class="num">20</span>, <span class="num">30</span>]
+result = base_stats * <span class="num">3</span>
+<span class="cm"># [10, 20, 30, 10, 20, 30, 10, 20, 30]</span></code></pre>
+            <button class="btn btn-teal" type="button" data-reveal="w4r1" aria-expanded="false" data-show-label="Reveal Solution" data-hide-label="Hide Solution">Reveal Solution</button>
+          </div>
+          <div class="card green reveal-box" id="w4r1">
+            <span class="pill green">NumPy Solution</span>
+            <h3>Vectorized Arithmetic</h3>
+            <pre tabindex="0"><code><span class="kw">import</span> numpy <span class="kw">as</span> np
 
-      <div class="grid-2">
-        <div class="card" style="border-top: 3px solid var(--accent-amber);">
-          <h3 style="color: var(--accent-amber);">✍️ The Challenge</h3>
-          <pre>grid = np.zeros((5, 5), dtype=int)
-
-# 1. Carve center 3x3 to 8 (rows 1-3, cols 1-3)
-# 2. Put Lucy at row 2, col 2 with 99</pre>
-          <p style="font-size: 0.85rem;">Remember: stop indices are strictly exclusive!</p>
+stats_arr = np.<span class="fn">array</span>([<span class="num">10</span>, <span class="num">20</span>, <span class="num">30</span>])
+boosted = stats_arr * <span class="num">3</span> + <span class="num">5</span>
+<span class="cm"># array([35, 65, 95])</span></code></pre>
+          </div>
         </div>
-        <div class="card" style="border-top: 3px solid var(--accent-green);">
-          <h3 style="color: var(--accent-green);">✅ The Revealed Solution</h3>
-          <pre># Center 3x3 (1 up to 4)
-grid[1:4, 1:4] = 8
+      </section>
 
-# Place Lucy
-grid[2, 2] = 99
-
-# Visualizes instantly via plt.imshow(grid)!</pre>
+      <section class="slide" data-title="Week 3 Recap 2: 2D Grid Slicing">
+        <div class="kicker">WEEK 3 RECAP &bull; TEST 2</div>
+        <h2>Test 2: 2D Grid Slicing &amp; Coordinates</h2>
+        <p class="lead">Remember: stop indices are strictly exclusive in both rows and columns!</p>
+        <div class="grid-2">
+          <div class="card amber">
+            <span class="pill amber">Challenge</span>
+            <h3>Carve a 3&times;3 Center &amp; Place Hero</h3>
+            <pre tabindex="0"><code>grid = np.<span class="fn">zeros</span>((<span class="num">5</span>, <span class="num">5</span>), dtype=<span class="fn">int</span>)
+<span class="cm"># 1. Set center 3x3 (rows 1..3, cols 1..3) to 8</span>
+<span class="cm"># 2. Place Hero at row 2, col 2 with value 99</span></code></pre>
+            <button class="btn btn-teal" type="button" data-reveal="w4r2" aria-expanded="false" data-show-label="Reveal Solution" data-hide-label="Hide Solution">Reveal Solution</button>
+          </div>
+          <div class="card green reveal-box" id="w4r2">
+            <span class="pill green">Solution</span>
+            <h3>Exact 2D Slice</h3>
+            <pre tabindex="0"><code>grid[<span class="num">1</span>:<span class="num">4</span>, <span class="num">1</span>:<span class="num">4</span>] = <span class="num">8</span>
+grid[<span class="num">2</span>, <span class="num">2</span>] = <span class="num">99</span>
+<span class="cm"># Ready for plt.imshow(grid)!</span></code></pre>
+          </div>
         </div>
-      </div>
-    </div>
+      </section>
 
-    <!-- WEEK 3 RECAP 3 -->
-    <div class="slide">
-      <div class="slide-header">
-        <span class="tag tag-amber">Week 3 Recap • 3</span>
-        <span style="color: var(--text-muted); font-size: 0.85rem;">Try First: Guardrails</span>
-      </div>
-      <h2>Test 3: Sensor Brightness &amp; <code>np.clip()</code></h2>
-      <p>Image pixels must remain inside the 8-bit color boundary: <strong>0 (black) to 255 (white)</strong>.</p>
+      <section class="slide" data-title="Week 3 Recap 3: np.clip() Guardrail">
+        <div class="kicker">WEEK 3 RECAP &bull; TEST 3</div>
+        <h2>Test 3: 2D Sensor Brightness &amp; <code>np.clip()</code></h2>
+        <p class="lead">Image matrices passed to <code>plt.imshow()</code> must be 2D and stay inside <strong>0 (black) to 255 (white)</strong>.</p>
+        <div class="grid-2">
+          <div class="card rose">
+            <span class="pill rose">The Overflow Trap</span>
+            <h3>Pixels Past 255</h3>
+            <pre tabindex="0"><code>raw_sensor = np.<span class="fn">array</span>([
+    [<span class="num">40</span>,  <span class="num">60</span>, <span class="num">40</span>],
+    [<span class="num">60</span>, <span class="num">180</span>, <span class="num">60</span>],
+    [<span class="num">40</span>,  <span class="num">60</span>, <span class="num">40</span>]
+])
+<span class="cm"># raw_sensor * 2 pushes center pixel to 360!</span></code></pre>
+            <button class="btn btn-teal" type="button" data-reveal="w4r3" aria-expanded="false" data-show-label="Reveal Solution" data-hide-label="Hide Solution">Reveal Solution</button>
+          </div>
+          <div class="card green reveal-box" id="w4r3">
+            <span class="pill green">Safe Guardrail</span>
+            <h3>Clamp &amp; Render 2D Matrix</h3>
+            <pre tabindex="0"><code>bright_sensor = np.<span class="fn">clip</span>(raw_sensor * <span class="num">2</span>, <span class="num">0</span>, <span class="num">255</span>)
+<span class="cm"># Center pixel clamped safely from 360 -&gt; 255!</span>
 
-      <div class="grid-2">
-        <div class="card" style="border-top: 3px solid var(--accent-rose);">
-          <h3 style="color: var(--accent-rose);">The Overflow Bug Trap</h3>
-          <pre>sensor = np.array([40, 180, 40])
-boosted = sensor * 2
-# [80, 360, 80] -> 360 is out of range!
-
-# Passing None to imshow crashes:
-# TypeError: imshow cannot render None!</pre>
+plt.<span class="fn">imshow</span>(bright_sensor, cmap=<span class="st">"gray"</span>,
+           vmin=<span class="num">0</span>, vmax=<span class="num">255</span>)</code></pre>
+          </div>
         </div>
-        <div class="card" style="border-top: 3px solid var(--accent-green);">
-          <h3 style="color: var(--accent-green);">✅ Safe Guardrail with <code>np.clip</code></h3>
-          <pre># Clamps values strictly between 0 and 255:
-safe_boost = np.clip(sensor * 2, 0, 255)
-# [80, 255, 80] -> Clamped safely!
+      </section>
 
-plt.imshow(safe_boost, cmap="gray", 
-           vmin=0, vmax=255)</pre>
-        </div>
-      </div>
-    </div>
-
-    <!-- OOP CONCEPT 1: BLUEPRINTS -->
-    <div class="slide">
-      <div class="slide-header">
-        <span class="tag tag-blue">OOP Basics</span>
-        <span style="color: var(--text-muted); font-size: 0.85rem;">Blueprints vs Instances</span>
-      </div>
-      <h2>Classes: Turning Dictionaries into Real Entities</h2>
-      <p>A <strong>Class</strong> is the blueprint (cookie cutter). An <strong>Object</strong> is the entity spawned in memory (cookie).</p>
-
-      <div class="card">
-        <pre>class Hero:
-    def __init__(self, name, hp, atk):
-        # self refers to the unique instance being created
+      <section class="slide" data-title="OOP: Classes vs. Instances">
+        <div class="kicker">PART 01 &bull; OOP BASICS</div>
+        <h2>Classes: Turning Dictionaries Into Real Entities</h2>
+        <p class="lead">A <strong>Class</strong> is the blueprint (cookie cutter). An <strong>Object</strong> is an independent instance in memory (cookie).</p>
+        <div class="card">
+          <pre tabindex="0"><code><span class="kw">class</span> <span class="fn">Hero</span>:
+    <span class="kw">def</span> <span class="fn">__init__</span>(self, name: <span class="fn">str</span>, hp: <span class="fn">int</span>, atk: <span class="fn">int</span>):
+        <span class="cm"># self refers to the specific object being created</span>
         self.name = name
         self.hp = hp
+        self.max_hp = hp
         self.atk = atk
 
-william = Hero("William", 100, 25)
-lucy = Hero("Lucy", 90, 30)</pre>
-      </div>
-      <p style="margin-top: 0.75rem;"><code>self.hp</code> belongs exclusively to that specific character. Changing Lucy's HP never modifies William's HP.</p>
-    </div>
-
-    <!-- OOP CONCEPT 2: METHODS & ENCAPSULATION -->
-    <div class="slide">
-      <div class="slide-header">
-        <span class="tag tag-blue">OOP Basics</span>
-        <span style="color: var(--text-muted); font-size: 0.85rem;">Encapsulation</span>
-      </div>
-      <h2>Methods: Bundling Actions with Data</h2>
-      <p>A <strong>method</strong> is a function inside a class that operates directly on <code>self</code>.</p>
-
-      <div class="card">
-        <pre>class Hero:
-    def __init__(self, name, hp, atk):
-        self.name = name
-        self.hp = hp
-        self.atk = atk
-
-    def take_damage(self, amount):
-        self.hp -= amount
-        if self.hp < 0:
-            self.hp = 0
-        print(f"💥 {self.name} took {amount} dmg! Remaining HP: {self.hp}")
-
-    def is_alive(self):
-        return self.hp > 0</pre>
-      </div>
-      <p style="margin-top: 0.75rem;"><strong>Encapsulation Guardrail:</strong> The logic ensuring HP never dips below 0 is handled safely inside <code>take_damage()</code>.</p>
-    </div>
-
-    <!-- SWE PRACTICE 1: DEFENSIVE PROGRAMMING -->
-    <div class="slide">
-      <div class="slide-header">
-        <span class="tag tag-green">Software Engineering • 1</span>
-        <span style="color: var(--text-muted); font-size: 0.85rem;">Error Handling</span>
-      </div>
-      <h2>Defensive Programming: <code>try</code> / <code>except</code> / <code>raise</code></h2>
-      <p>Professional engineers don't let code crash unexpectedly—they catch and handle errors gracefully.</p>
-
-      <div class="grid-2">
-        <div class="card" style="border-top: 3px solid var(--accent-green);">
-          <h3>Catching Expected Errors</h3>
-          <pre>try:
-    choice = int(input("Pick a target (1-3): "))
-    target = enemies[choice - 1]
-except (ValueError, IndexError):
-    print("Invalid choice! Defaulting to Boss.")
-    target = enemies[0]</pre>
-          <p style="font-size: 0.85rem;">Prevents user typos from crashing the game.</p>
+aria = <span class="fn">Hero</span>(<span class="st">"Aria"</span>, <span class="num">100</span>, <span class="num">25</span>)
+kai  = <span class="fn">Hero</span>(<span class="st">"Kai"</span>,   <span class="num">90</span>, <span class="num">30</span>)</code></pre>
+          <p><code>aria.hp</code> and <code>kai.hp</code> are stored separately &mdash; changing Kai's HP never affects Aria.</p>
         </div>
-        <div class="card" style="border-top: 3px solid var(--accent-rose);">
-          <h3>Raising Intentional Guardrails</h3>
-          <pre>def set_gold(amount):
-    if amount < 0:
-        raise ValueError("Gold cannot be negative!")
-    return amount</pre>
-          <p style="font-size: 0.85rem;">Stops silent corruption early before bad data cascades into your logic.</p>
+      </section>
+
+      <section class="slide" data-title="Methods & Encapsulation">
+        <div class="kicker">PART 01 &bull; ENCAPSULATION</div>
+        <h2>Methods: Bundling Behavior &amp; Guardrails With Data</h2>
+        <p class="lead">Instead of editing <code>hero.hp -= 200</code> directly (causing illegal negative HP!), route changes through methods.</p>
+        <div class="card">
+          <pre tabindex="0"><code><span class="kw">class</span> <span class="fn">Hero</span>:
+    <span class="kw">def</span> <span class="fn">__init__</span>(self, name: <span class="fn">str</span>, hp: <span class="fn">int</span>, atk: <span class="fn">int</span>):
+        self.name, self.hp, self.atk = name, hp, atk
+
+    <span class="kw">def</span> <span class="fn">take_damage</span>(self, amount: <span class="fn">int</span>) -&gt; <span class="kw">None</span>:
+        <span class="kw">if</span> amount &lt; <span class="num">0</span>:
+            <span class="kw">raise</span> <span class="fn">ValueError</span>(<span class="st">"Damage must be non-negative!"</span>)
+        self.hp = <span class="fn">max</span>(<span class="num">0</span>, self.hp - amount)
+
+    <span class="kw">def</span> <span class="fn">is_alive</span>(self) -&gt; <span class="fn">bool</span>:
+        <span class="kw">return</span> self.hp &gt; <span class="num">0</span></code></pre>
         </div>
-      </div>
-    </div>
+      </section>
 
-    <!-- SWE PRACTICE 2: TYPE HINTING -->
-    <div class="slide">
-      <div class="slide-header">
-        <span class="tag tag-green">Software Engineering • 2</span>
-        <span style="color: var(--text-muted); font-size: 0.85rem;">Self-Documenting Code</span>
-      </div>
-      <h2>Type Hinting: Clarity &amp; AI Directing</h2>
-      <p>Type hints tell your IDE, your teammates, and AI code assistants exactly what inputs and outputs to expect.</p>
+      <section class="slide" data-title="SWE 1: Defensive Programming">
+        <div class="kicker">PART 02 &bull; SOFTWARE ENGINEERING 1</div>
+        <h2>Defensive Programming: <code>try</code> / <code>except</code> / <code>raise</code></h2>
+        <div class="grid-2">
+          <div class="card green">
+            <span class="pill green">Catching Errors</span>
+            <h3>Handle User Typos Gracefully</h3>
+            <pre tabindex="0"><code><span class="kw">try</span>:
+    choice = <span class="fn">int</span>(<span class="fn">input</span>(<span class="st">"Pick target (1-3): "</span>))
+    target = enemies[choice - <span class="num">1</span>]
+<span class="kw">except</span> (<span class="fn">ValueError</span>, <span class="fn">IndexError</span>):
+    <span class="fn">print</span>(<span class="st">"Invalid choice! Defaulting to Boss."</span>)
+    target = enemies[<span class="num">0</span>]</code></pre>
+          </div>
+          <div class="card rose">
+            <span class="pill rose">Raising Guardrails</span>
+            <h3>Stop Bad State Early</h3>
+            <pre tabindex="0"><code><span class="kw">def</span> <span class="fn">set_player_gold</span>(amount: <span class="fn">int</span>) -&gt; <span class="fn">int</span>:
+    <span class="kw">if</span> amount &lt; <span class="num">0</span>:
+        <span class="kw">raise</span> <span class="fn">ValueError</span>(<span class="st">"Gold cannot be negative!"</span>)
+    <span class="kw">return</span> amount</code></pre>
+            <p>Failing loudly at the boundary prevents silent data corruption later.</p>
+          </div>
+        </div>
+      </section>
 
-      <div class="card">
-        <pre># Clear contracts: (attacker: Hero, targets: list[Hero]) -> int
-def cast_blizzard(caster: Hero, targets: list[Hero], base_power: int = 40) -> int:
-    total_damage_dealt: int = 0
-    for enemy in targets:
-        damage = base_power * 2 if enemy.hp > 50 else base_power
-        enemy.take_damage(damage)
-        total_damage_dealt += damage
-    return total_damage_dealt</pre>
-      </div>
-      <p style="margin-top: 0.75rem;">💡 <strong>Pro Tip:</strong> When writing prompts for AI, providing type signatures produces dramatically cleaner, bug-free implementations.</p>
-    </div>
+      <section class="slide" data-title="SWE 2 & 3: Type Hints & assert Unit Tests">
+        <div class="kicker">PART 02 &bull; SOFTWARE ENGINEERING 2 &amp; 3</div>
+        <h2>Type Hinting &amp; Automated Unit Testing</h2>
+        <div class="grid-2">
+          <div class="card blue">
+            <span class="pill blue">Self-Documenting</span>
+            <h3>Type Hints</h3>
+            <p>Clear contracts for teammates, IDEs, and AI coding assistants:</p>
+            <pre tabindex="0"><code><span class="kw">def</span> <span class="fn">cast_blizzard</span>(
+    caster: Hero,
+    targets: <span class="fn">list</span>[Hero],
+    base_power: <span class="fn">int</span> = <span class="num">40</span>
+) -&gt; <span class="fn">int</span>:
+    total = <span class="num">0</span>
+    <span class="kw">for</span> foe <span class="kw">in</span> targets:
+        dmg = base_power * <span class="num">2</span> <span class="kw">if</span> foe.hp &gt; <span class="num">50</span> <span class="kw">else</span> base_power
+        foe.<span class="fn">take_damage</span>(dmg)
+        total += dmg
+    <span class="kw">return</span> total</code></pre>
+          </div>
+          <div class="card teal">
+            <span class="pill">Verification Mindset</span>
+            <h3>Automated <code>assert</code> Tests</h3>
+            <p>Verify edge cases automatically instead of eyeballing prints:</p>
+            <pre tabindex="0"><code>bot = <span class="fn">Hero</span>(<span class="st">"TestBot"</span>, <span class="num">100</span>, <span class="num">20</span>)
+bot.<span class="fn">take_damage</span>(<span class="num">40</span>)
+<span class="kw">assert</span> bot.hp == <span class="num">60</span>
 
-    <!-- SWE PRACTICE 3: AUTOMATED TESTING -->
-    <div class="slide">
-      <div class="slide-header">
-        <span class="tag tag-green">Software Engineering • 3</span>
-        <span style="color: var(--text-muted); font-size: 0.85rem;">Verification Mindset</span>
-      </div>
-      <h2>Automated Unit Testing with <code>assert</code></h2>
-      <p>Instead of manually staring at print statements, write automated test assertions that verify edge cases instantly.</p>
+bot.<span class="fn">take_damage</span>(<span class="num">200</span>)
+<span class="kw">assert</span> bot.hp == <span class="num">0</span>
+<span class="kw">assert</span> <span class="kw">not</span> bot.<span class="fn">is_alive</span>()</code></pre>
+          </div>
+        </div>
+      </section>
 
-      <div class="card">
-        <pre>hero = Hero("William", 100, 25)
-
-# Test 1: Standard damage
-hero.take_damage(30)
-assert hero.hp == 70, f"Expected 70, but got {hero.hp}"
-
-# Test 2: Overkill damage (Guardrail check: never drops below 0)
-hero.take_damage(200)
-assert hero.hp == 0, f"Expected 0, but got {hero.hp}"
-assert hero.is_alive() == False, "Hero should be defeated!"
-
-print("✅ All 2 tests passed successfully!")</pre>
-      </div>
-      <p style="margin-top: 0.75rem;">If any assertion fails, Python immediately alerts you with an <code>AssertionError</code>.</p>
-    </div>
-
-    <!-- SWE PRACTICE 4: INHERITANCE -->
-    <div class="slide">
-      <div class="slide-header">
-        <span class="tag tag-green">Software Engineering • 4</span>
-        <span style="color: var(--text-muted); font-size: 0.85rem;">Code Reuse</span>
-      </div>
-      <h2>Inheritance &amp; Polymorphism: <code>super().__init__</code></h2>
-      <p>Inheritance lets specialized classes reuse existing logic without duplicate code.</p>
-
-      <div class="grid-2">
-        <div class="card" style="border-top: 3px solid var(--accent-rose);">
-          <h3>Warrior (Melee Shield)</h3>
-          <pre>class Warrior(Hero):
-    def __init__(self, name, hp, atk, shield=20):
-        # Call parent Hero constructor!
-        super().__init__(name, hp, atk)
+      <section class="slide" data-title="SWE 4: Inheritance & super()">
+        <div class="kicker">PART 02 &bull; SOFTWARE ENGINEERING 4</div>
+        <h2>Inheritance &amp; Polymorphism: <code>super().__init__</code></h2>
+        <div class="grid-2">
+          <div class="card rose">
+            <span class="pill rose">Subclass 1</span>
+            <h3><code>Warrior(Hero)</code> With Shield</h3>
+            <pre tabindex="0"><code><span class="kw">class</span> <span class="fn">Warrior</span>(Hero):
+    <span class="kw">def</span> <span class="fn">__init__</span>(self, name, hp, atk, shield=<span class="num">30</span>):
+        <span class="fn">super</span>().<span class="fn">__init__</span>(name, hp, atk)
         self.shield = shield
 
-    # Overridden method:
-    def take_damage(self, amount):
-        blocked = min(self.shield, amount)
+    <span class="kw">def</span> <span class="fn">take_damage</span>(self, amount: <span class="fn">int</span>) -&gt; <span class="kw">None</span>:
+        <span class="kw">if</span> amount &lt; <span class="num">0</span>:
+            <span class="kw">raise</span> <span class="fn">ValueError</span>(<span class="st">"Damage must be &gt;= 0"</span>)
+        blocked = <span class="fn">min</span>(self.shield, amount)
         self.shield -= blocked
-        super().take_damage(amount - blocked)</pre>
-        </div>
-        <div class="card" style="border-top: 3px solid var(--accent-purple);">
-          <h3>Mage (Spell Mana)</h3>
-          <pre>class Mage(Hero):
-    def __init__(self, name, hp, atk, mp=50):
-        super().__init__(name, hp, atk)
+        <span class="fn">super</span>().<span class="fn">take_damage</span>(amount - blocked)</code></pre>
+          </div>
+          <div class="card indigo">
+            <span class="pill indigo">Subclass 2</span>
+            <h3><code>Mage(Hero)</code> With Mana</h3>
+            <pre tabindex="0"><code><span class="kw">class</span> <span class="fn">Mage</span>(Hero):
+    <span class="kw">def</span> <span class="fn">__init__</span>(self, name, hp, atk, mp=<span class="num">50</span>):
+        <span class="fn">super</span>().<span class="fn">__init__</span>(name, hp, atk)
         self.mp = mp
 
-    def cast_fireball(self, target):
-        if self.mp >= 20:
-            self.mp -= 20
-            target.take_damage(self.atk * 3)
-        else:
-            print("Out of mana!")</pre>
+    <span class="kw">def</span> <span class="fn">cast_fireball</span>(self, target: Hero):
+        <span class="kw">if</span> self.mp &gt;= <span class="num">20</span>:
+            self.mp -= <span class="num">20</span>
+            target.<span class="fn">take_damage</span>(self.atk * <span class="num">3</span>)</code></pre>
+          </div>
         </div>
-      </div>
+      </section>
+
+      <section class="slide" data-title="Recursion: Base Case & Recursive Step">
+        <div class="kicker">PART 03 &bull; ALGORITHMIC THINKING</div>
+        <h2>Recursion: A Function Calling Itself</h2>
+        <p class="lead">Every working recursive function needs two exact ingredients:</p>
+        <div class="grid-2">
+          <div class="card rose">
+            <span class="pill rose">1. The Stop Sign</span>
+            <h3>The Base Case</h3>
+            <p>The simplest case that returns immediately. Without it, Python crashes with a <code>RecursionError</code>!</p>
+            <pre tabindex="0"><code><span class="kw">def</span> <span class="fn">countdown</span>(n: <span class="fn">int</span>) -&gt; <span class="kw">None</span>:
+    <span class="kw">if</span> n == <span class="num">0</span>:
+        <span class="fn">print</span>(<span class="st">"Blastoff!"</span>)
+        <span class="kw">return</span></code></pre>
+          </div>
+          <div class="card green">
+            <span class="pill green">2. Shrink the Problem</span>
+            <h3>The Recursive Step</h3>
+            <p>Calls itself with a slightly smaller input that moves steadily toward the base case.</p>
+            <pre tabindex="0"><code>    <span class="fn">print</span>(n)
+    <span class="fn">countdown</span>(n - <span class="num">1</span>)  <span class="cm"># moves closer to 0</span></code></pre>
+          </div>
+        </div>
+      </section>
+
+      <section class="slide" data-title="Interactive Call Stack: Factorial (N!)">
+        <div class="kicker">PART 03 &bull; EXECUTION TRACING</div>
+        <h2>Visualizing the Call Stack: Factorial (<em>N</em>!)</h2>
+        <p class="lead">Step through <code>factorial(3)</code> (<code>3 &times; 2 &times; 1 = 6</code>) to see calls pause on the stack and then unwind!</p>
+        <div class="grid-2">
+          <div class="card">
+            <pre tabindex="0"><code><span class="kw">def</span> <span class="fn">factorial</span>(n: <span class="fn">int</span>) -&gt; <span class="fn">int</span>:
+    <span class="kw">if</span> n &lt;= <span class="num">1</span>:                   <span class="cm"># Base Case</span>
+        <span class="kw">return</span> <span class="num">1</span>
+    <span class="kw">return</span> n * <span class="fn">factorial</span>(n - <span class="num">1</span>)  <span class="cm"># Recursive Step</span></code></pre>
+            <div class="btn-row">
+              <button class="btn btn-outline" id="stackPrev" type="button">&larr; Prev Step</button>
+              <button class="btn btn-teal" id="stackNext" type="button">Next Step &rarr;</button>
+              <button class="btn btn-outline" id="stackReset" type="button">Reset</button>
+            </div>
+            <p id="stackDesc" style="font-weight:600;color:var(--ink);" aria-live="polite"></p>
+          </div>
+          <div class="ctrl-panel" id="stackFrames" aria-label="Call stack visualization"></div>
+        </div>
+      </section>
+
+      <section class="slide slide-end" data-title="Week 4 Colab Labs">
+        <div class="kicker">HANDS-ON COLAB LABS</div>
+        <h1>Today's 2 Engineering Labs</h1>
+        <p class="subtitle">Open <code>week4-final.ipynb</code>, run the diagnostic warm-ups and OOP demos, then complete both capstone labs.</p>
+        <div class="grid-2">
+          <div class="card glass">
+            <h3>Lab 1: Turn-Based RPG Battle Engine</h3>
+            <ul class="clean">
+              <li>Build a <code>Fighter</code> class with <code>take_damage()</code>, <code>attack()</code>, and <code>is_alive()</code>.</li>
+              <li>Verify edge cases with <code>assert</code> unit tests and run a <code>while</code> combat duel!</li>
+            </ul>
+          </div>
+          <div class="card glass">
+            <h3>Lab 2: Recursive Dungeon Key Hunter</h3>
+            <ul class="clean">
+              <li>Search nested room lists with <code>find_key(rooms, depth=1)</code>.</li>
+              <li>Use <code>isinstance(item, list)</code> to recurse deeper and return the depth where <code>"Golden Key"</code> sits!</li>
+            </ul>
+          </div>
+        </div>
+        <div class="btn-row">
+          <a class="btn btn-hero" href="https://colab.research.google.com/drive/13v2Byzz3u1oS41_KlBZDnp4x5v7Z-a9T" target="_blank" rel="noopener">Open week4-final.ipynb in Colab &rarr;</a>
+          <button class="btn btn-ghost" type="button" data-goto="0">Restart Deck</button>
+        </div>
+      </section>
+
     </div>
-
-    <!-- RECURSION CONCEPT -->
-    <div class="slide">
-      <div class="slide-header">
-        <span class="tag tag-purple">Algorithmic Thinking</span>
-        <span style="color: var(--text-muted); font-size: 0.85rem;">Recursion</span>
-      </div>
-      <h2>Recursion: A Function Calling Itself</h2>
-      <p>Every recursive algorithm requires two core components:</p>
-
-      <div class="grid-2">
-        <div class="card" style="border-top: 3px solid var(--accent-rose);">
-          <h3 style="color: var(--accent-rose);">1. The Base Case (The Stop Sign)</h3>
-          <p>The condition that halts execution. Without it, your script enters infinite loops and crashes with a <code>RecursionError</code>!</p>
-          <pre>if countdown == 0:
-    print("Blastoff!")
-    return</pre>
-        </div>
-        <div class="card" style="border-top: 3px solid var(--accent-green);">
-          <h3 style="color: var(--accent-green);">2. The Recursive Step</h3>
-          <p>Calling itself with a slightly smaller sub-problem that works its way toward the base case.</p>
-          <pre>print(countdown)
-launch(countdown - 1)  # Moves toward 0</pre>
-        </div>
-      </div>
+  </main>
+  <footer class="nav-bar">
+    <div class="nav-title">
+      <span>Week 4 · Software Engineering &amp; OOP</span>
+      <span aria-hidden="true" style="color:#475569;">|</span>
+      <span id="navSlideName" class="nav-slide-name" aria-live="polite"></span>
     </div>
-
-    <!-- CALL STACK VISUALIZATION -->
-    <div class="slide">
-      <div class="slide-header">
-        <span class="tag tag-purple">Call Stack</span>
-        <span style="color: var(--text-muted); font-size: 0.85rem;">Execution Tracing</span>
-      </div>
-      <h2>Visualizing the Call Stack: Factorial ($N!$)</h2>
-      <p>Let's trace <code>factorial(3)</code> step-by-step ($3 \times 2 \times 1 = 6$):</p>
-
-      <div class="card">
-        <pre>def factorial(n: int) -> int:
-    if n <= 1:                   # Base Case
-        return 1
-    return n * factorial(n - 1)  # Recursive Step
-
-# The Stack unwinds:
-# 1. factorial(3) -> pauses, waiting for 3 * factorial(2)
-# 2.   factorial(2) -> pauses, waiting for 2 * factorial(1)
-# 3.     factorial(1) -> hits Base Case! Returns 1!
-# 4.   resolves: 2 * 1 = 2
-# 5. resolves: 3 * 2 = 6</pre>
-      </div>
+    <nav class="dots" id="navDots" aria-label="Slide picker"></nav>
+    <div class="nav-controls">
+      <button class="nav-btn" id="prevBtn" type="button">&larr; Prev</button>
+      <span class="slide-counter" id="slideCounter" aria-live="polite">1 / 1</span>
+      <button class="nav-btn" id="nextBtn" type="button">Next &rarr;</button>
+      <button class="nav-btn" id="fsBtn" type="button" aria-label="Toggle fullscreen" title="Fullscreen">&#x26F6;</button>
     </div>
+  </footer>
+</div>
+<script>
+(() => {
+  "use strict";
+  const slides = Array.from(document.querySelectorAll(".slide"));
+  const dotsWrap = document.getElementById("navDots");
+  const prevBtn = document.getElementById("prevBtn");
+  const nextBtn = document.getElementById("nextBtn");
+  const fsBtn = document.getElementById("fsBtn");
+  const counterEl = document.getElementById("slideCounter");
+  const nameEl = document.getElementById("navSlideName");
+  const progressFill = document.getElementById("progressFill");
+  let current = 0;
 
-    <!-- COLAB LABS -->
-    <div class="slide">
-      <div class="slide-header">
-        <span class="tag tag-blue">Hands-on Lab</span>
-        <span style="color: var(--text-muted); font-size: 0.85rem;">Google Colab Tasks</span>
-      </div>
-      <h2>Today's Coding Challenges</h2>
+  slides.forEach((s, i) => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "nav-dot" + (i === 0 ? " active" : "");
+    b.setAttribute("aria-label", `Go to slide ${i + 1}: ${s.dataset.title || ""}`);
+    b.title = `${i + 1}. ${s.dataset.title || ""}`;
+    b.addEventListener("click", () => goTo(i));
+    dotsWrap.appendChild(b);
+  });
 
-      <div class="grid-2">
-        <div class="card" style="border-top: 3px solid var(--accent-green);">
-          <h3 style="color: var(--accent-green);">Lab 1: Turn-Based RPG Battle Engine</h3>
-          <ul>
-            <li>Build <code>Fighter</code> class with <code>name</code>, <code>hp</code>, and <code>atk</code>.</li>
-            <li>Add type hints, <code>assert</code> test checks, and <code>take_damage()</code>.</li>
-            <li>Simulate a dynamic turn-based duel between William and the Red Dragon.</li>
-          </ul>
-        </div>
-        <div class="card" style="border-top: 3px solid var(--accent-purple);">
-          <h3 style="color: var(--accent-purple);">Lab 2: Recursive Dungeon Key Hunter</h3>
-          <ul>
-            <li>Trace nested dungeon doors using recursive room searches.</li>
-            <li>Stop immediately when the <code>"Golden Key"</code> is discovered.</li>
-            <li>Return the depth count of doors unlocked.</li>
-          </ul>
-        </div>
-      </div>
-    </div>
+  function goTo(idx) {
+    if (idx < 0 || idx >= slides.length) return;
+    slides[current].classList.remove("active");
+    slides[current].inert = true;
+    dotsWrap.children[current].classList.remove("active");
+    dotsWrap.children[current].removeAttribute("aria-current");
+    current = idx;
+    slides[current].classList.add("active");
+    slides[current].inert = false;
+    slides[current].scrollTop = 0;
+    dotsWrap.children[current].classList.add("active");
+    dotsWrap.children[current].setAttribute("aria-current", "step");
+    counterEl.textContent = `${current + 1} / ${slides.length}`;
+    nameEl.textContent = slides[current].dataset.title || "";
+    prevBtn.disabled = current === 0;
+    nextBtn.disabled = current === slides.length - 1;
+    progressFill.style.width = `${((current + 1) / slides.length) * 100}%`;
+    if (window.history && window.history.replaceState) {
+      window.history.replaceState(null, "", `#slide-${current + 1}`);
+    }
+  }
 
-  </div>
+  slides.forEach((s, i) => { s.inert = i !== 0; });
+  prevBtn.addEventListener("click", () => goTo(current - 1));
+  nextBtn.addEventListener("click", () => goTo(current + 1));
+  if (fsBtn) {
+    fsBtn.addEventListener("click", () => {
+      if (!document.fullscreenElement) document.documentElement.requestFullscreen().catch(() => {});
+      else document.exitFullscreen().catch(() => {});
+    });
+  }
+  document.querySelectorAll("[data-goto]").forEach((btn) => {
+    btn.addEventListener("click", () => goTo(Number(btn.dataset.goto)));
+  });
+  document.querySelectorAll("[data-reveal]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const target = document.getElementById(btn.dataset.reveal);
+      if (!target) return;
+      const open = target.classList.toggle("is-open");
+      btn.setAttribute("aria-expanded", String(open));
+      btn.textContent = open ? (btn.dataset.hideLabel || "Hide Solution") : (btn.dataset.showLabel || "Reveal Solution");
+    });
+  });
+
+  document.addEventListener("keydown", (e) => {
+    const tag = (e.target && e.target.tagName) || "";
+    if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
+    if (e.key === "ArrowRight" || e.key === "PageDown") { e.preventDefault(); goTo(current + 1); }
+    else if (e.key === "ArrowLeft" || e.key === "PageUp") { e.preventDefault(); goTo(current - 1); }
+    else if (e.key === "Home") { e.preventDefault(); goTo(0); }
+    else if (e.key === "End") { e.preventDefault(); goTo(slides.length - 1); }
+  });
+
+  const m = window.location.hash.match(/^#slide-(\d+)$/);
+  if (m) {
+    const targetIdx = Math.max(0, Math.min(slides.length - 1, Number(m[1]) - 1));
+    goTo(targetIdx);
+  } else {
+    goTo(0);
+  }
+  window.__deckGoTo = goTo;
+})();
+
+
+(() => {
+  const STEPS = [
+    { desc: "Step 1: Call factorial(3). Not <= 1, so it pauses waiting for 3 * factorial(2).",
+      frames: [{ txt: "factorial(3)  ->  3 * factorial(2)", cls: "active-frame" }] },
+    { desc: "Step 2: Call factorial(2). Pauses waiting for 2 * factorial(1).",
+      frames: [{ txt: "factorial(3)  ->  3 * factorial(2)", cls: "" }, { txt: "factorial(2)  ->  2 * factorial(1)", cls: "active-frame" }] },
+    { desc: "Step 3: Call factorial(1). Hits Base Case (n <= 1) and returns 1!",
+      frames: [{ txt: "factorial(3)  ->  3 * factorial(2)", cls: "" }, { txt: "factorial(2)  ->  2 * factorial(1)", cls: "" }, { txt: "factorial(1)  =>  returns 1", cls: "resolved-frame" }] },
+    { desc: "Step 4: Unwind! factorial(2) receives 1 and returns 2 * 1 = 2.",
+      frames: [{ txt: "factorial(3)  ->  3 * factorial(2)", cls: "" }, { txt: "factorial(2)  =>  2 * 1 = 2", cls: "resolved-frame" }] },
+    { desc: "Step 5: Unwind! factorial(3) receives 2 and returns 3 * 2 = 6. Done!",
+      frames: [{ txt: "factorial(3)  =>  3 * 2 = 6", cls: "resolved-frame" }] }
+  ];
+  let idx = 0;
+  const wrap = document.getElementById("stackFrames");
+  const desc = document.getElementById("stackDesc");
+  const bPrev = document.getElementById("stackPrev");
+  const bNext = document.getElementById("stackNext");
+  const bReset = document.getElementById("stackReset");
+  function render() {
+    const s = STEPS[idx];
+    desc.textContent = s.desc;
+    wrap.replaceChildren();
+    s.frames.forEach((f) => {
+      const d = document.createElement("div");
+      d.className = "stack-frame " + f.cls;
+      d.textContent = f.txt;
+      wrap.appendChild(d);
+    });
+    bPrev.disabled = idx === 0;
+    bNext.disabled = idx === STEPS.length - 1;
+  }
+  if (wrap) {
+    bPrev.addEventListener("click", () => { if (idx > 0) { idx--; render(); } });
+    bNext.addEventListener("click", () => { if (idx < STEPS.length - 1) { idx++; render(); } });
+    bReset.addEventListener("click", () => { idx = 0; render(); });
+    render();
+  }
+})();
+
+</script>
 </body>
 </html>

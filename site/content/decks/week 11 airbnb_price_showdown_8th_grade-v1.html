@@ -1,0 +1,1432 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Class 11 ML Project Showdown: Predict San Diego Airbnb nightly prices using Linear Regression, pandas feature engineering, Gemini as a coding copilot, and strict anti-leakage guardrails.">
+<title>Class 11 Project: San Diego Airbnb Price Showdown — Pilot + Gemini Copilot</title>
+<style>
+  :root {
+    --bg: #f8fafc;
+    --surface: #ffffff;
+    --ink: #0f172a;
+    --muted: #475569;
+    --subtle: #64748b;
+    --border: #e2e8f0;
+    --teal: #0d9488;
+    --teal-soft: #ccfbf1;
+    --teal-dark: #115e59;
+    --blue: #0284c7;
+    --blue-soft: #e0f2fe;
+    --indigo: #4f46e5;
+    --indigo-soft: #eef2ff;
+    --amber: #d97706;
+    --amber-soft: #fef3c7;
+    --rose: #e11d48;
+    --rose-soft: #ffe4e6;
+    --green: #059669;
+    --green-soft: #dcfce7;
+    --code-bg: #0f172a;
+    --shadow: 0 12px 32px rgba(15, 23, 42, 0.08);
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    height: 100%;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    background: #e2e8f0;
+    color: var(--ink);
+    overflow: hidden;
+  }
+  :where(button, input, select, a, summary, [tabindex="0"]):focus-visible {
+    outline: 3px solid var(--teal);
+    outline-offset: 2px;
+  }
+  .visually-hidden:where(:not(:focus-within, :active)) {
+    position: absolute !important;
+    clip-path: inset(50%) !important;
+    overflow: hidden !important;
+    width: 1px !important;
+    height: 1px !important;
+    margin: -1px !important;
+    padding: 0 !important;
+    border: 0 !important;
+    white-space: nowrap !important;
+  }
+
+  .app { display: flex; flex-direction: column; height: 100dvh; width: 100%; }
+  .progress-track { height: 4px; background: #cbd5e1; width: 100%; flex-shrink: 0; }
+  .progress-fill { height: 100%; background: linear-gradient(90deg, var(--teal), var(--indigo)); width: 6.25%; transition: width 0.25s ease; }
+  .stage { flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; padding: 12px 18px; overflow: hidden; }
+  .deck {
+    width: 100%; max-width: 1180px; height: 100%; max-height: 710px;
+    background: var(--surface); border-radius: 18px; box-shadow: var(--shadow);
+    border: 1px solid #cbd5e1; position: relative; overflow: hidden;
+  }
+  .slide {
+    position: absolute; inset: 0; padding: 24px 38px 20px;
+    display: none; flex-direction: column; overflow-y: auto;
+    animation: fadeIn 0.2s ease;
+  }
+  .slide.active { display: flex; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+  @media (prefers-reduced-motion: reduce) {
+    .slide { animation: none; }
+    .progress-fill, .btn, .nav-dot { transition: none; }
+  }
+
+  .slide-hero {
+    background: linear-gradient(135deg, #0f172a 0%, #1e293b 48%, #0f766e 100%);
+    color: #fff; justify-content: center;
+  }
+  .slide-end {
+    background: linear-gradient(135deg, #0f172a 0%, #312e81 55%, #0d9488 100%);
+    color: #fff; justify-content: center;
+  }
+
+  .kicker {
+    font-size: 0.74rem; font-weight: 800; letter-spacing: 0.1em;
+    text-transform: uppercase; color: var(--teal); margin-bottom: 5px;
+  }
+  .slide-hero .kicker, .slide-end .kicker { color: #5eead4; }
+  h1, .end-title { font-size: clamp(1.9rem, 3.3vw, 2.8rem); font-weight: 850; line-height: 1.12; letter-spacing: -0.02em; margin-bottom: 12px; }
+  h2 { font-size: clamp(1.32rem, 2.15vw, 1.85rem); font-weight: 800; line-height: 1.18; letter-spacing: -0.015em; margin-bottom: 10px; color: var(--ink); }
+  .slide-hero h2, .slide-end h2 { color: #fff; }
+  .accent-mint { color: #5eead4; }
+  .accent-sky { color: #7dd3fc; }
+  .accent-gold { color: #fde68a; }
+  .subtitle { font-size: clamp(0.94rem, 1.38vw, 1.12rem); color: #cbd5e1; max-width: 820px; line-height: 1.5; margin-bottom: 18px; }
+  .lead { font-size: 0.89rem; color: var(--muted); margin-top: -5px; margin-bottom: 11px; line-height: 1.44; }
+
+  code {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.87em;
+    background: #f1f5f9;
+    padding: 1px 5px;
+    border-radius: 4px;
+    color: #0f172a;
+  }
+  .slide-hero code, .slide-end code, .eq-box.dark code, .btn-outline.active-choice code, .card.glass code {
+    background: rgba(255, 255, 255, 0.16);
+    color: #5eead4;
+  }
+
+  /* Layouts */
+  .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 15px; flex: 1; align-items: stretch; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 13px; }
+  .grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 11px; }
+  .split-45-55 { display: grid; grid-template-columns: 0.94fr 1.26fr; gap: 16px; flex: 1; align-items: start; }
+  .split-42-58 { display: grid; grid-template-columns: 0.88fr 1.32fr; gap: 16px; flex: 1; align-items: start; }
+  .split-50-50 { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; flex: 1; align-items: start; }
+  .stack { display: flex; flex-direction: column; gap: 9px; }
+  .stack-sm { display: flex; flex-direction: column; gap: 6px; }
+  .mb-10 { margin-bottom: 10px; }
+  .mb-16 { margin-bottom: 16px; }
+
+  .card {
+    background: var(--bg); border: 1.5px solid var(--border); border-radius: 13px;
+    padding: 12px 15px; display: flex; flex-direction: column; gap: 6px;
+  }
+  .card.compact { padding: 10px 13px; gap: 5px; }
+  .card.teal { background: #f0fdfa; border-color: #99f6e4; }
+  .card.blue { background: #f0f9ff; border-color: #bae6fd; }
+  .card.indigo { background: #eef2ff; border-color: #c7d2fe; }
+  .card.amber { background: #fffbeb; border-color: #fde68a; }
+  .card.rose { background: #fff1f2; border-color: #fecdd3; }
+  .card.green { background: #ecfdf5; border-color: #a7f3d0; }
+  .card.glass { background: rgba(255,255,255,0.1); border-color: rgba(255,255,255,0.22); color: #fff; }
+  .card h3 { font-size: 0.94rem; font-weight: 800; color: var(--ink); }
+  .card.glass h3 { color: #ffffff; }
+  .card.glass h3.accent-mint { color: #5eead4; }
+  .card.glass h3.accent-sky { color: #7dd3fc; }
+  .card.glass h3.accent-gold { color: #fde68a; }
+  .card p, .card li { font-size: 0.83rem; color: var(--muted); line-height: 1.42; }
+  .card.glass p, .card.glass li { color: #e2e8f0; }
+  .card ul, .card ol { padding-left: 17px; display: flex; flex-direction: column; gap: 4px; }
+
+  .pill {
+    display: inline-block; width: fit-content; font-size: 0.67rem; font-weight: 800;
+    text-transform: uppercase; letter-spacing: 0.06em; padding: 3px 9px;
+    border-radius: 999px; background: var(--teal-soft); color: var(--teal-dark);
+  }
+  .pill.blue { background: var(--blue-soft); color: #0369a1; }
+  .pill.indigo { background: var(--indigo-soft); color: #3730a3; }
+  .pill.amber { background: var(--amber-soft); color: #92400e; }
+  .pill.rose { background: var(--rose-soft); color: #9f1239; }
+  .pill.green { background: var(--green-soft); color: #065f46; }
+
+  .hero-pills { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 20px; }
+  .hero-pill {
+    background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.22);
+    color: #f1f5f9; padding: 6px 13px; border-radius: 999px; font-size: 0.81rem; font-weight: 600;
+  }
+
+  pre.code {
+    background: var(--code-bg); color: #e2e8f0; border-radius: 11px;
+    padding: 10px 13px; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.74rem; line-height: 1.48; overflow-x: auto; border: 1px solid #1e293b;
+  }
+  pre.code code { background: transparent; color: inherit; padding: 0; font-size: inherit; }
+  .kw { color: #7dd3fc; } .fn { color: #fde047; } .num { color: #6ee7b7; }
+  .str { color: #fda4af; } .cm { color: #94a3b8; font-style: italic; }
+  .hl {
+    display: inline-block; width: calc(100% + 26px); vertical-align: top;
+    background: rgba(20, 184, 166, 0.22); margin: 0 -13px; padding: 0 13px;
+    border-left: 3px solid #2dd4bf;
+  }
+  .hl-rose {
+    display: inline-block; width: calc(100% + 26px); vertical-align: top;
+    background: rgba(225, 29, 72, 0.22); margin: 0 -13px; padding: 0 13px;
+    border-left: 3px solid #fb7185;
+  }
+
+  .eq-box {
+    background: #ffffff; border: 2px dashed var(--teal); border-radius: 11px;
+    padding: 8px 12px; font-size: 0.9rem; font-weight: 800; color: var(--ink);
+    text-align: center;
+  }
+  .eq-box.dark { background: #0f172a; color: #5eead4; border-style: solid; border-color: #14b8a6; }
+
+  /* Controls & Buttons */
+  .ctrl-panel {
+    background: var(--bg); border: 1.5px solid var(--border); border-radius: 12px;
+    padding: 10px 12px; display: flex; flex-direction: column; gap: 7px;
+  }
+  .ctrl-label { font-size: 0.8rem; font-weight: 800; color: var(--ink); }
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    padding: 6px 11px; border-radius: 8px; font-family: inherit; font-size: 0.78rem;
+    font-weight: 700; border: 1.5px solid transparent; cursor: pointer; text-decoration: none;
+    transition: background-color 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+    min-block-size: 32px;
+  }
+  .btn-teal { background: var(--teal); color: #fff; } .btn-teal:hover:not(:disabled) { background: var(--teal-dark); }
+  .btn-indigo { background: var(--indigo); color: #fff; } .btn-indigo:hover:not(:disabled) { background: #3730a3; }
+  .btn-outline { background: #fff; color: var(--ink); border-color: #cbd5e1; }
+  .btn-outline:hover:not(:disabled) { background: #f1f5f9; }
+  .btn-outline.active-choice { background: #0f172a; color: #5eead4; border-color: #0f172a; }
+  .btn-outline.active-choice:hover:not(:disabled) { background: #1e293b; color: #5eead4; }
+  .btn-hero { background: #14b8a6; color: #042f2e; font-size: 0.92rem; padding: 9px 17px; min-block-size: 40px; }
+  .btn-hero:hover { background: #2dd4bf; }
+  .btn-ghost {
+    background: rgba(255,255,255,0.1); color: #fff;
+    border-color: rgba(255,255,255,0.3); font-size: 0.88rem; padding: 9px 15px; min-block-size: 40px;
+  }
+  .btn-ghost:hover { background: rgba(255,255,255,0.2); }
+  .btn:disabled { opacity: 0.4; cursor: not-allowed; }
+  .btn-row { display: flex; flex-wrap: wrap; gap: 6px; }
+
+  .feat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  .feat-chk {
+    display: flex; align-items: center; gap: 7px; font-size: 0.75rem; font-weight: 700;
+    color: var(--ink); cursor: pointer; padding: 5px 8px; border-radius: 8px;
+    background: #fff; border: 1.5px solid var(--border); min-block-size: 32px;
+  }
+  .feat-chk.checked { background: #f0fdfa; border-color: var(--teal); color: var(--teal-dark); }
+  .feat-chk.locked-out { opacity: 0.45; cursor: not-allowed; }
+  .feat-chk input { width: 15px; height: 15px; accent-color: var(--teal); flex-shrink: 0; }
+
+  canvas {
+    width: 100%; height: auto; display: block; background: #fff;
+    border: 1.5px solid var(--border); border-radius: 12px;
+  }
+
+  /* Tables */
+  .table-wrapper {
+    overflow: auto; max-inline-size: 100%;
+    border: 1.5px solid var(--border); border-radius: 10px; background: #fff;
+  }
+  table.cmp { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 0.77rem; background: #fff; }
+  table.cmp th, table.cmp td { padding: 5px 8px; text-align: left; border-bottom: 1px solid var(--border); white-space: nowrap; }
+  table.cmp thead th {
+    position: sticky; inset-block-start: 0; z-index: 2;
+    background: #0f172a; color: #f8fafc; font-weight: 700; font-size: 0.72rem;
+  }
+  table.cmp tbody th {
+    position: sticky; inset-inline-start: 0; z-index: 1;
+    background: #f1f5f9; color: #0f172a; font-weight: 800; border-right: 1px solid #cbd5e1;
+  }
+  table.cmp tbody tr:last-child th, table.cmp tbody tr:last-child td { border-bottom: none; }
+  .win { color: var(--teal-dark); font-weight: 800; }
+  .warn-txt { color: var(--rose); font-weight: 800; }
+  .row-tint-teal td, .row-tint-teal th { background: #f0fdfa !important; }
+  .row-tint-amber td, .row-tint-amber th { background: #fffbeb !important; }
+  .row-tint-rose td, .row-tint-rose th { background: #fff1f2 !important; }
+
+  /* KPIs */
+  .kpi-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 9px; }
+  .kpi {
+    background: var(--bg); border: 1.5px solid var(--border); border-radius: 10px;
+    padding: 7px 9px; text-align: center;
+  }
+  .kpi .val { font-size: 1.16rem; font-weight: 850; color: var(--teal); line-height: 1.15; }
+  .kpi.rose .val { color: var(--rose); }
+  .kpi.indigo .val { color: var(--indigo); }
+  .kpi.amber .val { color: var(--amber); }
+  .kpi.blue .val { color: var(--blue); }
+  .kpi .lbl { font-size: 0.69rem; color: var(--muted); font-weight: 700; margin-top: 2px; }
+
+  /* Flow loop (Slide 9) */
+  .loop-row { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; }
+  .loop-step {
+    background: var(--bg); border: 1.5px solid var(--border); border-radius: 13px;
+    padding: 12px 12px; display: flex; flex-direction: column; gap: 6px;
+  }
+  .loop-num {
+    width: 28px; height: 28px; border-radius: 8px; background: #0f172a; color: #5eead4;
+    font-weight: 850; font-size: 0.84rem; display: inline-flex; align-items: center; justify-content: center;
+  }
+  .loop-step h3 { font-size: 0.9rem; font-weight: 800; }
+  .loop-step p { font-size: 0.78rem; color: var(--muted); line-height: 1.38; }
+
+  /* Prompt comparison boxes (Slide 8) */
+  .prompt-box {
+    border-radius: 12px; padding: 12px 14px; font-size: 0.84rem; line-height: 1.46;
+    border: 1.5px solid var(--border);
+  }
+  .prompt-box.bad { background: #fff1f2; border-color: #fecdd3; color: #881337; }
+  .prompt-box.good { background: #ecfdf5; border-color: #a7f3d0; color: #064e3b; }
+  .prompt-quote {
+    margin-top: 6px; padding: 9px 11px; border-radius: 8px; background: #fff;
+    border: 1px solid rgba(15, 23, 42, 0.12); font-style: italic; color: var(--ink);
+    font-size: 0.83rem;
+  }
+
+  /* Open questions disclosure (Slide 15) */
+  .oq-grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; align-items: start; }
+  .oq-card {
+    background: var(--bg); border: 1.5px solid var(--border); border-radius: 12px;
+    padding: 10px 12px; display: flex; flex-direction: column; gap: 5px;
+  }
+  .oq-card.teal { background: #f0fdfa; border-color: #99f6e4; }
+  .oq-card.blue { background: #f0f9ff; border-color: #bae6fd; }
+  .oq-card.amber { background: #fffbeb; border-color: #fde68a; }
+  .oq-card.rose { background: #fff1f2; border-color: #fecdd3; }
+  .oq-card h3 { font-size: 0.86rem; font-weight: 800; color: var(--ink); }
+  .oq-card p { font-size: 0.78rem; color: var(--muted); line-height: 1.38; }
+  details.oq-clue { margin-top: auto; border-top: 1px dashed #cbd5e1; padding-top: 5px; }
+  details.oq-clue summary {
+    font-size: 0.73rem; font-weight: 800; color: var(--teal-dark); cursor: pointer;
+    list-style: none; display: inline-flex; align-items: center; gap: 5px; min-block-size: 24px;
+  }
+  details.oq-clue summary::-webkit-details-marker { display: none; }
+  details.oq-clue summary::before { content: "\25B8"; font-size: 0.7rem; transition: transform 0.15s ease; }
+  details.oq-clue[open] summary::before { transform: rotate(90deg); }
+  details.oq-clue p {
+    margin-top: 4px; font-size: 0.74rem; color: var(--ink); background: #fff;
+    border: 1px solid var(--border); border-radius: 7px; padding: 5px 8px;
+  }
+
+  /* Leaderboard Tier Strip (Slide 16) */
+  .tier-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 11px; margin-bottom: 18px; }
+  .tier-card {
+    background: rgba(255,255,255,0.1); border: 1.5px solid rgba(255,255,255,0.22);
+    border-radius: 13px; padding: 12px 13px; color: #fff;
+    display: flex; flex-direction: column; gap: 4px;
+  }
+  .tier-card h3 { font-size: 0.94rem; font-weight: 850; }
+  .tier-card .tier-target { font-size: 1.05rem; font-weight: 850; color: #5eead4; }
+  .tier-card p { font-size: 0.78rem; color: #e2e8f0; line-height: 1.38; }
+
+  /* Footer nav */
+  .nav-bar {
+    height: 54px; background: #0f172a; color: #e2e8f0;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 18px; flex-shrink: 0; gap: 10px;
+  }
+  .nav-title { font-size: 0.8rem; font-weight: 700; color: #cbd5e1; display: flex; align-items: center; gap: 8px; min-width: 0; }
+  .nav-slide-name { color: #5eead4; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 240px; }
+  .nav-controls { display: flex; align-items: center; gap: 7px; flex-shrink: 0; }
+  .nav-btn {
+    background: rgba(255,255,255,0.1); color: #fff; border: 1px solid rgba(255,255,255,0.2);
+    padding: 5px 11px; border-radius: 8px; font-family: inherit; font-size: 0.8rem; font-weight: 700;
+    cursor: pointer; min-block-size: 32px; min-inline-size: 32px;
+  }
+  .nav-btn:hover:not(:disabled) { background: rgba(255,255,255,0.22); }
+  .nav-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+  .slide-counter { font-size: 0.8rem; font-weight: 700; color: #94a3b8; min-width: 54px; text-align: center; }
+  .dots { display: flex; gap: 0; align-items: center; }
+  .nav-dot {
+    min-inline-size: 20px; min-block-size: 26px; background: transparent; border: none; cursor: pointer;
+    display: inline-flex; align-items: center; justify-content: center; padding: 0;
+  }
+  .nav-dot::after {
+    content: ""; width: 7px; height: 7px; border-radius: 50%; background: #475569; transition: transform 0.18s, background-color 0.18s;
+  }
+  .nav-dot.active::after { background: #2dd4bf; transform: scale(1.4); }
+  .nav-dot:hover::after { background: #94a3b8; }
+
+  @media (max-width: 920px) {
+    .slide { padding: 16px 16px; }
+    .grid-2, .grid-3, .grid-4, .split-45-55, .split-42-58, .split-50-50, .kpi-row, .loop-row, .oq-grid-2, .tier-grid, .feat-grid { grid-template-columns: 1fr; }
+    .dots, .nav-slide-name { display: none; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="progress-track" aria-hidden="true"><div class="progress-fill" id="progressFill"></div></div>
+
+  <main class="stage">
+    <div class="deck" id="deck">
+
+      <!-- SLIDE 1: HERO -->
+      <section class="slide slide-hero active" data-title="Airbnb Price Showdown">
+        <div class="kicker">CHAT-GP-TEEN &bull; AI/ML MASTERCLASS &bull; CLASS 11 PROJECT</div>
+        <h1>San Diego Airbnb Price Showdown<br><span class="accent-mint">You Are the ML Pilot. Gemini Is Your Copilot.</span></h1>
+        <p class="subtitle">Today you tackle a <strong>brand-new 3,200-listing San Diego Airbnb dataset</strong> with messy prices, missing values, and rich text amenities. Everyone uses the exact same <strong><code>LinearRegression()</code></strong> model and frozen test split &mdash; the team with the smartest <strong>human feature engineering</strong> wins!</p>
+        <div class="hero-pills">
+          <span class="hero-pill">3,200 San Diego Listings</span>
+          <span class="hero-pill">Pilot + Gemini Copilot Workflow</span>
+          <span class="hero-pill">3 Cumulative Showdown Rounds</span>
+          <span class="hero-pill">Max 8 Engineered Features</span>
+          <span class="hero-pill">Automated Anti-Leakage Audit</span>
+        </div>
+        <div class="btn-row">
+          <button class="btn btn-hero" type="button" data-goto="1">Start Mission Brief &rarr;</button>
+          <button class="btn btn-ghost" type="button" data-goto="3">Explore San Diego Data</button>
+          <button class="btn btn-ghost" type="button" data-goto="12">Try 8-Feature Simulator</button>
+        </div>
+      </section>
+
+      <!-- SLIDE 2: MISSION — PILOT VS COPILOT -->
+      <section class="slide" data-title="Pilot + Copilot Mission">
+        <div class="kicker">PART 01 &bull; YOUR NEW SUPERPOWER</div>
+        <h2>From Guided Class 10 &rarr; Leading Your Own ML Project With AI</h2>
+        <p class="lead">Real ML engineers don&rsquo;t memorize every <code>pandas</code> flag &mdash; they use AI tools to write boilerplate fast, while supplying the <strong>domain thinking and strict auditing</strong> that AI cannot replace:</p>
+        <div class="grid-2">
+          <div class="card teal">
+            <span class="pill">You = The ML Pilot (Brains &amp; Judgment)</span>
+            <h3>What YOU Own Today</h3>
+            <ul>
+              <li><strong>Explore the data:</strong> Inspect San Diego maps, price ranges, and the model&rsquo;s biggest misses.</li>
+              <li><strong>Invent real-world hypotheses:</strong> <em>&ldquo;Does a pool, beachfront view, or La Jolla address shift nightly price?&rdquo;</em></li>
+              <li><strong>Steer Gemini precisely:</strong> Give scoped instructions inside one clean function &mdash; never <em>&ldquo;just maximize R&sup2;&rdquo;</em>!</li>
+              <li><strong>Audit every edit:</strong> Verify zero data leakage, intact row counts, and real validation gains before keeping a feature.</li>
+              <li><strong>Explain why it works:</strong> Defend your best feature in 2 sentences of plain English!</li>
+            </ul>
+          </div>
+          <div class="card indigo">
+            <span class="pill indigo">Gemini = Your Coding Copilot (Speed &amp; Syntax)</span>
+            <h3>What GEMINI Helps With</h3>
+            <ul>
+              <li>Writing clean <code>pandas</code> syntax (<code>.str.contains()</code>, <code>np.hypot()</code>, <code>np.log1p()</code>, ratios).</li>
+              <li>Translating your plain-English feature hypothesis into 3&ndash;5 lines inside <code>add_roundX_features(df)</code>.</li>
+              <li>Explaining Python error messages if a typo or column-name mismatch breaks a cell.</li>
+              <li>Generating quick diagnostic plots to test your hunches (e.g., Pool vs. No Pool boxplots).</li>
+            </ul>
+            <div class="card rose compact" style="margin-top:auto;">
+              <p><strong>Remember:</strong> AI will happily generate runnable code with subtle leakage or silent bugs &mdash; the Pilot <em>always</em> verifies!</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 3: MEET THE MESSY DATASET -->
+      <section class="slide" data-title="Meet the San Diego Dataset">
+        <div class="kicker">PART 01 &bull; 3,200 REALISTIC SAN DIEGO LISTINGS</div>
+        <h2>Meet Your Messy Raw Dataset: 15 Columns &amp; 4 Real-World Quirks</h2>
+        <div class="split-45-55">
+          <div class="stack">
+            <div class="card amber compact">
+              <span class="pill amber">4 Messy Quirks Spotted in 30 Seconds</span>
+              <ul>
+                <li><strong>String Prices:</strong> <code>price</code> arrives as <code>"$245.00"</code> text &mdash; must strip <code>$</code> &amp; commas!</li>
+                <li><strong>Missing Values (<code>NaN</code>):</strong> ~7% blank <code>bedrooms</code>, ~6% blank <code>bathrooms</code>, ~15% blank ratings (including new 0-review listings!).</li>
+                <li><strong>Duplicates &amp; Outliers:</strong> 15 exact duplicate listings + 35 out-of-scope listings: 22 luxury mansions (<code>$1,705&ndash;$5,563/night</code>) and 13 long-term leases (<code>90&ndash;365 nights</code>).</li>
+                <li><strong>Hidden Treasure in Text:</strong> <code>amenities</code> is a raw text blob (<code>"Wifi, Pool, Beachfront, Hot tub..."</code>) that raw numeric ML completely ignores!</li>
+              </ul>
+            </div>
+            <div class="card teal compact">
+              <span class="pill">Locked Residential Short-Stay Scope</span>
+              <p>After deduplicating and keeping short-stay listings (<code>price &le; $1,000</code>, <code>minimum_nights &le; 30</code>), every team trains &amp; tests on the exact same <strong>3,150 listings</strong> (1,890 fit / 630 val / 630 test).</p>
+            </div>
+          </div>
+          <div class="table-wrapper" tabindex="0" role="region" aria-label="San Diego Airbnb dataset column schema">
+            <table class="cmp">
+              <caption class="visually-hidden">Schema of all 15 raw columns in airbnb_san_diego.csv</caption>
+              <thead>
+                <tr>
+                  <th scope="col">Column</th>
+                  <th scope="col">Type</th>
+                  <th scope="col">Used in Baseline?</th>
+                  <th scope="col">Example / Notes</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr><th scope="row"><code>accommodates</code></th><td>int</td><td class="win">Yes (Raw)</td><td>1 &ndash; 12 guests</td></tr>
+                <tr><th scope="row"><code>bedrooms</code> / <code>beds</code> / <code>bathrooms</code></th><td>float</td><td class="win">Yes (Raw)</td><td>Has ~6&ndash;7% <code>NaN</code>s!</td></tr>
+                <tr><th scope="row"><code>latitude</code> / <code>longitude</code></th><td>float</td><td class="win">Yes (Raw)</td><td>San Diego GPS</td></tr>
+                <tr><th scope="row"><code>minimum_nights</code> / <code>reviews</code> / <code>rating</code></th><td>num</td><td class="win">Yes (Raw)</td><td>~15% blank ratings</td></tr>
+                <tr class="row-tint-teal"><th scope="row"><code>amenities</code></th><td>text</td><td class="warn-txt">NO! (Goldmine!)</td><td><code>"Pool, Beachfront, Hot tub..."</code></td></tr>
+                <tr class="row-tint-teal"><th scope="row"><code>room_type</code></th><td>text</td><td class="warn-txt">NO! (Goldmine!)</td><td>Entire / Private / Shared</td></tr>
+                <tr class="row-tint-teal"><th scope="row"><code>neighborhood</code></th><td>text</td><td class="warn-txt">NO! (Goldmine!)</td><td>La Jolla, Coronado, Gaslamp...</td></tr>
+                <tr class="row-tint-amber"><th scope="row"><code>host_is_superhost</code></th><td><code>t</code>/<code>f</code></td><td class="warn-txt">NO!</td><td>Convert to 0/1 flag</td></tr>
+                <tr class="row-tint-rose"><th scope="row"><code>price</code> (Target <code>y</code>)</th><td>str &rarr; $</td><td><strong>Target!</strong></td><td><code>"$310.00"</code> (median $310)</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 4: INTERACTIVE LAB #1 — SAN DIEGO AIRBNB EXPLORER -->
+      <section class="slide" data-title="Explore San Diego Airbnb Data">
+        <div class="kicker">PART 01 &bull; INTERACTIVE DATA EXPLORER</div>
+        <h2>Explore San Diego Airbnb: Map, Room Types &amp; Amenity Goldmines</h2>
+        <div class="split-42-58">
+          <div class="stack">
+            <div class="ctrl-panel">
+              <span class="ctrl-label">Switch Exploration View:</span>
+              <div class="btn-row" role="group" aria-label="San Diego Airbnb explorer views" id="edaBtns">
+                <button class="btn btn-outline active-choice" type="button" data-eda="map" aria-pressed="true">1. SD Price Map</button>
+                <button class="btn btn-outline" type="button" data-eda="room" aria-pressed="false">2. Room Types</button>
+                <button class="btn btn-outline" type="button" data-eda="amen" aria-pressed="false">3. Amenity Premiums</button>
+                <button class="btn btn-outline" type="button" data-eda="out" aria-pressed="false">4. Scope &amp; Outliers</button>
+              </div>
+            </div>
+            <div class="card teal" id="edaCard" aria-live="polite"></div>
+            <div class="kpi-row">
+              <div class="kpi"><div class="val">3,150</div><div class="lbl">Scoped Listings</div></div>
+              <div class="kpi indigo"><div class="val">$310</div><div class="lbl">Median Nightly Price</div></div>
+              <div class="kpi rose"><div class="val">+$233</div><div class="lbl">Beachfront Jump!</div></div>
+            </div>
+          </div>
+          <div>
+            <canvas id="canvasSdEda" width="620" height="395" role="img" aria-label="Interactive San Diego Airbnb exploration visualization"></canvas>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 5: OFFICIAL RAW BASELINE & TOP 5 WORST MISSES -->
+      <section class="slide" data-title="Official Raw Baseline & Worst Misses">
+        <div class="kicker">PART 01 &bull; THE BENCHMARK TO BEAT</div>
+        <h2>Official Raw Baseline &amp; Error Detective Clues</h2>
+        <p class="lead">Using ONLY the 9 raw numeric columns (with median imputation inside a leak-free <code>Pipeline</code>), our starting <strong><code>LinearRegression()</code></strong> gets a very beatable benchmark:</p>
+        <div class="kpi-row mb-10">
+          <div class="kpi amber"><div class="val">0.583</div><div class="lbl">Baseline Validation R&sup2;</div></div>
+          <div class="kpi rose"><div class="val">&plusmn;$109.8 / night</div><div class="lbl">Baseline Validation RMSE</div></div>
+          <div class="kpi blue"><div class="val">0 / 8</div><div class="lbl">Engineered Features Used</div></div>
+        </div>
+        <div class="split-45-55">
+          <div class="stack">
+            <div class="card rose compact">
+              <span class="pill rose">Error Detective Question</span>
+              <h3>Why Is Our Baseline Off by +$300 to +$424?!</h3>
+              <p>Look at the <strong>Top 5 Worst Misses</strong> on the right. Every single huge under-prediction shares the exact same clues:</p>
+              <ul>
+                <li><strong>Coronado, Mission Bay &amp; La Jolla</strong> beachfront neighborhoods</li>
+                <li><strong><code>Beachfront</code>, <code>Pool</code> &amp; <code>Ocean view</code></strong> buried inside the raw <code>amenities</code> text column!</li>
+                <li><strong><code>Entire home/apt</code></strong> &mdash; ignored because <code>room_type</code> is text!</li>
+              </ul>
+            </div>
+            <div class="card teal compact">
+              <p><strong>Your Target:</strong> Can your team push Validation RMSE below <strong>$67.5/night</strong> (or <strong>R&sup2; &ge; 0.83</strong>) using <em>only</em> <code>LinearRegression()</code> and at most 8 engineered features? <em>(Exact baseline varies &plusmn;0.02 across split seeds; every Colab notebook shares one locked split!)</em></p>
+            </div>
+          </div>
+          <div class="table-wrapper" tabindex="0" role="region" aria-label="Top 5 worst misses from the raw numeric baseline model">
+            <table class="cmp">
+              <caption class="visually-hidden">Five validation listings with the largest raw baseline prediction errors</caption>
+              <thead>
+                <tr>
+                  <th scope="col">Neighborhood</th>
+                  <th scope="col">Room / Cap</th>
+                  <th scope="col">Actual</th>
+                  <th scope="col">Pred</th>
+                  <th scope="col">Miss</th>
+                  <th scope="col">Hidden Clue in Raw Data</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr class="row-tint-rose"><th scope="row">Coronado</th><td>Entire (8)</td><td>$945</td><td>$521</td><td class="warn-txt">+$424</td><td>Beachfront, Pool, Ocean view</td></tr>
+                <tr class="row-tint-rose"><th scope="row">Coronado</th><td>Entire (4)</td><td>$716</td><td>$345</td><td class="warn-txt">+$371</td><td>Beachfront, Pool, Ocean view</td></tr>
+                <tr class="row-tint-rose"><th scope="row">Mission Bay</th><td>Entire (10)</td><td>$980</td><td>$616</td><td class="warn-txt">+$364</td><td>Beachfront, Pool, Ocean view</td></tr>
+                <tr class="row-tint-amber"><th scope="row">La Jolla</th><td>Entire (4)</td><td>$744</td><td>$401</td><td class="warn-txt">+$343</td><td>Beachfront, Pool, Ocean view</td></tr>
+                <tr class="row-tint-amber"><th scope="row">Coronado</th><td>Entire (8)</td><td>$823</td><td>$519</td><td class="warn-txt">+$303</td><td>Beachfront, Pool</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 6: THE 4 SHOWDOWN RULES & ANTI-LEAKAGE CONTRACT -->
+      <section class="slide" data-title="The 4 Showdown Rules">
+        <div class="kicker">PART 02 &bull; FAIR COMPETITION GUARDRAILS</div>
+        <h2>The 4 Showdown Rules (How We Keep AI Honest!)</h2>
+        <p class="lead">An unconstrained AI agent can accidentally game a leaderboard in seconds. Our notebook enforces these <strong>4 official rules automatically</strong>:</p>
+        <div class="grid-2">
+          <div class="card teal">
+            <span class="pill">Rule 1 &bull; Frozen Model &amp; Frozen Split</span>
+            <h3>Same <code>LinearRegression()</code>, Same 630 Test Listings</h3>
+            <p>Every team uses the exact same scope filter (<code>price &le; $1,000</code>, <code>minimum_nights &le; 30</code>), the exact same <code>train_test_split(random_state=42)</code>, and strictly <code>LinearRegression()</code>. No swapping to Random Forest &mdash; that&rsquo;s Class 12&rsquo;s big reveal!</p>
+          </div>
+          <div class="card rose">
+            <span class="pill rose">Rule 2 &bull; Validation First, Test Set Locked!</span>
+            <h3>Tune on Validation, Unlock Test ONCE</h3>
+            <p>During Rounds 1&ndash;3, iterate freely against the <strong>630-row Validation set</strong> (<code>random_state=7</code>). Keep <code>UNLOCK_FINAL_TEST = False</code> until the final 10 minutes so nobody overfits to the Test Leaderboard!</p>
+          </div>
+          <div class="card indigo">
+            <span class="pill indigo">Rule 3 &bull; Max 8 Engineered Features</span>
+            <h3>Quality Beats Brute-Force Feature Dumping</h3>
+            <p>You get a budget of <strong>at most 8 new engineered features</strong> across Rounds 1&ndash;3 (adding <code>room_type</code> or <code>neighborhood</code> One-Hot counts as 1 feature slot each!). If a feature doesn&rsquo;t help Validation, cut it and save the slot!</p>
+          </div>
+          <div class="card green">
+            <span class="pill green">Rule 4 &bull; Automated Audit + Pilot Explanation</span>
+            <h3>Pass the Audit &amp; Explain Your #1 Feature</h3>
+            <p>Every submission must pass the notebook&rsquo;s <strong>Anti-Leakage Auditor</strong> (no target columns in <code>X</code>, intact row counts, leak-free <code>Pipeline</code>) AND you must explain <em>why</em> your top feature works in 2 sentences of plain English!</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 7: HOW TO USE GEMINI WITH COLAB (BUILT-IN + PLAN B) -->
+      <section class="slide" data-title="Using Gemini With Colab">
+        <div class="kicker">PART 02 &bull; SETTING UP YOUR AI COPILOT</div>
+        <h2>How to Use Gemini Alongside Your Colab Notebook</h2>
+        <p class="lead">Whether Gemini appears right inside Colab or you use split-screen chat, our starter notebook works smoothly in <strong>both modes</strong>:</p>
+        <div class="grid-2">
+          <div class="card teal">
+            <span class="pill">Option A &bull; Built-In Colab Gemini (If Enabled)</span>
+            <h3>Right Inside Your Notebook</h3>
+            <ul>
+              <li><strong>Gemini Side Panel:</strong> Click the sparkle icon in the Colab toolbar &mdash; Gemini can read your existing cells and columns directly.</li>
+              <li><strong>Explain Error:</strong> If a cell throws a Python error, click <em>Explain error</em> right below the traceback for an instant diagnosis.</li>
+              <li><strong>Stay Scoped:</strong> Always tell Gemini <em>&ldquo;Only modify <code>add_round1_features(df)</code> &mdash; do not change the locked evaluator!&rdquo;</em></li>
+            </ul>
+          </div>
+          <div class="card blue">
+            <span class="pill blue">Option B &bull; Split-Screen <code>gemini.google.com</code> (All Ages!)</span>
+            <h3>Works on Every Student / School Account</h3>
+            <ul>
+              <li><strong>Heads-up:</strong> Built-in Colab AI is sometimes hidden on under-18 or managed school Google accounts &mdash; no problem!</li>
+              <li>Open <strong>Colab on the left</strong> and <strong><code>gemini.google.com</code> on the right</strong>.</li>
+              <li>Run our notebook&rsquo;s <strong>1-Click AI Context Printer</strong> cell &mdash; it prints exact column names, 3 sample rows, and your current template so you can copy-paste 1 clean block into Gemini!</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 8: INTERACTIVE LAB #2 — PROMPTING LAB -->
+      <section class="slide" data-title="Prompting Lab: Bad vs. Good Prompts">
+        <div class="kicker">PART 02 &bull; INTERACTIVE PROMPTING WORKSHOP</div>
+        <h2>How to Prompt Gemini Like a Lead ML Engineer</h2>
+        <p class="lead">Click each real showdown scenario below to compare a <strong>vague prompt</strong> (that causes silent bugs or cheating) against a <strong>scoped Lead-Engineer prompt</strong>:</p>
+        <div class="ctrl-panel mb-10">
+          <div class="btn-row" role="group" aria-label="Prompting scenarios" id="promptBtns">
+            <button class="btn btn-outline active-choice" type="button" data-pr="r1" aria-pressed="true">1. Round 1: Amenities Text</button>
+            <button class="btn btn-outline" type="button" data-pr="r2" aria-pressed="false">2. Round 2: Coast Distance</button>
+            <button class="btn btn-outline" type="button" data-pr="r3" aria-pressed="false">3. Round 3: Interactions</button>
+            <button class="btn btn-outline" type="button" data-pr="fix" aria-pressed="false">4. Fixing a KeyError Bug</button>
+          </div>
+        </div>
+        <div class="grid-2" id="promptCompare" style="align-items:start;" aria-live="polite"></div>
+      </section>
+
+      <!-- SLIDE 9: THE 5-STEP REPEATING STUDENT WORKFLOW -->
+      <section class="slide" data-title="The 5-Step Student Loop">
+        <div class="kicker">PART 03 &bull; YOUR CLASSROOM PLAYBOOK</div>
+        <h2>The 5-Step Repeating Loop (3 Cumulative Rounds in 1 Notebook!)</h2>
+        <p class="lead">Instead of juggling 3 separate notebooks, your Colab notebook has <strong>3 cumulative round templates</strong> (<code>Round 1 &rarr; Round 2 &rarr; Round 3</code>) that chain automatically. Run this tight 10-minute loop each round:</p>
+        <div class="loop-row mb-16">
+          <div class="loop-step" style="background:#f0f9ff;border-color:#bae6fd;">
+            <span class="loop-num" style="background:var(--blue);color:#fff;">1</span>
+            <h3>Inspect</h3>
+            <p>Check the <strong>Top 5 Worst Misses</strong> &amp; map. What do the most expensive misses have in common?</p>
+          </div>
+          <div class="loop-step" style="background:#fffbeb;border-color:#fde68a;">
+            <span class="loop-num" style="background:var(--amber);color:#fff;">2</span>
+            <h3>Hypothesize</h3>
+            <p>Write a <strong>1-sentence human hunch</strong> in <code>HYPOTHESIS = "..."</code> BEFORE asking Gemini!</p>
+          </div>
+          <div class="loop-step" style="background:#eef2ff;border-color:#c7d2fe;">
+            <span class="loop-num" style="background:var(--indigo);color:#fff;">3</span>
+            <h3>Prompt Gemini</h3>
+            <p>Ask Gemini for 2&ndash;3 specific columns inside that round&rsquo;s <code>add_roundX_features(df)</code> template.</p>
+          </div>
+          <div class="loop-step" style="background:#fff1f2;border-color:#fecdd3;">
+            <span class="loop-num" style="background:var(--rose);color:#fff;">4</span>
+            <h3>30-Sec Audit</h3>
+            <p>Run <code>evaluate_round()</code>. Verify green <strong>Audit Badge</strong>, spot-check 5 rows, and check <strong>Val RMSE</strong>!</p>
+          </div>
+          <div class="loop-step" style="background:#ecfdf5;border-color:#a7f3d0;">
+            <span class="loop-num" style="background:var(--green);color:#fff;">5</span>
+            <h3>Keep or Cut</h3>
+            <p>Did Validation improve? <strong>Keep it!</strong> Stayed flat or worse? <strong>Cut it</strong> and save your 8-feature slot!</p>
+          </div>
+        </div>
+        <div class="eq-box dark">
+          Round 1 (Amenities) &nbsp;&rarr;&nbsp; Round 2 (+ Location &amp; Categories) &nbsp;&rarr;&nbsp; Round 3 (+ Interactions) &nbsp;&rarr;&nbsp; One-Shot Final Test!
+        </div>
+      </section>
+
+      <!-- SLIDE 10: ROUND 1 PLAYBOOK — TEXT & AMENITIES -->
+      <section class="slide" data-title="Round 1: Mining Amenities Text">
+        <div class="kicker">PART 03 &bull; ROUND 1 TEMPLATE (12 MIN)</div>
+        <h2>Round 1 Idea Spark: Turning Raw <code>amenities</code> Text Into 0/1 Gold</h2>
+        <div class="split-50-50">
+          <div class="stack">
+            <div class="card teal compact">
+              <span class="pill">Why Round 1 Jumps Fastest</span>
+              <p>Our Baseline misses Coronado &amp; La Jolla luxury listings by <strong>+$350&ndash;$424/night</strong> because <code>"Beachfront"</code>, <code>"Pool"</code>, <code>"Hot tub"</code>, and <code>"Ocean view"</code> are trapped inside a text string!</p>
+            </div>
+            <div class="card blue compact">
+              <span class="pill blue">Candidate Ideas to Test With Gemini</span>
+              <ul>
+                <li><code>has_beachfront</code> (+$233/night average gap!)</li>
+                <li><code>has_pool</code> (+$113/night average gap!)</li>
+                <li><code>has_hot_tub</code> / <code>has_ocean_view</code></li>
+                <li><code>amenity_count</code> (total comma-separated amenities)</li>
+              </ul>
+            </div>
+            <div class="card amber compact">
+              <p><strong>Spot-Check Tip:</strong> Always inspect 5 rows of <code>["amenities", "has_pool"]</code> &mdash; make sure <code>case=False, na=False</code> is used so capitalization or missing text never crashes!</p>
+            </div>
+          </div>
+          <div class="stack">
+            <pre class="code" tabindex="0" role="region" aria-label="Round 1 amenities text mining code example"><code><span class="kw">def</span> <span class="fn">add_round1_features</span>(df):
+    out = df.<span class="fn">copy</span>()
+    amen = out[<span class="str">"amenities"</span>].<span class="fn">fillna</span>(<span class="str">""</span>)
+
+    <span class="cm"># Extract binary 0/1 flags cleanly from text!</span>
+<span class="hl">    out[<span class="str">"has_beachfront"</span>] = amen.str.<span class="fn">contains</span>(<span class="str">"beachfront"</span>, case=<span class="kw">False</span>, na=<span class="kw">False</span>).<span class="fn">astype</span>(<span class="num">int</span>)</span>
+<span class="hl">    out[<span class="str">"has_pool"</span>]       = amen.str.<span class="fn">contains</span>(<span class="str">"pool"</span>, case=<span class="kw">False</span>, na=<span class="kw">False</span>).<span class="fn">astype</span>(<span class="num">int</span>)</span>
+<span class="hl">    out[<span class="str">"has_hot_tub"</span>]    = amen.str.<span class="fn">contains</span>(<span class="str">"hot tub"</span>, case=<span class="kw">False</span>, na=<span class="kw">False</span>).<span class="fn">astype</span>(<span class="num">int</span>)</span>
+
+    <span class="cm"># Bonus idea: count total amenities</span>
+    <span class="cm"># out["amenity_count"] = amen.str.count(",") + 1</span>
+    <span class="kw">return</span> out
+
+<span class="cm"># Verified Round 1 jump (just 3 text flags!):</span>
+<span class="cm"># Val R^2: 0.583 -&gt; 0.763  |  Val RMSE: $109.8 -&gt; $82.9!</span></code></pre>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 11: ROUND 2 PLAYBOOK — LOCATION, RATIOS & CATEGORICALS -->
+      <section class="slide" data-title="Round 2: Location, Ratios & Categories">
+        <div class="kicker">PART 03 &bull; ROUND 2 TEMPLATE (12 MIN)</div>
+        <h2>Round 2 Idea Spark: Location, Crowding Ratios &amp; Categories</h2>
+        <div class="split-50-50">
+          <div class="stack">
+            <div class="card indigo compact">
+              <span class="pill indigo">Unlock Text Categories Automatically</span>
+              <p>Our locked <code>ColumnTransformer</code> already runs <code>OneHotEncoder(handle_unknown="ignore")</code> on any column name you list in <code>ROUND2_CAT_COLS</code>! Try adding <code>"room_type"</code> and <code>"neighborhood"</code>.</p>
+            </div>
+            <div class="card teal compact">
+              <span class="pill">Geography &amp; Space Ideas</span>
+              <ul>
+                <li><strong>Distance to San Diego Coastline:</strong> Distance to nearest of 6 San Diego beaches (La Jolla to Imperial Beach) turned into a smooth decay <code>exp(-dist / 1.8)</code>!</li>
+                <li><strong>Crowding Ratios:</strong> <code>guests_per_bath = accommodates / bathrooms</code> &mdash; test whether it helps Validation or flops!</li>
+                <li><strong>Host Signal:</strong> <code>is_superhost = (host_is_superhost == "t").astype(int)</code></li>
+              </ul>
+            </div>
+          </div>
+          <div class="stack">
+            <pre class="code" tabindex="0" role="region" aria-label="Round 2 coastal distance and categorical code example"><code><span class="kw">def</span> <span class="fn">add_round2_features</span>(df):
+    out = df.<span class="fn">copy</span>()
+
+    <span class="cm"># Distance (miles) to nearest San Diego beach landmark</span>
+    coast_pts = [(<span class="num">32.850</span>, -<span class="num">117.274</span>), (<span class="num">32.800</span>, -<span class="num">117.258</span>), (<span class="num">32.770</span>, -<span class="num">117.254</span>),
+                 (<span class="num">32.749</span>, -<span class="num">117.254</span>), (<span class="num">32.681</span>, -<span class="num">117.186</span>), (<span class="num">32.580</span>, -<span class="num">117.133</span>)]
+    dists = [np.<span class="fn">hypot</span>((out[<span class="str">"latitude"</span>]-la)*<span class="num">69</span>, (out[<span class="str">"longitude"</span>]-lo)*<span class="num">58</span>)
+             <span class="kw">for</span> la, lo <span class="kw">in</span> coast_pts]
+<span class="hl">    out[<span class="str">"dist_to_coast_mi"</span>] = np.<span class="fn">minimum</span>.<span class="fn">reduce</span>(dists)</span>
+<span class="hl">    out[<span class="str">"near_coast_score"</span>] = np.<span class="fn">exp</span>(-out[<span class="str">"dist_to_coast_mi"</span>] / <span class="num">1.8</span>)</span>
+    <span class="kw">return</span> out
+
+<span class="cm"># Add categorical columns into ROUND2_CAT_COLS:</span>
+ROUND2_CAT_COLS = [<span class="str">"room_type"</span>, <span class="str">"neighborhood"</span>]
+<span class="cm"># Verified Round 2 jump (6 total features):</span>
+<span class="cm"># Val R^2: 0.763 -&gt; 0.832  |  Val RMSE: $82.9 -&gt; $69.8!</span></code></pre>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 12: ROUND 3 PLAYBOOK — INTERACTIONS & CURVES -->
+      <section class="slide" data-title="Round 3: Interactions & Curves">
+        <div class="kicker">PART 03 &bull; ROUND 3 TEMPLATE (12 MIN)</div>
+        <h2>Round 3 Idea Spark: Interactions That Make Straight Lines Bend!</h2>
+        <div class="split-50-50">
+          <div class="stack">
+            <div class="card green compact">
+              <span class="pill green">The Secret Weapon for Linear Regression</span>
+              <p>A plain linear model assumes +1 bedroom adds the <em>exact same</em> dollar amount everywhere in San Diego. An <strong>interaction column</strong> (multiplying two features) breaks that limit!</p>
+              <ul>
+                <li><strong><code>accom_x_entire</code>:</strong> Adding guests boosts an <em>Entire home</em> much more than squeezing into a Private/Shared room!</li>
+                <li><strong><code>bedrooms_x_coast</code>:</strong> An extra bedroom right on the La Jolla/Coronado coast is worth far more than an extra bedroom 10 miles inland!</li>
+                <li><strong><code>log_reviews</code>:</strong> <code>np.log1p(number_of_reviews)</code> captures diminishing returns (0&rarr;20 reviews matters more than 200&rarr;220).</li>
+              </ul>
+            </div>
+            <div class="card amber compact">
+              <p><strong>Remember Your 8-Feature Budget!</strong> Round 3 is also time to <em>prune</em> weak features so only your top 8 make the final roster!</p>
+            </div>
+          </div>
+          <div class="stack">
+            <pre class="code" tabindex="0" role="region" aria-label="Round 3 interaction features code example"><code><span class="kw">def</span> <span class="fn">add_round3_features</span>(df):
+    out = df.<span class="fn">copy</span>()
+    is_entire = (out[<span class="str">"room_type"</span>] == <span class="str">"Entire home/apt"</span>).<span class="fn">astype</span>(<span class="num">int</span>)
+
+    <span class="cm"># Interaction 1: guest capacity matters MORE in entire homes</span>
+<span class="hl">    out[<span class="str">"accom_x_entire"</span>] = out[<span class="str">"accommodates"</span>] * is_entire</span>
+
+    <span class="cm"># Interaction 2: extra bedrooms cost MORE near the beach!</span>
+    bed_safe = out[<span class="str">"bedrooms"</span>].<span class="fn">fillna</span>(<span class="num">1.0</span>)  <span class="cm"># safe non-target fallback</span>
+<span class="hl">    out[<span class="str">"bedrooms_x_coast"</span>] = bed_safe * out[<span class="str">"near_coast_score"</span>]</span>
+    <span class="kw">return</span> out
+
+<span class="cm"># Verified Round 3 Legend score (8/8 feature cap):</span>
+<span class="cm"># Val R^2: 0.832 -&gt; 0.844  |  Val RMSE: $69.8 -&gt; $67.1!</span>
+<span class="cm"># (Test R^2 = 0.848 | Test RMSE = +/-$65.6 — down from $107.5!)</span></code></pre>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 13: INTERACTIVE LAB #3 — LIVE 8-FEATURE BUDGET SIMULATOR -->
+      <section class="slide" data-title="Live 8-Feature Budget Simulator">
+        <div class="kicker">PART 03 &bull; INTERACTIVE FEATURE BUDGET LAB</div>
+        <h2>Test Your Strategy: Live 8-Feature Budget Simulator</h2>
+        <p class="lead">Toggle up to <strong>8 features</strong> below (backed by all 1,024 exact OLS Linear Regression runs on our San Diego Validation set!) and notice which ideas fly vs. flop:</p>
+        <div class="split-45-55">
+          <div class="stack">
+            <div class="ctrl-panel">
+              <div style="display:flex;justify-content:space-between;align-items:center;">
+                <span class="ctrl-label">Pick Up to 8 Engineered Features:</span>
+                <span class="pill indigo" id="simBudgetPill">0 / 8 Used</span>
+              </div>
+              <div class="feat-grid" id="simFeatGrid"></div>
+              <div class="btn-row" role="group" aria-label="Feature budget presets" id="simPresetRow">
+                <button class="btn btn-outline active-choice" type="button" data-simpreset="clear" aria-pressed="true">Reset (Baseline)</button>
+                <button class="btn btn-outline" type="button" data-simpreset="r1" aria-pressed="false">Round 1 (3)</button>
+                <button class="btn btn-outline" type="button" data-simpreset="r2" aria-pressed="false">Round 2 (6)</button>
+                <button class="btn btn-outline" type="button" data-simpreset="r3" aria-pressed="false">Legend 8/8</button>
+              </div>
+            </div>
+            <div class="kpi-row">
+              <div class="kpi"><div class="val" id="simR2">0.583</div><div class="lbl">Val R&sup2; (Base 0.583)</div></div>
+              <div class="kpi rose"><div class="val" id="simRmse">$109.8</div><div class="lbl">Val RMSE (Base $109.8)</div></div>
+              <div class="kpi indigo"><div class="val" id="simTier">Baseline</div><div class="lbl">Current Tier</div></div>
+            </div>
+          </div>
+          <div class="stack">
+            <canvas id="canvasSim" width="600" height="335" role="img" aria-label="Live comparison bar chart of your chosen feature budget against Raw Baseline and Legend Tier"></canvas>
+            <div class="card teal compact" id="simNote" aria-live="polite"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 14: 30-SECOND PILOT AUDIT CHECKLIST -->
+      <section class="slide" data-title="30-Second Pilot Audit Checklist">
+        <div class="kicker">PART 04 &bull; CATCHING AI MISTAKES LIKE A PRO</div>
+        <h2>Your 30-Second Pilot Audit Before Trusting Any Gemini Score</h2>
+        <p class="lead">Before you cheer for a new high score, scan these <strong>5 red flags</strong> &mdash; our notebook&rsquo;s automated auditor catches the obvious ones, and <em>you</em> catch the subtle ones:</p>
+        <div class="grid-3 mb-10">
+          <div class="card rose compact">
+            <span class="pill rose">Check 1 &bull; Target Leak</span>
+            <h3>Did <code>price</code> Sneak Into <code>X</code>?</h3>
+            <p>If Validation R&sup2; suddenly jumps to <code>0.99+</code>, inspect <code>X.columns</code>! Never create a feature like <code>price_per_guest = price / accommodates</code> &mdash; at prediction time you don&rsquo;t know <code>price</code>!</p>
+          </div>
+          <div class="card amber compact">
+            <span class="pill amber">Check 2 &bull; Row Count</span>
+            <h3>Did Rows Vanish or Double?</h3>
+            <p>Confirm <code>len(df_feat) == len(df)</code>! If Gemini slipped in a <code>df.dropna()</code> or bad merge inside your feature function, your rows won&rsquo;t align with <code>y</code>.</p>
+          </div>
+          <div class="card indigo compact">
+            <span class="pill indigo">Check 3 &bull; Spot-Check 5 Rows</span>
+            <h3>Does the Column Make Sense?</h3>
+            <p>Look at the 5-row Spot-Check table! Did <code>has_pool</code> accidentally match <code>"pool table"</code> or return all <code>0</code>s because of a capital <code>"P"</code> typo?</p>
+          </div>
+        </div>
+        <div class="grid-2" style="flex:0 0 auto;">
+          <div class="card teal compact">
+            <span class="pill">Check 4 &bull; Split Order</span>
+            <h3>No Global Means/Medians Inside <code>add_roundX_features(df)</code></h3>
+            <p>Row-by-row formulas (<code>a / b</code>, <code>str.contains</code>, GPS distance) are <strong>100% leak-free</strong>! Computing <code>df["price"].mean()</code> or <code>df.groupby("neighborhood")["price"].transform("mean")</code> on the full table leaks test targets!</p>
+          </div>
+          <div class="card blue compact">
+            <span class="pill blue">Check 5 &bull; Plain-English Sense Test</span>
+            <h3>Can You Explain Why It Helps?</h3>
+            <p>If Gemini invents <code>latitude ** 3 / minimum_nights</code> and you can&rsquo;t explain why a guest pays more for it, cut it &mdash; weird math tricks rarely generalize to new listings!</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 15: OPEN ML THINKING QUESTIONS & LIGHTNING DEMO RUBRIC -->
+      <section class="slide" data-title="Open Questions & Lightning Demos">
+        <div class="kicker">PART 04 &bull; REFLECTION &amp; PRESENTATIONS</div>
+        <h2>Open Questions &amp; 2-Minute Lightning Demo Rubric</h2>
+        <div class="split-50-50">
+          <div class="stack">
+            <div class="oq-grid-2">
+              <div class="oq-card rose">
+                <h3>1. Why Did <code>guests_per_bath</code> Flop?</h3>
+                <p>It sounded smart, yet gave <strong>+0.000 R&sup2;</strong> on Validation! What does that teach us about ML intuition?</p>
+                <details class="oq-clue">
+                  <summary>Reveal clue</summary>
+                  <p>Because <code>accommodates</code> and <code>bathrooms</code> were already in the baseline &mdash; always verify hypotheses with Validation data!</p>
+                </details>
+              </div>
+              <div class="oq-card amber">
+                <h3>2. Why Not Include $5,000 Mansions?</h3>
+                <p>Removing 35 ultra-luxury/long-stay listings improved our model. What must a real Airbnb pricing app do if a mansion owner enters their home?</p>
+                <details class="oq-clue">
+                  <summary>Reveal clue</summary>
+                  <p>Flag it as out-of-scope (luxury concierge pricing) instead of letting a standard linear model wildly under-predict it!</p>
+                </details>
+              </div>
+              <div class="oq-card teal">
+                <h3>3. What Can&rsquo;t Linear Regression See?</h3>
+                <p>Even our Legend 8-feature linear model misses the extra luxury boost of <em>having BOTH Beachfront AND Pool together</em>. What fixes that in Class 12?</p>
+                <details class="oq-clue">
+                  <summary>Reveal clue</summary>
+                  <p><strong>Decision Trees &amp; Random Forests</strong> automatically split combinations like <em>Beachfront? &rarr; Pool? &rarr; La Jolla?</em> without hand-coding every combo!</p>
+                </details>
+              </div>
+              <div class="oq-card blue">
+                <h3>4. What Real Data Is Still Missing?</h3>
+                <p>Even a great model still misses by ~<strong>&plusmn;$65/night</strong>. What real-world factors aren&rsquo;t in our CSV at all?</p>
+                <details class="oq-clue">
+                  <summary>Reveal clue</summary>
+                  <p>Season/holiday dates (Comic-Con / summer!), photo quality &amp; interior design, noise level, and recent renovations!</p>
+                </details>
+              </div>
+            </div>
+          </div>
+          <div class="stack">
+            <div class="card indigo">
+              <span class="pill indigo">2-Minute Lightning Demo Checklist</span>
+              <h3>How Teams Present at the End of Class</h3>
+              <ol>
+                <li><strong>Show Your Audit Receipt:</strong> Official Test <code>R&sup2;</code>, Test RMSE, and green <code>0 Leakage</code> badge.</li>
+                <li><strong>Your #1 Smart Feature:</strong> Explain in 2 plain-English sentences <em>why</em> guests pay more/less for it and how much it cut Validation RMSE.</li>
+                <li><strong>Your Favorite Flop:</strong> Share 1 plausible idea that <em>didn&rsquo;t</em> help (and got cut!).</li>
+                <li><strong>Your Best Gemini Moment:</strong> Share 1 prompt trick that worked well &mdash; or 1 bug you caught Gemini making!</li>
+              </ol>
+            </div>
+            <div class="card green compact">
+              <span class="pill green">Class 12 Teaser</span>
+              <p>In the last 2 minutes of class, we&rsquo;ll run a 3-line <strong><code>RandomForestRegressor</code></strong> on the winning team&rsquo;s exact San Diego features to preview next week&rsquo;s jump!</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 16: LAUNCH & LEADERBOARD TIERS -->
+      <section class="slide slide-end" data-title="Showdown Launch & Tiers">
+        <div class="kicker">READY, SET, MODEL &bull; OPEN YOUR COLAB NOTEBOOK</div>
+        <h2 class="end-title">Let the San Diego Airbnb Showdown Begin!</h2>
+        <p class="subtitle">Open the <strong>Class 11 Airbnb Showdown Starter Notebook</strong> in Colab, save your own copy in Drive, run the locked Baseline, and climb the leaderboard tiers across 3 cumulative rounds:</p>
+        <div class="tier-grid">
+          <div class="tier-card">
+            <h3 style="color:#fdba74;">Bronze Tier</h3>
+            <div class="tier-target">R&sup2; &ge; 0.64 or &le;$100</div>
+            <p>Beat the raw baseline (<code>0.583 / $109.8</code>) with clean, audited text or location features.</p>
+          </div>
+          <div class="tier-card">
+            <h3 class="accent-sky">Silver Tier</h3>
+            <div class="tier-target">R&sup2; &ge; 0.72 or &le;$86</div>
+            <p>Mine high-value <code>amenities</code> flags cleanly and verify zero errors with spot-checks.</p>
+          </div>
+          <div class="tier-card">
+            <h3 class="accent-gold">Gold Tier</h3>
+            <div class="tier-target">R&sup2; &ge; 0.80 or &le;$73</div>
+            <p>Combine amenities, San Diego coastal distance, and One-Hot <code>room_type</code> / <code>neighborhood</code>.</p>
+          </div>
+          <div class="tier-card" style="border-color:#5eead4;background:rgba(15,23,42,0.42);">
+            <h3 class="accent-mint">Legend Tier</h3>
+            <div class="tier-target">R&sup2; &ge; 0.83 or &le;$67.5</div>
+            <p>Craft smart interactions (<code>accom &times; entire</code>, <code>bedrooms &times; coast</code>) within the 8-feature cap!</p>
+          </div>
+        </div>
+        <div class="btn-row">
+          <button class="btn btn-hero" type="button" data-goto="0">Restart Deck</button>
+          <button class="btn btn-ghost" type="button" data-goto="7">Review Gemini Prompting Lab</button>
+          <button class="btn btn-ghost" type="button" data-goto="12">Play 8-Feature Simulator</button>
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <footer class="nav-bar">
+    <div class="nav-title">
+      <span>Class 11: San Diego Airbnb Showdown</span>
+      <span style="color:#475569;" aria-hidden="true">|</span>
+      <span class="nav-slide-name" id="navSlideName">Airbnb Price Showdown</span>
+    </div>
+    <nav class="dots" id="navDots" aria-label="Slide pagination"></nav>
+    <div class="nav-controls">
+      <button class="nav-btn" id="prevBtn" type="button">&larr; Prev</button>
+      <span class="slide-counter" id="slideCounter" aria-live="polite">1 / 16</span>
+      <button class="nav-btn" id="nextBtn" type="button">Next &rarr;</button>
+      <button class="nav-btn" id="fsBtn" type="button" aria-label="Toggle fullscreen">&#x26F6;</button>
+    </div>
+  </footer>
+</div>
+
+<script>
+// === VERIFIED SAN DIEGO AIRBNB DATA (from datasets/airbnb_san_diego.csv) ===
+// Tuple: [lon, lat, price, accom, room_code(0=Shared,1=Private,2=Entire), pool, beachfront, hottub, min_nights, nb_idx]
+const SD_PTS = [[-117.2537,32.8394,336.1,2,2,0,0,0,1,0],[-117.2416,32.8093,469.3,8,2,0,0,0,1,2],[-117.08,32.6538,284.0,4,2,1,0,0,1,8],[-117.0099,32.8102,284.5,7,2,0,0,0,2,9],[-117.0039,32.8137,213.4,2,2,0,0,0,3,9],[-117.0672,32.6178,271.4,9,2,0,0,0,1,8],[-117.153,32.7321,252.3,6,2,0,0,1,2,7],[-117.2793,32.8251,251.2,2,2,0,0,0,7,0],[-117.1838,32.6928,244.8,1,1,0,0,0,3,1],[-117.1665,32.7589,350.4,7,2,0,0,0,4,7],[-117.2458,32.76,328.1,2,1,0,0,0,4,3],[-117.1603,32.7057,407.1,9,2,0,0,0,2,5],[-117.1378,32.7562,205.5,1,0,0,0,0,3,6],[-117.1465,32.7021,89.3,1,1,0,0,0,2,5],[-117.1911,32.6904,322.1,4,2,0,0,0,5,1],[-117.1584,32.7024,172.6,2,1,0,0,0,1,5],[-117.1652,32.6965,380.2,6,2,0,0,0,1,1],[-117.0533,32.6766,273.1,8,2,1,0,0,1,8],[-117.1839,32.706,485.7,4,2,1,0,1,3,1],[-117.2615,32.8293,159.8,3,1,0,0,0,2,0],[-117.2515,32.7999,197.4,2,0,0,1,0,3,2],[-117.2793,32.834,474.9,4,2,1,0,0,2,0],[-117.2564,32.7628,645.4,6,2,0,0,1,7,3],[-117.2364,32.7438,405.8,2,2,1,0,0,30,4],[-117.2609,32.8558,174.7,1,0,0,0,0,2,0],[-117.2552,32.7927,231.4,2,2,0,0,0,4,3],[-117.1901,32.6916,286.1,1,1,0,0,0,1,1],[-117.1158,32.7499,160.7,3,1,0,0,0,1,6],[-117.2512,32.7364,666.0,4,2,0,1,1,7,4],[-117.2511,32.7504,346.7,2,0,1,0,0,1,4],[-117.1683,32.7077,399.8,5,2,0,0,1,5,5],[-117.1716,32.7306,304.7,4,2,0,0,0,7,7],[-117.2356,32.7868,579.7,9,2,1,0,1,2,2],[-117.168,32.7166,252.4,3,1,0,0,1,1,5],[-117.2344,32.7437,428.0,3,2,0,0,0,7,4],[-117.1806,32.6835,463.0,2,2,0,0,0,1,1],[-117.238,32.7984,318.0,3,2,0,0,0,2,2],[-117.2489,32.7551,359.6,4,2,0,0,0,1,4],[-117.251,32.7944,784.4,3,2,1,1,0,1,3],[-117.1743,32.6726,576.1,4,2,0,1,0,2,1],[-117.1855,32.6909,752.2,10,2,0,0,1,1,1],[-117.2469,32.7923,647.5,10,2,0,1,0,4,2],[-117.1669,32.7019,213.0,3,2,0,0,0,2,5],[-117.2412,32.7408,208.4,5,2,0,0,0,2,4],[-117.2394,32.7384,150.4,2,1,0,0,0,2,4],[-117.157,32.6966,148.9,2,1,0,0,0,3,5],[-117.1582,32.7109,435.6,9,2,1,0,0,3,5],[-117.1738,32.6815,320.4,4,2,1,0,0,4,1],[-117.0975,32.6607,127.0,2,2,0,0,1,3,8],[-117.2563,32.8573,203.0,2,1,0,0,1,4,0],[-117.2515,32.8052,192.5,2,1,0,0,0,3,2],[-117.258,32.8306,304.7,4,2,0,0,0,2,0],[-117.0851,32.6041,93.5,2,1,0,0,0,2,8],[-117.2396,32.7426,595.3,10,2,1,0,1,2,4],[-117.2388,32.7776,244.4,3,1,0,0,0,1,3],[-117.2442,32.7699,535.4,4,2,0,1,1,1,3],[-117.0427,32.7621,80.5,2,1,0,0,0,2,9],[-117.1851,32.6781,429.0,3,1,0,1,0,14,1],[-117.1591,32.7421,273.6,6,2,0,0,0,2,7],[-117.1604,32.7057,226.1,2,2,0,0,0,1,5],[-117.1637,32.7142,327.9,7,2,1,0,0,4,5],[-117.2437,32.7656,311.9,5,2,0,0,0,1,4],[-117.255,32.7552,527.4,2,2,0,1,0,1,4],[-117.2515,32.8022,511.2,8,2,0,1,0,2,2],[-117.1827,32.7111,93.6,1,1,0,0,0,7,5],[-117.0771,32.6314,110.6,3,1,0,0,0,3,8],[-117.2793,32.8322,185.5,1,1,0,0,1,2,0],[-117.169,32.6935,221.0,1,1,0,0,0,3,5],[-117.1078,32.7315,344.9,4,2,0,0,1,3,6],[-117.1186,32.6107,132.2,5,2,0,0,0,2,8],[-117.2411,32.7741,461.4,6,2,0,0,0,5,4],[-117.248,32.8258,257.7,2,1,0,0,1,1,0],[-117.2793,32.8456,544.3,4,2,0,1,0,1,0],[-117.1289,32.748,296.0,2,1,1,0,0,2,6],[-117.1498,32.7393,298.3,2,2,1,0,0,2,6],[-117.2703,32.8626,473.4,2,1,0,1,0,3,0],[-117.259,32.7731,591.5,7,2,1,0,0,2,3],[-117.241,32.7672,110.4,2,1,0,0,0,2,3],[-117.1832,32.6837,610.2,7,2,0,0,1,2,1],[-117.2321,32.7909,521.3,10,2,0,0,0,1,2],[-117.1586,32.7382,167.3,7,2,0,0,0,3,5],[-117.2515,32.8163,292.2,3,1,0,0,0,1,2],[-117.1057,32.7437,231.0,6,2,0,0,0,3,6],[-117.1767,32.7083,206.7,2,1,0,0,0,2,5],[-117.25,32.7466,607.2,12,2,0,0,1,2,4],[-117.0431,32.7617,231.2,10,2,0,0,1,3,9],[-117.1903,32.6945,373.8,3,2,1,0,0,2,1],[-117.1716,32.6824,377.1,2,2,0,1,0,2,1],[-117.1608,32.7428,244.7,2,1,0,0,0,2,7],[-117.2487,32.8446,122.5,2,0,0,0,0,2,0],[-117.255,32.7519,403.6,2,1,0,1,0,3,4],[-117.1071,32.6551,288.2,4,2,0,0,1,3,8],[-117.2419,32.7669,482.3,6,2,0,0,0,1,2],[-117.2563,32.7728,390.1,2,1,0,1,0,1,3],[-117.1291,32.7587,79.4,2,1,0,0,0,30,6],[-117.1539,32.7207,170.5,2,1,0,0,0,2,5],[-117.0266,32.8181,393.8,10,2,0,0,1,1,9],[-117.1279,32.7396,250.8,5,2,0,0,0,1,6],[-117.2515,32.834,579.4,9,2,0,0,1,2,2],[-117.2515,32.7638,639.2,7,2,0,1,0,2,2],[-117.2418,32.7911,452.6,5,2,1,0,0,2,2],[-117.1648,32.7243,197.4,2,1,0,0,0,2,5],[-117.2605,32.8297,440.4,4,2,1,0,1,3,0],[-117.0883,32.6313,360.1,4,2,1,0,1,2,8],[-117.1709,32.7461,195.6,3,1,0,0,0,1,7],[-117.1596,32.7474,39.0,2,1,0,0,0,2,7],[-117.0357,32.7734,119.3,2,2,1,0,0,1,9],[-117.2704,32.8424,541.0,4,2,0,1,0,1,0],[-117.0377,32.7674,170.5,1,1,1,0,0,3,9],[-117.0618,32.6378,190.3,3,2,0,0,0,4,8],[-117.1646,32.7198,404.5,10,2,0,0,0,5,5],[-117.0971,32.6502,266.7,4,2,1,0,0,3,8],[-117.2351,32.8138,216.3,3,0,0,0,0,2,2],[-117.2459,32.7351,134.7,1,1,0,0,0,3,4],[-117.162,32.7061,340.0,3,2,1,0,0,2,5],[-117.243,32.7883,291.1,3,2,0,0,0,3,2],[-117.2575,32.7606,523.2,8,2,0,0,0,2,3],[-117.2515,32.8055,211.0,2,1,0,1,0,1,2],[-116.9991,32.7577,370.1,8,2,0,0,0,3,9],[-117.2533,32.783,261.6,5,2,0,0,0,1,3],[-117.1212,32.7537,269.8,4,2,0,0,0,2,6],[-117.2506,32.7522,518.8,2,2,0,0,1,2,3],[-117.0752,32.6946,184.8,6,2,0,0,0,5,8],[-117.259,32.7676,251.8,2,0,0,1,0,1,3],[-117.1672,32.7622,59.0,3,1,1,0,0,3,7],[-117.2305,32.8277,183.2,3,1,0,0,0,14,2],[-117.2488,32.7626,246.2,3,1,0,0,0,4,4],[-117.1598,32.6956,115.1,1,1,0,0,0,2,5],[-117.2659,32.8912,541.3,4,2,0,0,0,2,0],[-117.2282,32.7332,291.1,5,2,0,0,0,2,4],[-117.1725,32.7029,319.2,6,2,0,0,0,1,5],[-117.1577,32.709,127.1,1,0,0,0,0,1,5],[-117.1677,32.7549,148.5,2,1,0,0,0,1,7],[-117.2472,32.7736,871.0,12,2,0,1,0,1,3],[-117.0029,32.78,231.4,4,2,0,0,0,1,9],[-117.2606,32.7936,586.2,4,2,0,1,0,5,0],[-117.1552,32.7164,199.4,2,1,1,0,1,3,5],[-117.041,32.7567,145.4,6,2,0,0,0,5,9],[-117.0936,32.641,234.0,6,2,0,0,0,4,8],[-117.1763,32.7514,109.8,1,0,0,0,0,3,7],[-117.1549,32.7165,448.6,8,2,1,0,1,1,5],[-117.1606,32.7487,232.3,6,2,0,0,0,4,7],[-117.1772,32.7286,441.0,7,2,1,0,0,7,7],[-117.2515,32.7383,190.4,4,1,0,0,0,14,4],[-117.0885,32.6705,169.0,2,1,1,0,0,2,8],[-117.2524,32.7777,289.1,1,1,0,1,0,1,3],[-117.2793,32.8664,498.1,8,2,0,0,0,2,0],[-117.1723,32.7382,208.1,4,2,0,0,0,3,7],[-117.0099,32.7669,213.8,6,2,1,0,0,5,9],[-117.255,32.7622,462.4,8,2,0,0,0,7,4],[-116.9508,32.7376,58.3,2,1,0,0,0,3,9],[-117.1492,32.742,205.7,7,2,0,0,0,2,7],[-117.2405,32.8066,212.4,1,1,0,0,0,3,2],[-117.1629,32.7265,424.1,6,2,1,0,0,2,7],[-117.0538,32.7424,43.4,1,1,1,0,0,30,9],[-117.1503,32.745,47.1,2,0,0,0,0,3,7],[-117.1521,32.7136,345.4,6,2,0,0,0,14,5],[-117.1524,32.7142,63.8,2,0,0,0,1,2,5],[-117.1696,32.7079,170.4,2,1,1,0,0,2,5],[-117.0368,32.7524,177.4,6,2,0,0,0,2,9],[-117.1658,32.754,363.3,6,2,0,0,1,3,7],[-117.2435,32.7735,442.6,4,2,1,0,1,3,2],[-117.2461,32.7561,258.4,5,2,0,0,0,2,4],[-117.1473,32.7229,144.8,2,1,0,0,0,3,6],[-117.2676,32.8238,203.5,1,1,0,0,0,30,0],[-117.1419,32.7531,107.6,2,1,0,0,0,3,6],[-117.0868,32.6122,310.4,8,2,0,0,0,30,8],[-117.1621,32.7183,372.9,8,2,0,0,0,4,5],[-117.2425,32.814,324.7,4,2,0,0,0,3,2],[-117.2448,32.7587,347.4,5,2,0,0,0,2,4],[-117.2793,32.8314,338.8,4,2,0,0,0,2,0],[-117.2534,32.7554,419.2,6,2,1,0,1,5,3],[-117.1666,32.7422,75.6,1,0,0,0,0,3,7],[-117.2459,32.7589,89.1,1,0,0,0,0,1,4],[-117.1386,32.7378,330.6,6,2,0,0,1,4,6],[-117.2469,32.797,159.2,1,0,0,0,0,3,2],[-117.15,32.7179,231.7,4,2,0,0,0,2,5],[-117.1709,32.7548,151.8,1,1,0,0,0,3,7],[-117.1638,32.7382,442.0,6,2,0,0,1,3,7],[-117.121,32.7499,298.7,2,2,1,0,0,7,6],[-117.2459,32.7648,148.6,1,1,0,0,0,1,3],[-117.1608,32.6983,365.2,6,2,0,0,0,4,5],[-117.259,32.7694,697.6,3,2,1,1,1,2,3],[-117.2394,32.7901,287.1,2,2,0,0,0,1,2],[-117.1646,32.6947,445.3,7,2,0,0,0,2,5],[-117.2434,32.7393,159.4,1,1,0,0,0,1,3],[-117.1654,32.7497,290.6,3,2,0,0,1,4,7],[-117.2526,32.7631,144.2,2,1,0,0,0,2,3],[-117.259,32.7786,696.7,5,2,1,1,0,2,3],[-117.1586,32.689,484.2,5,2,1,0,0,1,5],[-117.104,32.613,174.7,2,2,0,0,0,2,8],[-117.2451,32.8556,489.1,6,2,1,0,0,3,0],[-117.1442,32.707,235.5,4,2,0,0,0,2,5],[-117.2292,32.7874,269.7,8,2,0,0,0,3,2],[-117.1301,32.7289,84.7,3,1,0,0,0,2,6],[-117.2625,32.8033,419.0,4,2,0,0,0,3,0],[-117.1551,32.7307,288.9,2,2,0,0,1,5,7],[-117.1578,32.7296,234.7,2,2,0,0,0,2,5],[-117.1646,32.7428,71.2,2,1,0,0,0,2,5],[-117.1264,32.7573,389.6,2,2,1,0,1,3,6],[-117.0534,32.6348,162.2,2,2,0,0,0,2,8],[-117.1586,32.7303,215.0,3,2,0,0,0,3,5],[-117.1511,32.7175,205.9,4,2,0,0,0,3,5],[-117.1627,32.6979,256.6,2,2,0,0,0,2,5],[-117.2492,32.7258,375.1,5,2,0,0,0,2,4],[-117.1489,32.742,291.7,8,2,0,0,0,2,6],[-117.1736,32.71,388.8,10,2,0,0,1,2,5],[-117.2454,32.783,439.1,5,2,0,0,0,3,3],[-117.0837,32.6193,120.6,1,1,1,0,0,1,8],[-117.2242,32.7882,491.3,12,2,0,0,1,3,2],[-117.1748,32.6953,296.1,4,2,1,0,0,2,5],[-117.2469,32.784,121.3,4,1,0,0,0,2,2],[-117.2418,32.7633,584.0,7,2,0,1,0,3,2],[-117.1613,32.7243,189.8,2,1,0,0,0,1,5],[-117.1609,32.7248,517.5,10,2,0,0,1,3,5],[-117.2418,32.7601,360.7,4,2,0,0,0,3,4],[-117.2755,32.843,421.9,9,2,0,0,0,2,0],[-117.2609,32.8296,174.8,3,1,0,0,0,3,0],[-117.2497,32.8201,424.7,6,2,1,0,0,3,0],[-117.2771,32.8282,136.7,4,1,0,0,0,1,0],[-117.1911,32.6761,313.8,2,0,1,0,0,5,1],[-117.2506,32.7433,457.2,6,2,1,0,0,2,4],[-117.0791,32.6414,403.1,7,2,1,0,0,1,8],[-117.2438,32.782,216.2,3,1,0,0,0,3,3],[-117.2726,32.8269,545.7,6,2,1,0,1,4,0],[-117.1528,32.7131,424.4,9,2,0,0,0,1,5],[-117.2506,32.7518,686.1,2,2,1,1,1,1,4],[-117.1693,32.758,259.8,2,2,0,0,0,1,7],[-117.2364,32.7828,572.1,9,2,1,0,1,3,3],[-117.2387,32.7824,480.9,7,2,0,0,0,3,3],[-117.0652,32.6065,358.5,4,2,1,0,0,7,8],[-117.144,32.7171,336.5,5,2,0,0,1,1,5],[-117.0881,32.661,85.2,1,1,0,0,0,3,8],[-117.2391,32.8164,248.8,6,2,0,0,0,5,2],[-117.1338,32.7575,392.1,12,2,1,0,0,1,6],[-117.107,32.7298,137.5,3,2,0,0,0,4,6],[-117.2351,32.8105,438.4,8,2,0,0,0,3,2],[-117.0149,32.7357,132.3,4,1,0,0,0,3,9],[-117.1166,32.7379,262.7,6,2,0,0,0,2,6],[-117.0528,32.6421,39.0,2,1,0,0,0,1,8],[-117.1672,32.695,352.4,2,2,0,0,0,2,5],[-117.2313,32.7448,281.4,5,2,0,0,1,1,4],[-117.1653,32.7151,222.8,3,2,1,0,1,4,5],[-117.2437,32.8185,480.3,4,2,1,0,0,1,2],[-117.2494,32.7822,515.6,6,2,0,1,0,4,3],[-117.2381,32.8213,307.5,3,2,0,0,0,2,2],[-117.0043,32.7403,291.6,2,2,0,0,1,5,9],[-117.259,32.7788,408.4,2,1,0,1,0,1,3],[-117.1609,32.7529,455.5,7,2,1,0,0,1,7],[-117.2457,32.7424,687.3,8,2,0,1,0,5,4],[-117.0446,32.7472,259.9,3,2,0,0,1,1,9],[-117.2793,32.8399,313.1,3,1,1,0,0,5,0],[-117.1317,32.7233,315.5,5,2,0,0,0,2,6],[-117.1744,32.7427,540.9,10,2,1,0,0,2,7],[-117.082,32.6542,85.1,1,1,0,0,0,3,8],[-117.1719,32.7173,208.9,5,2,0,0,0,3,5],[-117.1141,32.7026,184.9,3,2,0,0,1,1,6],[-116.9984,32.7568,124.9,2,2,0,0,0,1,9],[-117.2506,32.7953,512.8,7,2,0,0,0,2,3],[-117.2445,32.7772,348.1,4,1,0,1,0,2,2],[-117.1801,32.682,639.0,8,2,0,1,0,30,1],[-117.1191,32.751,356.3,6,2,1,0,0,14,6],[-117.1645,32.7449,249.1,4,2,0,0,0,2,7],[-117.2445,32.7718,638.0,4,2,1,1,0,1,3],[-117.0654,32.8243,245.1,2,1,1,0,0,1,9],[-117.2413,32.7629,538.8,9,2,0,0,1,3,4],[-117.0242,32.7284,227.5,10,2,0,0,0,1,9],[-117.1334,32.7697,285.0,6,2,1,0,0,1,6],[-117.1332,32.7465,171.8,4,1,1,0,1,14,6],[-117.0778,32.6611,39.0,1,1,0,0,0,3,8],[-117.2459,32.7916,414.3,5,2,0,0,0,3,3],[-117.2793,32.8151,399.6,6,2,0,0,0,30,0],[-117.2362,32.756,397.9,4,2,0,0,1,3,4],[-116.9969,32.8221,60.9,2,1,0,0,0,2,9],[-117.1733,32.6902,428.1,5,2,0,0,0,2,1],[-117.2637,32.8377,520.0,4,2,1,0,0,3,0],[-117.2711,32.8361,499.8,3,2,0,0,0,7,0],[-117.2439,32.7765,268.1,3,2,0,0,0,2,2],[-117.2779,32.8433,586.2,5,2,0,1,0,3,0],[-117.2793,32.8145,291.0,4,1,0,0,0,2,0],[-117.2582,32.8734,200.5,1,1,0,0,0,3,0],[-117.2574,32.8259,376.1,3,2,0,0,1,1,0],[-117.167,32.7278,543.7,4,2,1,0,1,3,5],[-117.1911,32.6939,306.2,2,2,0,0,0,3,1],[-117.0966,32.6405,361.6,5,2,0,0,0,3,8],[-117.0994,32.6223,252.0,6,2,1,0,0,1,8],[-117.2515,32.7696,331.6,4,2,0,0,0,3,2],[-117.2515,32.8189,223.1,4,2,0,0,1,5,2],[-117.2307,32.8108,451.4,8,2,1,0,0,2,2],[-117.2793,32.8249,243.0,4,2,0,0,0,1,0],[-117.1425,32.7283,426.3,4,2,1,0,1,1,7],[-117.249,32.7814,461.9,4,2,0,1,0,5,3],[-117.259,32.7671,647.8,8,2,0,0,1,3,3],[-117.1516,32.703,192.0,4,2,0,0,1,1,5],[-117.1679,32.7182,179.1,2,1,0,0,0,2,5],[-117.2478,32.754,417.5,2,2,0,1,1,2,3],[-117.1706,32.7288,114.7,2,1,0,0,0,3,5],[-117.2405,32.8036,257.3,3,1,0,0,0,1,2],[-117.2383,32.7959,494.0,4,2,1,0,0,3,2],[-116.9961,32.7989,274.8,6,2,1,0,0,3,9],[-117.1545,32.7198,206.0,2,1,0,0,0,2,5],[-117.2722,32.8094,389.1,4,2,0,0,0,2,0],[-117.259,32.7442,424.1,3,2,0,1,0,1,3],[-117.1671,32.7263,198.4,3,2,0,0,0,3,5],[-117.043,32.7747,39.0,1,0,0,0,0,3,9],[-117.1814,32.667,495.6,6,2,1,0,0,14,1],[-117.2653,32.8024,545.9,3,2,0,1,1,2,0],[-117.167,32.7,236.4,2,2,0,0,0,3,5],[-117.255,32.7427,393.2,3,2,0,1,0,2,4],[-117.1872,32.6968,368.0,1,1,0,0,0,3,1],[-117.1335,32.7745,150.9,6,2,0,0,0,1,6],[-117.2369,32.7437,469.2,8,2,0,0,0,2,4],[-117.1476,32.7334,301.1,3,2,0,0,1,1,6],[-117.2205,32.8023,296.4,5,2,0,0,0,2,2],[-117.1368,32.7193,284.8,6,2,0,0,0,2,6],[-117.2401,32.8256,382.4,2,2,1,0,1,1,2],[-117.087,32.641,218.9,6,2,0,0,0,2,8],[-117.1489,32.7237,268.2,5,2,0,0,0,2,5],[-117.2515,32.8102,135.9,3,1,0,0,0,1,2],[-117.2409,32.7757,466.2,5,2,1,0,0,1,3],[-117.259,32.776,240.7,1,1,0,0,0,3,3],[-117.1817,32.6997,338.7,3,2,0,0,1,2,5],[-117.2329,32.7908,230.6,2,1,1,0,0,3,2],[-117.1911,32.6724,184.9,2,1,0,0,0,7,1],[-117.0194,32.7589,136.7,4,2,0,0,0,3,9],[-117.0412,32.8212,246.1,2,2,0,0,0,2,9],[-117.2645,32.8465,360.5,3,1,0,1,0,2,0],[-117.2459,32.7832,566.1,10,2,1,0,0,3,3],[-117.2329,32.8077,303.5,4,2,0,0,0,1,2],[-117.1641,32.7204,98.9,3,1,0,0,0,3,5],[-117.2511,32.784,380.5,4,2,0,0,0,3,3],[-117.0445,32.7296,101.8,2,1,0,0,0,14,9],[-117.1587,32.7525,252.1,2,2,0,0,1,30,7],[-117.2515,32.7901,706.5,6,2,1,1,0,1,2],[-117.2514,32.7593,250.5,4,2,0,0,0,4,4],[-117.1153,32.7296,97.7,2,1,0,0,0,3,6],[-117.1574,32.7438,271.8,4,2,0,0,0,1,7],[-117.2496,32.7514,686.1,6,2,1,1,0,1,4],[-117.155,32.7161,165.4,3,2,0,0,0,2,5],[-117.2266,32.7924,382.3,2,2,1,0,0,2,2],[-117.1771,32.7038,306.4,6,2,0,0,0,4,5],[-117.1349,32.7266,154.9,2,2,0,0,0,2,6],[-117.2572,32.7779,104.2,2,1,0,0,0,2,3],[-117.1722,32.7354,137.6,2,1,0,0,0,2,5],[-117.1526,32.7502,185.8,1,1,1,0,0,2,7],[-117.1515,32.714,318.4,5,2,1,0,0,1,5],[-117.1589,32.7054,402.4,10,2,0,0,0,2,5],[-117.2515,32.7934,336.2,2,2,0,0,0,2,2],[-117.1706,32.7103,227.9,2,1,0,0,0,1,5],[-117.2469,32.7456,604.2,6,2,0,1,1,4,4],[-117.2431,32.779,518.6,7,2,0,1,0,4,2],[-117.252,32.7885,473.5,3,0,1,1,0,7,3],[-117.2456,32.7847,568.2,7,2,0,0,1,1,3],[-117.1663,32.7483,56.5,2,1,0,0,0,2,7],[-117.1431,32.7175,276.8,6,2,0,0,1,3,5],[-117.2464,32.7595,561.5,7,2,0,0,0,14,3],[-117.1381,32.7607,116.2,6,2,0,0,0,2,6],[-117.1688,32.7195,81.0,1,0,0,0,0,2,5],[-117.0122,32.8119,398.4,6,2,1,0,1,5,9],[-117.227,32.7866,372.4,4,2,1,0,0,1,2]];
+const AMEN_STATS = {"Beachfront":{"yes":529.9,"no":296.8},"Pool":{"yes":409.4,"no":296.9},"Hot tub":{"yes":401.9,"no":305.6},"Ocean view":{"yes":447.7,"no":299.0}};
+const RT_STATS = {"Entire home/apt":{"mean":389.1,"n":2152},"Private room":{"mean":191.4,"n":855},"Shared room":{"mean":160.4,"n":143}};
+const SIM_TABLE = {"0":[0.583,109.8],"1":[0.706,92.2],"2":[0.628,103.7],"3":[0.751,84.9],"4":[0.601,107.5],"5":[0.721,89.8],"6":[0.642,101.7],"7":[0.763,82.9],"8":[0.621,104.8],"9":[0.73,88.4],"10":[0.661,99.0],"11":[0.771,81.3],"12":[0.639,102.1],"13":[0.747,85.6],"14":[0.677,96.6],"15":[0.785,78.9],"16":[0.639,102.2],"17":[0.753,84.5],"18":[0.67,97.6],"19":[0.786,78.7],"20":[0.647,101.0],"21":[0.761,83.1],"22":[0.678,96.5],"23":[0.792,77.5],"24":[0.676,96.8],"25":[0.778,80.1],"26":[0.705,92.4],"27":[0.808,74.5],"28":[0.686,95.3],"29":[0.787,78.5],"30":[0.713,91.1],"31":[0.815,73.1],"32":[0.645,101.4],"33":[0.734,87.7],"34":[0.688,95.0],"35":[0.778,80.2],"36":[0.662,98.8],"37":[0.75,85.1],"38":[0.702,92.8],"39":[0.79,77.9],"40":[0.664,98.5],"41":[0.751,84.9],"42":[0.705,92.4],"43":[0.792,77.6],"44":[0.683,95.8],"45":[0.767,82.0],"46":[0.72,90.0],"47":[0.805,75.1],"48":[0.697,93.6],"49":[0.782,79.5],"50":[0.729,88.6],"51":[0.814,73.4],"52":[0.706,92.2],"53":[0.789,78.1],"54":[0.736,87.3],"55":[0.82,72.1],"56":[0.718,90.4],"57":[0.799,76.2],"58":[0.747,85.6],"59":[0.829,70.4],"60":[0.727,88.8],"61":[0.808,74.6],"62":[0.755,84.2],"63":[0.836,68.9],"64":[0.674,97.1],"65":[0.736,87.3],"66":[0.722,89.7],"67":[0.783,79.3],"68":[0.694,94.1],"69":[0.754,84.4],"70":[0.738,87.0],"71":[0.797,76.6],"72":[0.687,95.2],"73":[0.749,85.2],"74":[0.732,88.0],"75":[0.793,77.3],"76":[0.707,92.0],"77":[0.767,82.0],"78":[0.749,85.1],"79":[0.808,74.5],"80":[0.724,89.4],"81":[0.782,79.4],"82":[0.759,83.5],"83":[0.817,72.8],"84":[0.735,87.6],"85":[0.791,77.7],"86":[0.769,81.8],"87":[0.825,71.2],"88":[0.738,87.1],"89":[0.796,76.8],"90":[0.77,81.5],"91":[0.828,70.5],"92":[0.749,85.2],"93":[0.806,74.9],"94":[0.78,79.7],"95":[0.836,68.8],"96":[0.684,95.5],"97":[0.745,85.9],"98":[0.729,88.5],"99":[0.789,78.0],"100":[0.704,92.5],"101":[0.762,83.0],"102":[0.746,85.7],"103":[0.803,75.5],"104":[0.698,93.5],"105":[0.759,83.5],"106":[0.74,86.6],"107":[0.801,75.9],"108":[0.718,90.2],"109":[0.777,80.4],"110":[0.758,83.7],"111":[0.815,73.1],"112":[0.733,87.8],"113":[0.791,77.7],"114":[0.767,82.1],"115":[0.824,71.3],"116":[0.744,86.0],"117":[0.8,76.0],"118":[0.776,80.5],"119":[0.832,69.8],"120":[0.748,85.4],"121":[0.806,74.9],"122":[0.779,80.0],"123":[0.837,68.8],"124":[0.759,83.5],"125":[0.815,73.1],"126":[0.789,78.2],"127":[0.845,67.0],"128":[0.583,109.8],"129":[0.706,92.2],"130":[0.627,103.9],"131":[0.75,85.0],"132":[0.6,107.5],"133":[0.721,89.8],"134":[0.641,101.9],"135":[0.762,82.9],"136":[0.621,104.7],"137":[0.731,88.3],"138":[0.661,99.0],"139":[0.771,81.3],"140":[0.64,102.1],"141":[0.747,85.5],"142":[0.677,96.7],"143":[0.785,78.9],"144":[0.641,101.9],"145":[0.756,84.0],"146":[0.673,97.2],"147":[0.789,78.2],"148":[0.65,100.6],"149":[0.763,82.7],"150":[0.68,96.1],"151":[0.795,77.0],"152":[0.678,96.4],"153":[0.78,79.8],"154":[0.707,92.0],"155":[0.81,74.1],"156":[0.688,95.0],"157":[0.789,78.2],"158":[0.716,90.7],"159":[0.817,72.7],"160":[0.644,101.4],"161":[0.734,87.7],"162":[0.687,95.1],"163":[0.777,80.3],"164":[0.662,98.9],"165":[0.75,85.1],"166":[0.702,92.9],"167":[0.79,78.0],"168":[0.664,98.5],"169":[0.751,84.8],"170":[0.705,92.4],"171":[0.792,77.7],"172":[0.683,95.7],"173":[0.768,81.9],"174":[0.72,90.0],"175":[0.805,75.1],"176":[0.7,93.1],"177":[0.784,79.0],"178":[0.732,88.1],"179":[0.816,72.9],"180":[0.708,91.8],"181":[0.792,77.6],"182":[0.739,86.9],"183":[0.823,71.6],"184":[0.72,90.0],"185":[0.801,75.8],"186":[0.749,85.2],"187":[0.831,69.9],"188":[0.729,88.5],"189":[0.809,74.2],"190":[0.757,83.8],"191":[0.838,68.5],"192":[0.675,97.0],"193":[0.737,87.2],"194":[0.722,89.7],"195":[0.783,79.3],"196":[0.695,94.0],"197":[0.754,84.3],"198":[0.739,87.0],"199":[0.797,76.6],"200":[0.688,95.0],"201":[0.75,85.0],"202":[0.733,88.0],"203":[0.793,77.3],"204":[0.708,91.8],"205":[0.768,81.9],"206":[0.75,85.1],"207":[0.808,74.5],"208":[0.725,89.1],"209":[0.784,79.1],"210":[0.761,83.2],"211":[0.819,72.4],"212":[0.736,87.4],"213":[0.793,77.4],"214":[0.77,81.5],"215":[0.826,70.9],"216":[0.739,86.9],"217":[0.797,76.6],"218":[0.772,81.3],"219":[0.83,70.2],"220":[0.75,85.0],"221":[0.807,74.7],"222":[0.782,79.5],"223":[0.838,68.5],"224":[0.685,95.5],"225":[0.745,85.8],"226":[0.729,88.5],"227":[0.789,78.1],"228":[0.704,92.5],"229":[0.762,82.9],"230":[0.746,85.8],"231":[0.803,75.5],"232":[0.698,93.4],"233":[0.759,83.4],"234":[0.74,86.7],"235":[0.801,75.9],"236":[0.719,90.2],"237":[0.777,80.3],"238":[0.758,83.7],"239":[0.815,73.1],"240":[0.736,87.4],"241":[0.794,77.3],"242":[0.769,81.7],"243":[0.827,70.8],"244":[0.746,85.7],"245":[0.802,75.6],"246":[0.778,80.1],"247":[0.834,69.3],"248":[0.75,85.1],"249":[0.808,74.6],"250":[0.781,79.6],"251":[0.839,68.3],"252":[0.761,83.2],"253":[0.817,72.7],"254":[0.79,77.8],"255":[0.847,66.6],"256":[0.637,102.5],"257":[0.75,85.0],"258":[0.671,97.6],"259":[0.785,78.9],"260":[0.646,101.2],"261":[0.758,83.6],"262":[0.678,96.5],"263":[0.791,77.7],"264":[0.675,96.9],"265":[0.775,80.6],"266":[0.705,92.3],"267":[0.807,74.7],"268":[0.685,95.4],"269":[0.784,79.0],"270":[0.714,90.9],"271":[0.814,73.3],"272":[0.642,101.8],"273":[0.756,84.0],"274":[0.674,97.1],"275":[0.789,78.1],"276":[0.651,100.5],"277":[0.764,82.7],"278":[0.681,96.0],"279":[0.795,77.0],"280":[0.68,96.3],"281":[0.781,79.6],"282":[0.708,91.9],"283":[0.811,74.0],"284":[0.689,94.8],"285":[0.789,78.0],"286":[0.716,90.6],"287":[0.818,72.6],"288":[0.695,93.9],"289":[0.777,80.3],"290":[0.728,88.6],"291":[0.811,73.9],"292":[0.704,92.5],"293":[0.785,78.8],"294":[0.736,87.4],"295":[0.818,72.6],"296":[0.716,90.7],"297":[0.795,77.0],"298":[0.746,85.6],"299":[0.827,70.8],"300":[0.726,89.1],"301":[0.804,75.3],"302":[0.755,84.2],"303":[0.834,69.3],"304":[0.7,93.2],"305":[0.784,79.1],"306":[0.731,88.1],"307":[0.816,73.0],"308":[0.708,91.9],"309":[0.791,77.7],"310":[0.739,86.9],"311":[0.822,71.8],"312":[0.72,90.0],"313":[0.801,75.9],"314":[0.749,85.2],"315":[0.831,69.9],"316":[0.729,88.5],"317":[0.809,74.3],"318":[0.757,83.8],"319":[0.838,68.5],"320":[0.719,90.1],"321":[0.777,80.2],"322":[0.757,83.9],"323":[0.814,73.3],"324":[0.731,88.2],"325":[0.787,78.4],"326":[0.767,82.1],"327":[0.822,71.7],"328":[0.734,87.7],"329":[0.792,77.6],"330":[0.768,81.8],"331":[0.826,71.0],"332":[0.746,85.7],"333":[0.802,75.6],"334":[0.779,79.9],"335":[0.835,69.2],"336":[0.725,89.1],"337":[0.784,79.1],"338":[0.761,83.2],"339":[0.819,72.4],"340":[0.736,87.3],"341":[0.793,77.4],"342":[0.77,81.5],"343":[0.826,70.9],"344":[0.739,86.8],"345":[0.798,76.5],"346":[0.772,81.2],"347":[0.83,70.1],"348":[0.751,84.9],"349":[0.807,74.6],"350":[0.782,79.4],"351":[0.838,68.4],"352":[0.729,88.5],"353":[0.786,78.7],"354":[0.764,82.5],"355":[0.821,71.9],"356":[0.74,86.6],"357":[0.795,76.9],"358":[0.774,80.8],"359":[0.829,70.4],"360":[0.744,86.1],"361":[0.801,75.8],"362":[0.777,80.4],"363":[0.834,69.4],"364":[0.756,84.0],"365":[0.811,73.9],"366":[0.787,78.5],"367":[0.842,67.6],"368":[0.735,87.5],"369":[0.793,77.4],"370":[0.768,81.8],"371":[0.826,70.9],"372":[0.746,85.8],"373":[0.802,75.8],"374":[0.778,80.2],"375":[0.833,69.4],"376":[0.749,85.1],"377":[0.808,74.6],"378":[0.78,79.7],"379":[0.838,68.4],"380":[0.761,83.2],"381":[0.817,72.8],"382":[0.79,77.9],"383":[0.846,66.7],"384":[0.637,102.5],"385":[0.75,85.0],"386":[0.669,97.8],"387":[0.784,79.0],"388":[0.646,101.2],"389":[0.758,83.6],"390":[0.677,96.6],"391":[0.791,77.8],"392":[0.676,96.8],"393":[0.776,80.4],"394":[0.705,92.3],"395":[0.807,74.7],"396":[0.686,95.3],"397":[0.785,78.8],"398":[0.714,90.9],"399":[0.815,73.2],"400":[0.642,101.7],"401":[0.757,83.9],"402":[0.674,97.1],"403":[0.789,78.1],"404":[0.651,100.5],"405":[0.764,82.6],"406":[0.681,96.0],"407":[0.795,76.9],"408":[0.68,96.2],"409":[0.781,79.6],"410":[0.708,91.8],"411":[0.811,73.9],"412":[0.689,94.8],"413":[0.79,78.0],"414":[0.717,90.5],"415":[0.818,72.5],"416":[0.695,94.0],"417":[0.777,80.2],"418":[0.728,88.8],"419":[0.811,73.9],"420":[0.704,92.5],"421":[0.786,78.8],"422":[0.735,87.5],"423":[0.818,72.6],"424":[0.716,90.6],"425":[0.796,76.9],"426":[0.746,85.7],"427":[0.827,70.8],"428":[0.726,89.0],"429":[0.805,75.2],"430":[0.755,84.2],"431":[0.834,69.3],"432":[0.7,93.1],"433":[0.784,79.0],"434":[0.732,88.0],"435":[0.816,72.9],"436":[0.709,91.8],"437":[0.792,77.6],"438":[0.739,86.9],"439":[0.823,71.6],"440":[0.721,89.9],"441":[0.801,75.8],"442":[0.75,85.1],"443":[0.831,69.8],"444":[0.73,88.4],"445":[0.81,74.2],"446":[0.758,83.7],"447":[0.838,68.4],"448":[0.721,89.9],"449":[0.778,80.1],"450":[0.757,83.8],"451":[0.814,73.3],"452":[0.732,88.0],"453":[0.788,78.3],"454":[0.767,82.1],"455":[0.823,71.6],"456":[0.735,87.5],"457":[0.793,77.3],"458":[0.769,81.7],"459":[0.826,70.9],"460":[0.747,85.5],"461":[0.803,75.4],"462":[0.78,79.8],"463":[0.835,69.1],"464":[0.726,89.1],"465":[0.784,79.0],"466":[0.761,83.1],"467":[0.819,72.4],"468":[0.737,87.3],"469":[0.793,77.3],"470":[0.771,81.5],"471":[0.827,70.8],"472":[0.739,86.8],"473":[0.798,76.4],"474":[0.772,81.2],"475":[0.83,70.1],"476":[0.751,84.9],"477":[0.808,74.6],"478":[0.782,79.4],"479":[0.838,68.4],"480":[0.73,88.4],"481":[0.787,78.6],"482":[0.764,82.6],"483":[0.821,72.0],"484":[0.741,86.6],"485":[0.796,76.9],"486":[0.774,80.8],"487":[0.829,70.4],"488":[0.745,85.9],"489":[0.802,75.7],"490":[0.777,80.3],"491":[0.834,69.3],"492":[0.757,83.9],"493":[0.812,73.8],"494":[0.787,78.4],"495":[0.842,67.5],"496":[0.736,87.4],"497":[0.794,77.3],"498":[0.769,81.7],"499":[0.827,70.8],"500":[0.746,85.7],"501":[0.802,75.7],"502":[0.778,80.1],"503":[0.834,69.3],"504":[0.75,85.1],"505":[0.808,74.5],"506":[0.781,79.6],"507":[0.839,68.3],"508":[0.761,83.1],"509":[0.817,72.7],"510":[0.791,77.8],"511":[0.847,66.6],"512":[0.668,98.0],"513":[0.742,86.5],"514":[0.718,90.3],"515":[0.79,78.0],"516":[0.688,95.0],"517":[0.759,83.5],"518":[0.734,87.6],"519":[0.804,75.3],"520":[0.688,95.0],"521":[0.757,83.8],"522":[0.734,87.7],"523":[0.802,75.6],"524":[0.709,91.8],"525":[0.776,80.5],"526":[0.752,84.7],"527":[0.818,72.6],"528":[0.724,89.4],"529":[0.791,77.8],"530":[0.76,83.3],"531":[0.826,70.9],"532":[0.735,87.6],"533":[0.8,76.0],"534":[0.769,81.7],"535":[0.834,69.2],"536":[0.744,86.1],"537":[0.807,74.7],"538":[0.777,80.3],"539":[0.84,68.0],"540":[0.755,84.1],"541":[0.817,72.7],"542":[0.787,78.4],"543":[0.849,66.2],"544":[0.68,96.2],"545":[0.751,84.9],"546":[0.726,89.0],"547":[0.797,76.7],"548":[0.699,93.2],"549":[0.768,81.9],"550":[0.743,86.3],"551":[0.811,74.0],"552":[0.697,93.6],"553":[0.766,82.2],"554":[0.741,86.6],"555":[0.809,74.3],"556":[0.717,90.4],"557":[0.784,79.0],"558":[0.758,83.7],"559":[0.824,71.3],"560":[0.734,87.7],"561":[0.8,76.0],"562":[0.768,81.9],"563":[0.834,69.3],"564":[0.744,86.0],"565":[0.809,74.3],"566":[0.777,80.3],"567":[0.841,67.7],"568":[0.752,84.7],"569":[0.816,72.9],"570":[0.783,79.1],"571":[0.847,66.4],"572":[0.763,82.8],"573":[0.826,71.0],"574":[0.793,77.4],"575":[0.856,64.6],"576":[0.685,95.5],"577":[0.745,85.9],"578":[0.734,87.7],"579":[0.793,77.4],"580":[0.705,92.4],"581":[0.763,82.8],"582":[0.751,84.9],"583":[0.808,74.6],"584":[0.698,93.5],"585":[0.759,83.6],"586":[0.745,85.9],"587":[0.804,75.3],"588":[0.719,90.1],"589":[0.777,80.3],"590":[0.762,82.9],"591":[0.819,72.3],"592":[0.737,87.3],"593":[0.793,77.4],"594":[0.773,81.0],"595":[0.829,70.4],"596":[0.748,85.4],"597":[0.803,75.5],"598":[0.783,79.3],"599":[0.837,68.7],"600":[0.751,84.8],"601":[0.808,74.6],"602":[0.785,78.9],"603":[0.841,67.9],"604":[0.763,82.8],"605":[0.818,72.6],"606":[0.795,77.0],"607":[0.849,66.0],"608":[0.693,94.2],"609":[0.752,84.7],"610":[0.74,86.8],"611":[0.798,76.5],"612":[0.713,91.0],"613":[0.77,81.6],"614":[0.757,83.9],"615":[0.812,73.7],"616":[0.707,92.1],"617":[0.766,82.2],"618":[0.751,84.9],"619":[0.809,74.2],"620":[0.728,88.7],"621":[0.785,78.9],"622":[0.769,81.8],"623":[0.825,71.2],"624":[0.745,85.9],"625":[0.801,75.9],"626":[0.779,80.0],"627":[0.835,69.1],"628":[0.756,84.1],"629":[0.81,74.1],"630":[0.789,78.2],"631":[0.843,67.5],"632":[0.76,83.4],"633":[0.816,72.9],"634":[0.791,77.7],"635":[0.848,66.4],"636":[0.771,81.3],"637":[0.826,71.0],"638":[0.802,75.7],"639":[0.856,64.5],"640":[0.669,97.8],"641":[0.743,86.3],"642":[0.718,90.3],"643":[0.79,78.0],"644":[0.689,94.8],"645":[0.76,83.3],"646":[0.735,87.6],"647":[0.804,75.3],"648":[0.69,94.8],"649":[0.759,83.5],"650":[0.735,87.5],"651":[0.803,75.5],"652":[0.71,91.5],"653":[0.777,80.3],"654":[0.753,84.6],"655":[0.818,72.5],"656":[0.725,89.2],"657":[0.792,77.5],"658":[0.761,83.1],"659":[0.828,70.6],"660":[0.735,87.5],"661":[0.801,75.8],"662":[0.77,81.5],"663":[0.836,69.0],"664":[0.745,85.9],"665":[0.808,74.5],"666":[0.778,80.1],"667":[0.841,67.8],"668":[0.756,84.0],"669":[0.818,72.6],"670":[0.788,78.3],"671":[0.85,66.0],"672":[0.68,96.1],"673":[0.752,84.8],"674":[0.726,89.0],"675":[0.797,76.7],"676":[0.7,93.2],"677":[0.769,81.8],"678":[0.743,86.3],"679":[0.811,74.0],"680":[0.698,93.5],"681":[0.767,82.1],"682":[0.741,86.6],"683":[0.809,74.3],"684":[0.718,90.3],"685":[0.785,78.8],"686":[0.758,83.7],"687":[0.824,71.3],"688":[0.736,87.4],"689":[0.802,75.7],"690":[0.77,81.5],"691":[0.836,68.9],"692":[0.746,85.7],"693":[0.811,74.0],"694":[0.779,80.0],"695":[0.843,67.3],"696":[0.753,84.4],"697":[0.817,72.7],"698":[0.785,78.9],"699":[0.849,66.1],"700":[0.764,82.6],"701":[0.827,70.8],"702":[0.794,77.1],"703":[0.857,64.3],"704":[0.686,95.3],"705":[0.746,85.7],"706":[0.734,87.6],"707":[0.793,77.3],"708":[0.706,92.2],"709":[0.764,82.7],"710":[0.751,84.8],"711":[0.808,74.6],"712":[0.7,93.2],"713":[0.76,83.3],"714":[0.745,85.8],"715":[0.804,75.2],"716":[0.72,89.9],"717":[0.778,80.1],"718":[0.763,82.8],"719":[0.819,72.3],"720":[0.738,87.1],"721":[0.794,77.1],"722":[0.774,80.8],"723":[0.83,70.1],"724":[0.749,85.2],"725":[0.804,75.3],"726":[0.784,79.1],"727":[0.838,68.4],"728":[0.752,84.7],"729":[0.808,74.4],"730":[0.786,78.7],"731":[0.842,67.7],"732":[0.763,82.7],"733":[0.818,72.5],"734":[0.796,76.8],"735":[0.85,65.8],"736":[0.694,94.1],"737":[0.753,84.6],"738":[0.74,86.8],"739":[0.798,76.5],"740":[0.714,91.0],"741":[0.77,81.5],"742":[0.757,83.9],"743":[0.812,73.7],"744":[0.708,91.9],"745":[0.767,82.0],"746":[0.751,84.8],"747":[0.81,74.2],"748":[0.729,88.5],"749":[0.786,78.8],"750":[0.769,81.7],"751":[0.825,71.2],"752":[0.746,85.6],"753":[0.803,75.5],"754":[0.781,79.6],"755":[0.837,68.7],"756":[0.757,83.8],"757":[0.812,73.8],"758":[0.79,77.9],"759":[0.844,67.1],"760":[0.761,83.1],"761":[0.818,72.6],"762":[0.793,77.4],"763":[0.849,66.0],"764":[0.772,81.1],"765":[0.827,70.7],"766":[0.803,75.5],"767":[0.857,64.2],"768":[0.72,90.0],"769":[0.786,78.6],"770":[0.758,83.6],"771":[0.824,71.4],"772":[0.731,88.2],"773":[0.796,76.8],"774":[0.768,81.9],"775":[0.832,69.7],"776":[0.741,86.6],"777":[0.803,75.4],"778":[0.776,80.5],"779":[0.838,68.5],"780":[0.753,84.6],"781":[0.814,73.4],"782":[0.786,78.6],"783":[0.847,66.6],"784":[0.726,89.0],"785":[0.793,77.4],"786":[0.762,82.9],"787":[0.829,70.4],"788":[0.737,87.3],"789":[0.802,75.6],"790":[0.772,81.3],"791":[0.836,68.8],"792":[0.746,85.6],"793":[0.809,74.3],"794":[0.78,79.8],"795":[0.842,67.5],"796":[0.758,83.7],"797":[0.819,72.3],"798":[0.79,78.0],"799":[0.851,65.7],"800":[0.731,88.2],"801":[0.795,76.9],"802":[0.767,82.1],"803":[0.831,69.9],"804":[0.742,86.4],"805":[0.805,75.2],"806":[0.776,80.5],"807":[0.839,68.3],"808":[0.749,85.2],"809":[0.812,73.8],"810":[0.782,79.3],"811":[0.845,67.0],"812":[0.761,83.2],"813":[0.822,71.8],"814":[0.792,77.5],"815":[0.853,65.1],"816":[0.737,87.3],"817":[0.802,75.7],"818":[0.771,81.4],"819":[0.836,68.9],"820":[0.747,85.6],"821":[0.811,74.0],"822":[0.779,79.9],"823":[0.843,67.3],"824":[0.754,84.3],"825":[0.818,72.6],"826":[0.786,78.7],"827":[0.849,66.0],"828":[0.765,82.4],"829":[0.827,70.6],"830":[0.795,76.9],"831":[0.858,64.2],"832":[0.732,88.0],"833":[0.788,78.2],"834":[0.771,81.5],"835":[0.826,70.9],"836":[0.744,86.0],"837":[0.799,76.3],"838":[0.781,79.6],"839":[0.835,69.2],"840":[0.747,85.5],"841":[0.804,75.4],"842":[0.783,79.2],"843":[0.838,68.4],"844":[0.76,83.4],"845":[0.814,73.3],"846":[0.794,77.2],"847":[0.847,66.4],"848":[0.738,87.0],"849":[0.795,77.0],"850":[0.775,80.7],"851":[0.831,70.0],"852":[0.75,85.1],"853":[0.805,75.2],"854":[0.785,78.9],"855":[0.839,68.3],"856":[0.753,84.5],"857":[0.81,74.2],"858":[0.787,78.5],"859":[0.843,67.4],"860":[0.765,82.5],"861":[0.82,72.2],"862":[0.797,76.6],"863":[0.851,65.6],"864":[0.741,86.6],"865":[0.796,76.8],"866":[0.777,80.3],"867":[0.832,69.7],"868":[0.752,84.7],"869":[0.805,75.0],"870":[0.787,78.5],"871":[0.84,68.1],"872":[0.756,84.0],"873":[0.812,73.8],"874":[0.79,78.0],"875":[0.845,67.0],"876":[0.768,81.9],"877":[0.822,71.8],"878":[0.8,76.0],"879":[0.854,65.1],"880":[0.747,85.6],"881":[0.803,75.5],"882":[0.781,79.6],"883":[0.837,68.7],"884":[0.757,83.8],"885":[0.812,73.8],"886":[0.79,77.8],"887":[0.844,67.1],"888":[0.762,83.0],"889":[0.818,72.5],"890":[0.793,77.3],"891":[0.85,65.9],"892":[0.773,81.0],"893":[0.828,70.6],"894":[0.804,75.4],"895":[0.858,64.1],"896":[0.722,89.7],"897":[0.788,78.3],"898":[0.759,83.5],"899":[0.825,71.2],"900":[0.733,87.9],"901":[0.798,76.5],"902":[0.769,81.8],"903":[0.833,69.6],"904":[0.743,86.2],"905":[0.805,75.1],"906":[0.777,80.3],"907":[0.839,68.3],"908":[0.755,84.2],"909":[0.815,73.1],"910":[0.788,78.4],"911":[0.848,66.4],"912":[0.726,89.0],"913":[0.793,77.4],"914":[0.762,82.9],"915":[0.829,70.4],"916":[0.737,87.3],"917":[0.802,75.6],"918":[0.772,81.3],"919":[0.836,68.8],"920":[0.746,85.7],"921":[0.809,74.3],"922":[0.78,79.8],"923":[0.842,67.5],"924":[0.757,83.8],"925":[0.819,72.4],"926":[0.79,78.0],"927":[0.851,65.7],"928":[0.732,88.0],"929":[0.796,76.8],"930":[0.767,82.1],"931":[0.831,69.8],"932":[0.743,86.3],"933":[0.806,75.0],"934":[0.776,80.4],"935":[0.839,68.2],"936":[0.751,84.9],"937":[0.813,73.6],"938":[0.783,79.2],"939":[0.845,66.8],"940":[0.762,83.0],"941":[0.823,71.6],"942":[0.793,77.4],"943":[0.854,65.0],"944":[0.737,87.2],"945":[0.802,75.6],"946":[0.771,81.4],"947":[0.836,68.8],"948":[0.747,85.6],"949":[0.811,73.9],"950":[0.78,79.8],"951":[0.844,67.3],"952":[0.755,84.3],"953":[0.818,72.5],"954":[0.786,78.7],"955":[0.85,65.9],"956":[0.765,82.4],"957":[0.828,70.6],"958":[0.795,76.9],"959":[0.858,64.1],"960":[0.734,87.7],"961":[0.79,78.0],"962":[0.771,81.3],"963":[0.827,70.8],"964":[0.746,85.8],"965":[0.8,76.1],"966":[0.782,79.5],"967":[0.835,69.0],"968":[0.75,85.1],"969":[0.805,75.0],"970":[0.784,79.0],"971":[0.839,68.2],"972":[0.762,83.0],"973":[0.816,73.0],"974":[0.795,77.0],"975":[0.848,66.2],"976":[0.739,87.0],"977":[0.795,77.0],"978":[0.775,80.7],"979":[0.831,69.9],"980":[0.75,85.1],"981":[0.805,75.2],"982":[0.785,78.9],"983":[0.839,68.3],"984":[0.753,84.5],"985":[0.81,74.2],"986":[0.787,78.5],"987":[0.843,67.4],"988":[0.764,82.6],"989":[0.819,72.3],"990":[0.797,76.6],"991":[0.851,65.6],"992":[0.741,86.5],"993":[0.797,76.7],"994":[0.777,80.3],"995":[0.832,69.7],"996":[0.753,84.5],"997":[0.806,74.9],"998":[0.787,78.5],"999":[0.84,68.0],"1000":[0.757,83.8],"1001":[0.813,73.6],"1002":[0.79,77.9],"1003":[0.846,66.8],"1004":[0.769,81.7],"1005":[0.823,71.6],"1006":[0.801,75.9],"1007":[0.854,65.0],"1008":[0.747,85.6],"1009":[0.803,75.5],"1010":[0.781,79.5],"1011":[0.837,68.6],"1012":[0.758,83.7],"1013":[0.812,73.7],"1014":[0.791,77.8],"1015":[0.845,67.0],"1016":[0.762,83.0],"1017":[0.818,72.5],"1018":[0.794,77.3],"1019":[0.85,65.9],"1020":[0.773,81.0],"1021":[0.828,70.6],"1022":[0.804,75.3],"1023":[0.858,64.1]};
+
+const SD_LANDMARKS = [
+  { name: 'La Jolla', lon: -117.271, lat: 32.833 },
+  { name: 'Pacific Beach', lon: -117.244, lat: 32.799 },
+  { name: 'Mission Bay', lon: -117.251, lat: 32.773 },
+  { name: 'Downtown', lon: -117.160, lat: 32.712 },
+  { name: 'Coronado', lon: -117.183, lat: 32.686 },
+  { name: 'La Mesa', lon: -117.023, lat: 32.768 }
+];
+
+// === SLIDE NAVIGATION ===
+const slides = Array.from(document.querySelectorAll('.slide'));
+let current = 0;
+const dotsWrap = document.getElementById('navDots');
+
+slides.forEach((s, i) => {
+  const b = document.createElement('button');
+  b.type = 'button';
+  b.className = 'nav-dot' + (i === 0 ? ' active' : '');
+  b.setAttribute('aria-label', `Slide ${i + 1}: ${s.dataset.title}`);
+  if (i === 0) b.setAttribute('aria-current', 'step');
+  b.title = `${i + 1}. ${s.dataset.title}`;
+  b.addEventListener('click', () => goTo(i));
+  dotsWrap.appendChild(b);
+});
+
+function goTo(idx) {
+  if (idx < 0 || idx >= slides.length) return;
+  slides[current].classList.remove('active');
+  dotsWrap.children[current].classList.remove('active');
+  dotsWrap.children[current].removeAttribute('aria-current');
+  current = idx;
+  slides[current].classList.add('active');
+  dotsWrap.children[current].classList.add('active');
+  dotsWrap.children[current].setAttribute('aria-current', 'step');
+  document.getElementById('slideCounter').textContent = `${current + 1} / ${slides.length}`;
+  document.getElementById('navSlideName').textContent = slides[current].dataset.title;
+  document.getElementById('prevBtn').disabled = current === 0;
+  document.getElementById('nextBtn').disabled = current === slides.length - 1;
+  document.getElementById('progressFill').style.width = `${((current + 1) / slides.length) * 100}%`;
+
+  if (current === 3) drawSdEda();
+  if (current === 12) drawSimChart();
+}
+
+function step(d) { goTo(current + d); }
+document.getElementById('prevBtn').addEventListener('click', () => step(-1));
+document.getElementById('nextBtn').addEventListener('click', () => step(1));
+document.getElementById('fsBtn').addEventListener('click', () => {
+  if (!document.fullscreenElement) document.documentElement.requestFullscreen().catch(() => {});
+  else document.exitFullscreen().catch(() => {});
+});
+document.querySelectorAll('[data-goto]').forEach(btn => {
+  btn.addEventListener('click', () => goTo(Number(btn.dataset.goto)));
+});
+document.addEventListener('keydown', (e) => {
+  const tag = e.target.tagName;
+  if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+  if (e.key === ' ' && (tag === 'BUTTON' || tag === 'A' || tag === 'SUMMARY')) return;
+  if (e.key === 'ArrowRight' || e.key === 'PageDown' || e.key === ' ') { e.preventDefault(); step(1); }
+  if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); step(-1); }
+});
+
+// === SLIDE 4: SAN DIEGO AIRBNB EXPLORER CANVAS ===
+let edaMode = 'map';
+const EDA_INFO = {
+  map: {
+    pill: 'Geography Clue',
+    title: 'West = Pacific Coast ($450+), East = Inland ($150-$250)',
+    body: 'La Jolla, Coronado, Mission Bay, and Pacific Beach hug the Pacific coastline on the left, while Chula Vista and La Mesa stretch inland. Notice prices aren&rsquo;t a simple straight north-south tilt!'
+  },
+  room: {
+    pill: 'Categorical Clue',
+    title: 'Entire Home ($389) vs. Private ($191) vs. Shared ($160)',
+    body: '<code>room_type</code> is a huge price splitter &mdash; yet our raw numeric baseline ignores it completely because it&rsquo;s stored as text! One-Hot encoding unlocks it instantly.'
+  },
+  amen: {
+    pill: 'Text-Mining Goldmine',
+    title: 'Beachfront (+$233), Ocean View (+$149) & Pool (+$113)',
+    body: 'Listings mentioning <code>Beachfront</code> average <strong>$530/night</strong> vs. <strong>$297</strong> without it! Mining <code>df["amenities"]</code> with <code>.str.contains()</code> is your fastest Round 1 win.'
+  },
+  out: {
+    pill: 'Scope Decision',
+    title: '35 Out-of-Scope Outliers (22 Mansions $1,705-$5,563 & 13 Long Leases)',
+    body: 'Just like Class 10&rsquo;s 141-room Tahoe tracts, extreme luxury mansions and 365-day rentals belong to a different market. Our locked scope keeps typical short-stay listings (<code>price &le; $1,000</code>, <code>min_nights &le; 30</code>).'
+  }
+};
+
+function drawSdEda() {
+  const info = EDA_INFO[edaMode];
+  document.getElementById('edaCard').innerHTML = `<span class="pill">${info.pill}</span><h3>${info.title}</h3><p>${info.body}</p>`;
+
+  const c = document.getElementById('canvasSdEda');
+  const ctx = c.getContext('2d');
+  const W = c.width, H = c.height;
+  ctx.clearRect(0, 0, W, H);
+  ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, W, H);
+
+  if (edaMode === 'map') {
+    const pad = { l: 56, r: 20, t: 32, b: 40 };
+    const sx = lon => pad.l + ((lon - (-117.31)) / (-116.96 - (-117.31))) * (W - pad.l - pad.r);
+    const sy = lat => H - pad.b - ((lat - 32.58) / (32.88 - 32.58)) * (H - pad.t - pad.b);
+
+    // Subtle Pacific Ocean band on left (label placed in open SW water below La Jolla)
+    ctx.fillStyle = '#e0f2fe';
+    ctx.fillRect(pad.l, pad.t, sx(-117.255) - pad.l, H - pad.t - pad.b);
+    ctx.fillStyle = '#0369a1'; ctx.font = 'bold 11px -apple-system, sans-serif'; ctx.textAlign = 'center';
+    ctx.fillText('Pacific', sx(-117.283), sy(32.655));
+    ctx.fillText('Ocean', sx(-117.283), sy(32.638));
+
+    ctx.strokeStyle = '#e2e8f0'; ctx.lineWidth = 1;
+    ctx.font = '10.5px -apple-system, sans-serif'; ctx.fillStyle = '#64748b';
+    [-117.3, -117.2, -117.1, -117.0].forEach(lo => {
+      const px = sx(lo);
+      ctx.beginPath(); ctx.moveTo(px, pad.t); ctx.lineTo(px, H - pad.b); ctx.stroke();
+      ctx.textAlign = 'center'; ctx.fillText(lo.toFixed(1) + '°W', px, H - 18);
+    });
+    [32.60, 32.68, 32.76, 32.84].forEach(la => {
+      const py = sy(la);
+      ctx.beginPath(); ctx.moveTo(pad.l, py); ctx.lineTo(W - pad.r, py); ctx.stroke();
+      ctx.textAlign = 'right'; ctx.fillText(la.toFixed(2) + '°N', pad.l - 6, py + 4);
+    });
+
+    SD_PTS.forEach(p => {
+      const px = sx(p[0]), py = sy(p[1]), pr = p[2];
+      const col = pr >= 480 ? '#e11d48' : (pr >= 300 ? '#d97706' : '#0d9488');
+      ctx.beginPath(); ctx.arc(px, py, p[6] ? 4.8 : 3.5, 0, Math.PI * 2);
+      ctx.fillStyle = col; ctx.globalAlpha = 0.82; ctx.fill(); ctx.globalAlpha = 1;
+    });
+
+    SD_LANDMARKS.forEach(lm => {
+      const px = sx(lm.lon), py = sy(lm.lat);
+      ctx.beginPath(); ctx.arc(px, py, 4.5, 0, Math.PI * 2);
+      ctx.fillStyle = '#0f172a'; ctx.fill(); ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.5; ctx.stroke();
+      ctx.font = 'bold 10.5px -apple-system, sans-serif';
+      const tw = ctx.measureText(lm.name).width;
+      const toLeft = lm.name === 'La Mesa';
+      const lx = toLeft ? px - 10 - tw : px + 8;
+      const ly = lm.name === 'Mission Bay' ? py + 5 : py - 1;
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.9)';
+      ctx.strokeStyle = 'rgba(15, 23, 42, 0.25)';
+      ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.roundRect(lx - 4, ly - 10, tw + 8, 16, 4); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#0f172a'; ctx.textAlign = 'left';
+      ctx.fillText(lm.name, lx, ly + 2);
+    });
+
+    ctx.textAlign = 'left'; ctx.font = 'bold 11.5px -apple-system, sans-serif';
+    ctx.fillStyle = '#0d9488'; ctx.fillText('● <$300', pad.l + 8, 20);
+    ctx.fillStyle = '#d97706'; ctx.fillText('● $300–$480', pad.l + 90, 20);
+    ctx.fillStyle = '#e11d48'; ctx.fillText('● >$480/night', pad.l + 205, 20);
+  } else if (edaMode === 'room') {
+    const items = [
+      { lbl: 'Entire home/apt\n(2,152 listings)', val: RT_STATS['Entire home/apt'].mean, col: '#0d9488' },
+      { lbl: 'Private room\n(855 listings)', val: RT_STATS['Private room'].mean, col: '#0284c7' },
+      { lbl: 'Shared room\n(143 listings)', val: RT_STATS['Shared room'].mean, col: '#64748b' }
+    ];
+    drawSimpleBars(ctx, W, H, items, 460, 'Average Nightly Price by Room Type ($)', v => '$' + Math.round(v));
+  } else if (edaMode === 'amen') {
+    const pad = { l: 108, r: 30, t: 44, b: 44 };
+    const plotW = W - pad.l - pad.r, plotH = H - pad.t - pad.b;
+    const keys = ['Beachfront', 'Ocean view', 'Pool', 'Hot tub'];
+    const maxV = 620;
+    const sx = v => pad.l + (v / maxV) * plotW;
+
+    ctx.strokeStyle = '#e2e8f0'; ctx.lineWidth = 1;
+    ctx.font = '11px -apple-system, sans-serif'; ctx.fillStyle = '#64748b';
+    [0, 150, 300, 450, 600].forEach(v => {
+      const px = sx(v);
+      ctx.beginPath(); ctx.moveTo(px, pad.t); ctx.lineTo(px, H - pad.b); ctx.stroke();
+      ctx.textAlign = 'center'; ctx.fillText('$' + v, px, H - 18);
+    });
+    ctx.strokeStyle = '#334155'; ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.moveTo(pad.l, pad.t); ctx.lineTo(pad.l, H - pad.b); ctx.stroke();
+
+    const slot = plotH / keys.length;
+    keys.forEach((k, i) => {
+      const cy = pad.t + i * slot + slot / 2;
+      const yVal = AMEN_STATS[k].yes, nVal = AMEN_STATS[k].no;
+      ctx.fillStyle = '#0d9488';
+      ctx.beginPath(); ctx.roundRect(pad.l, cy - 22, sx(yVal) - pad.l, 20, [0, 5, 5, 0]); ctx.fill();
+      ctx.fillStyle = '#94a3b8';
+      ctx.beginPath(); ctx.roundRect(pad.l, cy + 2, sx(nVal) - pad.l, 18, [0, 5, 5, 0]); ctx.fill();
+
+      ctx.fillStyle = '#0f172a'; ctx.font = 'bold 12px -apple-system, sans-serif'; ctx.textAlign = 'right';
+      ctx.fillText(k, pad.l - 10, cy + 3);
+      ctx.textAlign = 'left'; ctx.fillStyle = '#115e59';
+      ctx.fillText(`$${Math.round(yVal)} (+$${Math.round(yVal - nVal)})`, sx(yVal) + 6, cy - 8);
+      ctx.fillStyle = '#475569'; ctx.font = '11px -apple-system, sans-serif';
+      ctx.fillText(`$${Math.round(nVal)}`, sx(nVal) + 6, cy + 15);
+    });
+    ctx.font = 'bold 12px -apple-system, sans-serif'; ctx.textAlign = 'left';
+    ctx.fillStyle = '#0d9488'; ctx.fillText('■ Has Amenity', pad.l + 4, 24);
+    ctx.fillStyle = '#64748b'; ctx.fillText('■ Without Amenity', pad.l + 145, 24);
+  } else {
+    // Outlier scatter: Accommodates vs Price showing normal <=1000 vs luxury mansions up to $5800
+    const pad = { l: 64, r: 22, t: 36, b: 44 };
+    const sx = a => pad.l + ((a - 0.5) / 16.5) * (W - pad.l - pad.r);
+    const sy = p => H - pad.b - (p / 6000) * (H - pad.t - pad.b);
+
+    ctx.strokeStyle = '#e2e8f0'; ctx.lineWidth = 1;
+    ctx.font = '11px -apple-system, sans-serif'; ctx.fillStyle = '#64748b';
+    [0, 1000, 2000, 3000, 4000, 5000, 6000].forEach(v => {
+      const py = sy(v);
+      ctx.beginPath(); ctx.moveTo(pad.l, py); ctx.lineTo(W - pad.r, py); ctx.stroke();
+      ctx.textAlign = 'right'; ctx.fillText('$' + v, pad.l - 8, py + 4);
+    });
+    [2, 4, 6, 8, 10, 12, 14, 16].forEach(a => {
+      const px = sx(a);
+      ctx.textAlign = 'center'; ctx.fillText(String(a), px, H - 18);
+    });
+    ctx.strokeStyle = '#334155'; ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.moveTo(pad.l, pad.t); ctx.lineTo(pad.l, H - pad.b); ctx.lineTo(W - pad.r, H - pad.b); ctx.stroke();
+
+    // $1,000 scope cutoff line
+    ctx.save(); ctx.setLineDash([6, 4]); ctx.strokeStyle = '#e11d48'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(pad.l, sy(1000)); ctx.lineTo(W - pad.r, sy(1000)); ctx.stroke(); ctx.restore();
+    ctx.fillStyle = '#e11d48'; ctx.font = 'bold 11.5px -apple-system, sans-serif'; ctx.textAlign = 'left';
+    ctx.fillText('Scope Cutoff: $1,000 / night (keeps 3,150 normal short-stay listings)', pad.l + 10, sy(1000) - 8);
+
+    SD_PTS.forEach(p => {
+      ctx.beginPath(); ctx.arc(sx(p[3]), sy(p[2]), 3, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(13, 148, 136, 0.5)'; ctx.fill();
+    });
+    const mansions = [[11,1724.2],[13,2856.0],[14,4912.2],[8,3631.7],[14,2078.4],[10,3596.6],[10,5563.3],[9,2008.6],[8,3505.9],[15,2871.7],[14,2580.5],[13,1864.7],[12,3823.9],[14,2637.1],[10,1755.2],[12,2339.8],[12,4966.9],[8,4552.8],[14,2984.8],[15,4278.0],[13,1704.5],[11,2789.1]]; // Exact 22 luxury mansions from airbnb_san_diego.csv
+    mansions.forEach(([a, p]) => {
+      ctx.beginPath(); ctx.arc(sx(a), sy(p), 5.5, 0, Math.PI * 2);
+      ctx.fillStyle = '#e11d48'; ctx.fill(); ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 1.2; ctx.stroke();
+    });
+    ctx.fillStyle = '#0f172a'; ctx.font = 'bold 12px -apple-system, sans-serif'; ctx.textAlign = 'center';
+    ctx.fillText('Accommodates (Guests) vs. Nightly Price ($) — Spotting All 22 Mansions ($1.7k–$5.6k)', W / 2, 20);
+  }
+}
+
+function drawSimpleBars(ctx, W, H, items, yMax, title, fmt) {
+  const pad = { l: 58, r: 22, t: 40, b: 58 };
+  const plotW = W - pad.l - pad.r, plotH = H - pad.t - pad.b;
+  const sy = v => H - pad.b - (v / yMax) * plotH;
+
+  ctx.strokeStyle = '#e2e8f0'; ctx.lineWidth = 1;
+  ctx.font = '11px -apple-system, sans-serif'; ctx.fillStyle = '#64748b';
+  for (let i = 0; i <= 4; i++) {
+    const v = (yMax / 4) * i;
+    const py = sy(v);
+    ctx.beginPath(); ctx.moveTo(pad.l, py); ctx.lineTo(W - pad.r, py); ctx.stroke();
+    ctx.textAlign = 'right'; ctx.fillText(fmt(v), pad.l - 8, py + 4);
+  }
+  ctx.strokeStyle = '#334155'; ctx.lineWidth = 1.6;
+  ctx.beginPath(); ctx.moveTo(pad.l, pad.t); ctx.lineTo(pad.l, H - pad.b); ctx.lineTo(W - pad.r, H - pad.b); ctx.stroke();
+
+  const slotW = plotW / items.length, barW = slotW * 0.54;
+  items.forEach((it, i) => {
+    const bx = pad.l + i * slotW + (slotW - barW) / 2;
+    const by = sy(it.val);
+    ctx.fillStyle = it.col;
+    ctx.beginPath(); ctx.roundRect(bx, by, barW, H - pad.b - by, [8, 8, 0, 0]); ctx.fill();
+    ctx.fillStyle = '#0f172a'; ctx.font = 'bold 13.5px -apple-system, sans-serif'; ctx.textAlign = 'center';
+    ctx.fillText(fmt(it.val), bx + barW / 2, by - 8);
+    ctx.font = 'bold 11.5px -apple-system, sans-serif'; ctx.fillStyle = '#334155';
+    it.lbl.split('\n').forEach((ln, li) => ctx.fillText(ln, bx + barW / 2, H - pad.b + 19 + li * 15));
+  });
+  ctx.fillStyle = '#0f172a'; ctx.font = 'bold 13px -apple-system, sans-serif'; ctx.textAlign = 'center';
+  ctx.fillText(title, pad.l + plotW / 2, 22);
+}
+
+document.querySelectorAll('#edaBtns button').forEach(btn => {
+  btn.addEventListener('click', () => {
+    edaMode = btn.dataset.eda;
+    document.querySelectorAll('#edaBtns button').forEach(b => {
+      const on = b === btn;
+      b.classList.toggle('active-choice', on);
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+    drawSdEda();
+  });
+});
+
+// === SLIDE 8: INTERACTIVE GEMINI PROMPTING LAB ===
+const PROMPTS = {
+  r1: {
+    bad: 'Make my San Diego Airbnb Linear Regression get the highest R^2 possible!',
+    badWhy: 'Too vague! Gemini may swap in XGBoost, drop expensive listings, leak target prices, or dump 60 unexplainable columns — failing the Showdown Audit!',
+    good: 'Inside add_round1_features(df), add 3 binary 0/1 columns (has_beachfront, has_pool, has_hot_tub) from df["amenities"] using case-insensitive str.contains with na=False. Do not modify any locked cells or drop rows, and keep df unchanged via out = df.copy().',
+    goodWhy: 'Scoped to one function, specifies exact column names and NaN handling, protects the locked evaluator, and stays 100% auditable!'
+  },
+  r2: {
+    bad: 'Use latitude, longitude, and neighborhood price averages to boost my score.',
+    badWhy: 'Asking for "neighborhood price averages" inside add_round2_features(df) leaks Test prices into Training — instant Audit failure!',
+    good: 'Inside add_round2_features(df), compute dist_to_coast_mi as the minimum distance in miles to La Jolla (32.850,-117.274), Pacific Beach (32.800,-117.258), Mission Beach (32.770,-117.254), Ocean Beach (32.749,-117.254), Coronado (32.681,-117.186), and Imperial Beach (32.580,-117.133), plus near_coast_score = np.exp(-dist_to_coast_mi / 1.8). Do not use the price column.',
+    goodWhy: 'Pure domain geometry — zero leakage, works identically on unseen listings, and you can explain it in 1 sentence!'
+  },
+  r3: {
+    bad: 'Generate all degree-3 PolynomialFeatures on every column so Linear Regression fits better.',
+    badWhy: 'Creates 200+ messy columns, blows past the 8-feature budget, overfits Validation, and turns weights into unreadable soup!',
+    good: 'Inside add_round3_features(df), add 2 interaction columns: accom_x_entire = accommodates * (room_type == "Entire home/apt") and bedrooms_x_coast = bedrooms.fillna(1.0) * near_coast_score. Return out without dropping rows.',
+    goodWhy: 'Tests 2 crystal-clear human hypotheses under the 8-feature cap so you can measure each one honestly!'
+  },
+  fix: {
+    bad: 'It crashed, fix the whole notebook.',
+    badWhy: 'Gemini may rewrite locked cells or delete useful features while guessing what went wrong!',
+    good: 'I got KeyError: "near_coast_score" in add_round3_features(df). Here is my Round 2 and Round 3 code (pasted below). Explain why the KeyError happened and show the smallest fix inside Round 2/3 only.',
+    goodWhy: 'Gives the exact traceback + minimal code context so you learn the root cause and keep full control!'
+  }
+};
+
+function renderPromptLab(key) {
+  const p = PROMPTS[key];
+  document.getElementById('promptCompare').innerHTML = `
+    <div class="prompt-box bad">
+      <span class="pill rose">&#x2717; Vague / Risky Prompt</span>
+      <div class="prompt-quote">&ldquo;${p.bad}&rdquo;</div>
+      <p style="margin-top:9px;font-size:0.82rem;"><strong>Why it backfires:</strong> ${p.badWhy}</p>
+    </div>
+    <div class="prompt-box good">
+      <span class="pill green">&#x2713; Lead-Engineer Scoped Prompt</span>
+      <div class="prompt-quote">&ldquo;${p.good}&rdquo;</div>
+      <p style="margin-top:9px;font-size:0.82rem;"><strong>Why it wins:</strong> ${p.goodWhy}</p>
+    </div>`;
+}
+
+document.querySelectorAll('#promptBtns button').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('#promptBtns button').forEach(b => {
+      const on = b === btn;
+      b.classList.toggle('active-choice', on);
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+    renderPromptLab(btn.dataset.pr);
+  });
+});
+
+// === SLIDE 13: LIVE 8-FEATURE BUDGET SIMULATOR (1,024 EXACT OLS RUNS!) ===
+const SIM_ITEMS = [
+  { bit: 0, id: 'has_beachfront',   label: 'has_beachfront (R1)' },
+  { bit: 1, id: 'has_pool',         label: 'has_pool (R1)' },
+  { bit: 2, id: 'has_hot_tub',      label: 'has_hot_tub (R1)' },
+  { bit: 3, id: 'has_ocean_view',   label: 'has_ocean_view (R1)' },
+  { bit: 4, id: 'room_type_oh',     label: 'room_type One-Hot (R2)' },
+  { bit: 5, id: 'neighborhood_oh',  label: 'neighborhood One-Hot (R2)' },
+  { bit: 6, id: 'near_coast_score', label: 'near_coast_score (R2)' },
+  { bit: 7, id: 'guests_per_bath',  label: 'guests_per_bath (R2)' },
+  { bit: 8, id: 'accom_x_entire',   label: 'accom × entire (R3)' },
+  { bit: 9, id: 'bedrooms_x_coast', label: 'bedrooms × coast (R3)' }
+];
+const MAX_BUDGET = 8;
+let simMask = 0;
+
+function buildSimGrid() {
+  const wrap = document.getElementById('simFeatGrid');
+  wrap.innerHTML = SIM_ITEMS.map(it => `
+    <label class="feat-chk" id="simLbl-${it.bit}">
+      <input type="checkbox" data-bit="${it.bit}">
+      <span>${it.label}</span>
+    </label>`).join('');
+  wrap.querySelectorAll('input').forEach(inp => {
+    inp.addEventListener('change', () => {
+      const bit = Number(inp.dataset.bit);
+      const count = countBits(simMask);
+      if (inp.checked && count >= MAX_BUDGET) {
+        inp.checked = false;
+        return;
+      }
+      if (inp.checked) simMask |= (1 << bit);
+      else simMask &= ~(1 << bit);
+      syncSimUI();
+    });
+  });
+}
+
+function countBits(m) {
+  let c = 0;
+  for (let i = 0; i < 10; i++) if (m & (1 << i)) c++;
+  return c;
+}
+
+function tierFor(r2, rmse) {
+  if (r2 >= 0.83 || rmse <= 67.5) return 'Legend!';
+  if (r2 >= 0.80 || rmse <= 73.0) return 'Gold';
+  if (r2 >= 0.72 || rmse <= 86.0) return 'Silver';
+  if (r2 >= 0.64 || rmse <= 100.0) return 'Bronze';
+  return 'Baseline';
+}
+
+const SIM_PRESET_MASKS = {
+  clear: 0,
+  r1: (1<<0) | (1<<1) | (1<<2),
+  r2: (1<<0) | (1<<1) | (1<<2) | (1<<4) | (1<<5) | (1<<6),
+  r3: (1<<0) | (1<<1) | (1<<2) | (1<<4) | (1<<5) | (1<<6) | (1<<8) | (1<<9)
+};
+
+function syncSimUI() {
+  const cnt = countBits(simMask);
+  document.getElementById('simBudgetPill').textContent = `${cnt} / ${MAX_BUDGET} Used`;
+  SIM_ITEMS.forEach(it => {
+    const on = Boolean(simMask & (1 << it.bit));
+    const lbl = document.getElementById(`simLbl-${it.bit}`);
+    const inp = lbl.querySelector('input');
+    inp.checked = on;
+    inp.disabled = !on && cnt >= MAX_BUDGET;
+    lbl.classList.toggle('checked', on);
+    lbl.classList.toggle('locked-out', !on && cnt >= MAX_BUDGET);
+  });
+  document.querySelectorAll('#simPresetRow button').forEach(b => {
+    const on = SIM_PRESET_MASKS[b.dataset.simpreset] === simMask;
+    b.classList.toggle('active-choice', on);
+    b.setAttribute('aria-pressed', on ? 'true' : 'false');
+  });
+  drawSimChart();
+}
+
+function drawSimChart() {
+  const [r2, rmse] = SIM_TABLE[String(simMask)];
+  const tier = tierFor(r2, rmse);
+  const cnt = countBits(simMask);
+  document.getElementById('simR2').textContent = r2.toFixed(3);
+  document.getElementById('simRmse').textContent = `$${rmse.toFixed(1)}`;
+  document.getElementById('simTier').textContent = tier;
+
+  const note = document.getElementById('simNote');
+  if (cnt === 0) {
+    note.innerHTML = `<p><strong>Raw Numeric Baseline:</strong> Toggle features on the left (try adding <code>has_beachfront</code> or <code>guests_per_bath</code>!) to see exact Validation gains live.</p>`;
+  } else if (simMask & (1 << 7)) {
+    note.innerHTML = `<p><strong>Notice <code>guests_per_bath</code>!</strong> Try unchecking it &mdash; does it barely change RMSE? Under an 8-feature cap, smart engineers <em>cut</em> flat features to free up slots for winners!</p>`;
+  } else if (tier === 'Legend!') {
+    note.innerHTML = `<p><strong>Legend Tier Unlocked!</strong> You cut Validation error by <strong>$${(109.8 - rmse).toFixed(1)}/night</strong> using pure <code>LinearRegression()</code> and ${cnt}/${MAX_BUDGET} features!</p>`;
+  } else {
+    note.innerHTML = `<p><strong>Progress:</strong> Error dropped by <strong>$${(109.8 - rmse).toFixed(1)}/night</strong> (${cnt}/${MAX_BUDGET} slots used). Try mixing <strong>Amenities + Coast/Categories + Interactions</strong> to hit Legend Tier!</p>`;
+  }
+
+  const c = document.getElementById('canvasSim');
+  const ctx = c.getContext('2d');
+  ctx.clearRect(0, 0, c.width, c.height);
+  ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, c.width, c.height);
+
+  const bars = [
+    { lbl: 'Raw Numeric\nBaseline', val: 0.583, col: '#94a3b8' },
+    { lbl: `Your Roster\n(${cnt}/${MAX_BUDGET} feats)`, val: r2, col: tier === 'Legend!' ? '#059669' : '#0d9488' },
+    { lbl: 'Gold Target\n(0.800)', val: 0.800, col: '#d97706' },
+    { lbl: 'Legend Target\n(0.830)', val: 0.830, col: '#4f46e5' }
+  ];
+  drawSimpleBars(ctx, c.width, c.height, bars, 0.96, `Exact San Diego Validation R² (Your RMSE = ±$${rmse.toFixed(1)}/night)`, v => v.toFixed(3));
+}
+
+document.querySelectorAll('[data-simpreset]').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const p = btn.dataset.simpreset;
+    if (p === 'clear') simMask = 0;
+    if (p === 'r1') simMask = (1<<0) | (1<<1) | (1<<2);
+    if (p === 'r2') simMask = (1<<0) | (1<<1) | (1<<2) | (1<<4) | (1<<5) | (1<<6);
+    if (p === 'r3') simMask = (1<<0) | (1<<1) | (1<<2) | (1<<4) | (1<<5) | (1<<6) | (1<<8) | (1<<9);
+    syncSimUI();
+  });
+});
+
+// === INITIALIZE ===
+drawSdEda();
+renderPromptLab('r1');
+buildSimGrid();
+syncSimUI();
+goTo(0);
+</script>
+</body>
+</html>

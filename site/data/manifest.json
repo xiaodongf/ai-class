@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "synced_at": "2026-12-27T22:31:32Z",
+  "synced_at": "2026-12-28T04:58:59Z",
   "site": {
     "title": "Chat-GP-Teen · AI/ML Class",
     "tagline": "Hands-on AI & Machine Learning",
@@ -8,9 +8,9 @@
     "colab_links_enabled": true
   },
   "stats": {
-    "lessons": 10,
-    "decks": 11,
-    "notebooks": 12
+    "lessons": 11,
+    "decks": 12,
+    "notebooks": 13
   },
   "lessons": [
     {
@@ -358,8 +358,8 @@
           "download_url": null,
           "colab_url": "https://colab.research.google.com/drive/1hntokIgh0I-ovLTx7Iuusf8___SnvqAC",
           "github_url": null,
-          "modified_time": "2026-12-27T20:20:57.352Z",
-          "size": 1202264
+          "modified_time": "2026-12-27T23:10:17.465Z",
+          "size": 1202303
         },
         {
           "id": "week-10-pandas-for-ml-california-housing-8th-grade-v1",
@@ -372,6 +372,39 @@
           "github_url": null,
           "modified_time": "2026-12-27T22:12:22.382Z",
           "size": 633043
+        }
+      ]
+    },
+    {
+      "id": "11",
+      "number": 11,
+      "title": "Project Showdown: Predicting San Diego Airbnb Prices With Gemini",
+      "description": "Act as the ML Pilot with Gemini as your Coding Copilot: explore 3,200 messy San Diego Airbnb listings, engineer up to 8 smart features across 3 cumulative rounds, pass the automated Anti-Leakage Audit, and compete on Linear Regression!",
+      "date": null,
+      "decks": [
+        {
+          "id": "week-11-airbnb-price-showdown-8th-grade-v1",
+          "title": "San Diego Airbnb Price Showdown: Pilot + Gemini Copilot",
+          "summary": "16-slide interactive project deck with a San Diego Airbnb Explorer, Gemini Prompting Lab, Live 8-Feature Budget Simulator, anti-leakage audit checklist, and 3-round Linear Regression showdown rules.",
+          "filename": "week 11 airbnb_price_showdown_8th_grade-v1.html",
+          "url": "/content/decks/week%2011%20airbnb_price_showdown_8th_grade-v1.html",
+          "multi_file": false,
+          "modified_time": "2026-12-28T04:58:39.089Z",
+          "size": 119679
+        }
+      ],
+      "notebooks": [
+        {
+          "id": "week-11-airbnb-price-showdown-8th-grade-v1",
+          "title": "Week 11 Project Lab: San Diego Airbnb Feature Engineering Showdown",
+          "summary": "Locked 3-round Colab starter notebook with San Diego Airbnb data, official raw baseline, 1-click Gemini Context Helper, automated Anti-Leakage Auditor, and one-shot Final Test Leaderboard.",
+          "filename": "week 11 airbnb_price_showdown_8th_grade-v1.ipynb",
+          "preview_url": null,
+          "download_url": null,
+          "colab_url": "https://colab.research.google.com/drive/1lPc8kXWA70J4d9z-PfS-mw47BTMb_cRb",
+          "github_url": null,
+          "modified_time": "2026-12-28T04:58:41.328Z",
+          "size": 210771
         }
       ]
     }

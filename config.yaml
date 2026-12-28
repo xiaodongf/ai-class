@@ -95,6 +95,12 @@ file_overrides:
   "week 10 pandas_for_ml_california_housing_8th_grade-v1.ipynb":
     title: "Week 10 Companion Lab: Hands-On pandas for ML (California Housing)"
     summary: "Interactive Colab playground pairing with the pandas deck: explore all 20,640 California neighborhoods, compare NaN strategies, benchmark vectorized features, build ColumnTransformer Pipelines, and tackle 3 play quests."
+  "week 11 airbnb_price_showdown_8th_grade-v1.html":
+    title: "San Diego Airbnb Price Showdown: Pilot + Gemini Copilot"
+    summary: "16-slide interactive project deck with a San Diego Airbnb Explorer, Gemini Prompting Lab, Live 8-Feature Budget Simulator, anti-leakage audit checklist, and 3-round Linear Regression showdown rules."
+  "week 11 airbnb_price_showdown_8th_grade-v1.ipynb":
+    title: "Week 11 Project Lab: San Diego Airbnb Feature Engineering Showdown"
+    summary: "Locked 3-round Colab starter notebook with San Diego Airbnb data, official raw baseline, 1-click Gemini Context Helper, automated Anti-Leakage Auditor, and one-shot Final Test Leaderboard."
   ml_fundamentals_8th_grade.ipynb:
     title: "Machine Learning Foundations & scikit-learn Lab"
     summary: "Compare traditional rule-based coding with ML, train a scikit-learn model on real data, and make interactive predictions (Algebra-only)."
@@ -144,3 +150,7 @@ lessons:
     title: "Real-World Linear Regression: Predicting California House Prices"
     description: "Apply Linear Regression to 20,640 real California neighborhoods with pandas, Train/Test Splits, residual error maps, StandardScaler, and feature engineering — plus a companion pandas for ML deep-dive deck and interactive Colab playground."
     order: 10
+  "11":
+    title: "Project Showdown: Predicting San Diego Airbnb Prices With Gemini"
+    description: "Act as the ML Pilot with Gemini as your Coding Copilot: explore 3,200 messy San Diego Airbnb listings, engineer up to 8 smart features across 3 cumulative rounds, pass the automated Anti-Leakage Audit, and compete on Linear Regression!"
+    order: 11
